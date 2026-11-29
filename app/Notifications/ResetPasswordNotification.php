@@ -45,6 +45,9 @@ class ResetPasswordNotification extends ResetPassword implements ShouldBeEncrypt
         $minutes = config('auth.passwords.'.config('auth.defaults.passwords').'.expire');
 
         return (new MailMessage)
+            ->view(['html' => 'emails.notification', 'text' => 'emails.notification-text'], [
+                'emailLabel' => 'Tu cuenta, siempre a mano',
+            ])
             ->subject('Restablecé tu contraseña de Circuteca')
             ->greeting('¡Hola, '.$notifiable->name.'!')
             ->line('Recibimos una solicitud para restablecer la contraseña de tu cuenta.')

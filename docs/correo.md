@@ -10,6 +10,34 @@ Las notificaciones están en `app/Notifications`. El registro las dispara desde 
 
 ## Prueba local sin enviar correos reales
 
+### Diseño y vistas previas
+
+Los tres tipos de notificación comparten `resources/views/emails/notification.blade.php`
+y su alternativa de texto `resources/views/emails/notification-text.blade.php`.
+Los asuntos, saludos, párrafos y destinos de los botones siguen definidos en el
+método `toMail()` de cada clase de `app/Notifications`.
+
+La plantilla usa el imagotipo público de `FRONTEND_URL/logo.png`, fondo crema
+`#FAF7F0`, tarjeta `#F0ECE3`, botones verdes `#4A5E2D` y detalles terracota.
+Los estilos principales están incorporados en los elementos HTML y el contenido
+variable se escapa con Blade. Los correos incluyen un enlace alternativo y una
+versión de texto para clientes que no muestran HTML o bloquean imágenes.
+
+Para ver los cuatro ejemplos (bienvenida, recuperación, solicitud de préstamo y
+solicitud de regalo) sin enviar mensajes:
+
+```bash
+php scripts/preview-emails.php
+```
+
+Abrí los archivos HTML generados en `storage/app/private/mail-previews` con tu
+navegador. El script solo permite entornos local/testing, crea datos ficticios en
+SQLite en memoria y no modifica la base de desarrollo. El token de recuperación
+es ficticio. Las vistas previas incorporan el logo para verse sin conexión; los
+correos reales lo cargan desde la URL pública del frontend. El aspecto definitivo
+también debe comprobarse en una casilla real, porque cada cliente interpreta los
+estilos y las imágenes de manera diferente.
+
 La configuración local ya usa `MAIL_MAILER=log` y `QUEUE_CONNECTION=database`. Los mensajes se escriben en el registro de Laravel, **no llegan a una casilla real**.
 
 1. Revisá estas variables en `.env`:

@@ -45,6 +45,9 @@ class WelcomeNotification extends Notification implements ShouldQueueAfterCommit
     public function toMail(User $notifiable): MailMessage
     {
         return (new MailMessage)
+            ->view(['html' => 'emails.notification', 'text' => 'emails.notification-text'], [
+                'emailLabel' => 'Tu comunidad lectora',
+            ])
             ->subject('¡Te damos la bienvenida a Circuteca!')
             ->greeting('¡Hola, '.$notifiable->name.'!')
             ->line('Tu cuenta de Circuteca ya está lista.')

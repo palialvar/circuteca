@@ -52,6 +52,9 @@ class BookRequestReceivedNotification extends Notification implements ShouldQueu
         $type = $request->type === 'loan' ? 'préstamo' : 'regalo';
 
         return (new MailMessage)
+            ->view(['html' => 'emails.notification', 'text' => 'emails.notification-text'], [
+                'emailLabel' => 'Una nueva lectura compartida',
+            ])
             ->subject('Recibiste una solicitud de '.$type.' en Circuteca')
             ->greeting('¡Hola, '.$notifiable->name.'!')
             ->line($request->requester->name.' te solicitó «'.$request->libraryItem->book->title.'» como '.$type.'.')

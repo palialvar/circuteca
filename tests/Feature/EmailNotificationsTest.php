@@ -51,6 +51,16 @@ class EmailNotificationsTest extends TestCase
         $job->delete();
     }
 
+    /** Comprueba la marca y los enlaces sin depender del CSS del frontend. */
+    private function assertCircutecaDesign(string $html): void
+    {
+        $this->assertStringContainsString('http://127.0.0.1:5173/logo.png', $html);
+        $this->assertStringContainsString('alt="Circuteca"', $html);
+        $this->assertStringContainsString('background-color:#FAF7F0', $html);
+        $this->assertStringContainsString('background-color:#4A5E2D', $html);
+        $this->assertStringContainsString('Si no podés abrir', $html);
+    }
+
     private function item(User $owner, string $availability): LibraryItem
     {
         $book = Book::create(['identity_key' => 'test:email', 'title' => 'Un libro para compartir', 'authors' => ['Autora']]);
@@ -76,6 +86,7 @@ class EmailNotificationsTest extends TestCase
         $this->assertStringContainsString('Tu cuenta de Circuteca', $message->getHtmlBody());
         $this->assertStringContainsString('http://127.0.0.1:5173/biblioteca', $message->getHtmlBody());
         $this->assertStringContainsString('Si no podés abrir', $message->getTextBody());
+        $this->assertCircutecaDesign($message->getHtmlBody());
     }
 
     public function test_each_loan_or_gift_request_notifies_only_its_owner_and_duplicates_do_not_queue_email(): void
@@ -103,6 +114,7 @@ class EmailNotificationsTest extends TestCase
             $this->assertStringContainsString('Un libro para compartir', $message->getTextBody());
             $this->assertStringContainsString('http://127.0.0.1:5173/circulo', $message->getTextBody());
             $this->assertStringNotContainsString($reader->email, $message->getTextBody());
+            $this->assertCircutecaDesign($message->getHtmlBody());
         }
         $this->assertStringContainsString('préstamo', $messages[0]->getOriginalMessage()->getSubject());
         $this->assertStringContainsString('regalo', $messages[1]->getOriginalMessage()->getSubject());
@@ -153,6 +165,20 @@ class EmailNotificationsTest extends TestCase
         $this->assertStringContainsString('http://127.0.0.1:5173/restablecer-contrasena?', $message->getTextBody());
         $this->assertStringContainsString('token=', $message->getTextBody());
         $this->assertStringContainsString('solo puede utilizarse una vez', $message->getTextBody());
+        $this->assertCircutecaDesign($message->getHtmlBody());
+    }
+
+    public function test_email_design_escapes_user_content_and_uses_the_public_frontend_logo(): void
+    {
+        config(['frontend.url' => 'https://circuteca.com.ar/']);
+        $user = new User(['name' => '<script>alert("nombre")</script>', 'email' => 'ana@example.com']);
+        $html = (string) (new WelcomeNotification($user->email))->toMail($user)->render();
+
+        $this->assertStringNotContainsString('<script>', $html);
+        $this->assertStringContainsString('&lt;script&gt;', $html);
+        $this->assertStringContainsString('https://circuteca.com.ar/logo.png', $html);
+        $this->assertStringContainsString('https://circuteca.com.ar/biblioteca', $html);
+        $this->assertStringNotContainsString('127.0.0.1', $html);
     }
 
     public function test_used_expired_or_readdressed_reset_tokens_are_not_emailed(): void
