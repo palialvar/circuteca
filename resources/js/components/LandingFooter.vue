@@ -15,9 +15,9 @@ export default {
                 <RouterLink :to="{ name: 'wishlist' }">Tu Wishlist</RouterLink>
             </nav>
             <div class="footer-contact">
-                <a class="contact-row" href="mailto:info@circuteca.com">
+                <a class="contact-row" href="mailto:circuteca@gmail.com">
                     <img src="/landing/email.png" alt="" width="52" height="40" loading="lazy">
-                    <span>Contacto:<br>info@circuteca.com</span>
+                    <span>Contacto:<br>circuteca@gmail.com</span>
                 </a>
                 <a class="contact-row" href="https://www.instagram.com/circuteca/" target="_blank" rel="noopener noreferrer">
                     <img class="instagram-icon" src="/landing/instagram.svg" alt="" loading="lazy">
