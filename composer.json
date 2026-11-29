@@ -10,7 +10,8 @@
         "intervention/image-laravel": "^4.1",
         "laravel/framework": "^13.43",
         "laravel/tinker": "^3.0",
-        "league/flysystem-aws-s3-v3": "^3.25.1"
+        "league/flysystem-aws-s3-v3": "^3.25.1",
+        "resend/resend-php": "^1.19"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
