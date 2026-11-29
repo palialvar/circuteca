@@ -1,0 +1,205 @@
+<?php
+
+use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\BookRequestController;
+use App\Http\Controllers\BookSearchController;
+use App\Http\Controllers\CircleController;
+use App\Http\Controllers\CircleRequestSummaryController;
+use App\Http\Controllers\CircleProfileController;
+use App\Http\Controllers\CircleWishlistController;
+use App\Http\Controllers\CirculationController;
+use App\Http\Controllers\FriendshipController;
+use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\LoginController;
+use App\Http\Controllers\LogoutController;
+use App\Http\Controllers\ManualBookController;
+use App\Http\Controllers\PasswordResetController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProfilePhotoController;
+use App\Http\Controllers\ProfileUpdateController;
+use App\Http\Controllers\PublicGiftController;
+use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\SessionController;
+use App\Http\Controllers\UserSearchController;
+use App\Http\Controllers\WishlistController;
+use Illuminate\Support\Facades\Route;
+
+require __DIR__.'/admin.php';
+
+Route::view('/', 'welcome')->name('home');
+
+Route::prefix('api')->name('api.')->group(function () {
+    Route::get('/me', [SessionController::class, 'me'])
+        ->name('session');
+
+    Route::get('/public/gifts', [PublicGiftController::class, 'index'])
+        ->middleware('throttle:60,1')
+        ->name('public.gifts.index');
+
+    Route::get('/public/gifts/{libraryItem}', [PublicGiftController::class, 'show'])
+        ->whereNumber('libraryItem')
+        ->middleware('throttle:60,1')
+        ->name('public.gifts.show');
+
+    Route::middleware(['guest', 'throttle:6,1'])->group(function () {
+        Route::post('/register', [RegisterController::class, 'register'])
+            ->name('register');
+
+        Route::post('/login', [LoginController::class, 'login'])
+            ->name('login');
+    });
+
+    Route::middleware('guest')->group(function () {
+        Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])
+            ->middleware('throttle:3,1')
+            ->name('password.email');
+
+        Route::post('/reset-password', [PasswordResetController::class, 'reset'])
+            ->middleware('throttle:6,1')
+            ->name('password.update');
+    });
+
+    Route::middleware('auth')->group(function () {
+        Route::post('/logout', [LogoutController::class, 'logout'])
+            ->name('logout');
+
+        Route::get('/profile', [ProfileController::class, 'show'])
+            ->middleware('throttle:60,1')
+            ->name('profile.show');
+
+        Route::post('/profile', [ProfileUpdateController::class, 'update'])
+            ->middleware('throttle:10,1')
+            ->name('profile.update');
+
+        Route::get('/profile/photo', [ProfilePhotoController::class, 'show'])
+            ->middleware('throttle:60,1')
+            ->name('profile.photo');
+
+        Route::get('/profile/activities', [ActivityController::class, 'index'])
+            ->middleware('throttle:60,1')
+            ->name('profile.activities');
+
+        Route::get('/books/search', [BookSearchController::class, 'search'])
+            ->middleware('throttle:30,1')
+            ->name('books.search');
+
+        Route::get('/library', [LibraryController::class, 'index'])
+            ->name('library.index');
+
+        Route::post('/library', [LibraryController::class, 'store'])
+            ->middleware('throttle:20,1')
+            ->name('library.store');
+
+        Route::post('/library/manual', [ManualBookController::class, 'store'])
+            ->middleware('throttle:20,1')
+            ->name('library.manual.store');
+
+        Route::get('/library/{libraryItem}', [LibraryController::class, 'show'])
+            ->whereNumber('libraryItem')
+            ->middleware('throttle:60,1')
+            ->name('library.show');
+
+        Route::patch('/library/{libraryItem}', [LibraryController::class, 'update'])
+            ->whereNumber('libraryItem')
+            ->name('library.update');
+
+        Route::delete('/library/{libraryItem}', [LibraryController::class, 'destroy'])
+            ->whereNumber('libraryItem')
+            ->name('library.destroy');
+
+        Route::get('/library/{libraryItem}/circulations', [CirculationController::class, 'index'])
+            ->whereNumber('libraryItem')
+            ->middleware('throttle:60,1')
+            ->name('circulations.index');
+
+        Route::post('/library/{libraryItem}/circulations', [CirculationController::class, 'store'])
+            ->whereNumber('libraryItem')
+            ->middleware('throttle:20,1')
+            ->name('circulations.store');
+
+        Route::patch('/circulations/{circulation}/complete', [CirculationController::class, 'complete'])
+            ->whereNumber('circulation')
+            ->middleware('throttle:20,1')
+            ->name('circulations.complete');
+
+        Route::get('/wishlist', [WishlistController::class, 'index'])
+            ->name('wishlist.index');
+
+        Route::post('/wishlist', [WishlistController::class, 'store'])
+            ->middleware('throttle:20,1')
+            ->name('wishlist.store');
+
+        Route::delete('/wishlist/{wishlistItem}', [WishlistController::class, 'destroy'])
+            ->whereNumber('wishlistItem')
+            ->name('wishlist.destroy');
+
+        Route::get('/users/search', [UserSearchController::class, 'search'])
+            ->middleware('throttle:30,1')
+            ->name('users.search');
+
+        Route::get('/friendships', [FriendshipController::class, 'index'])
+            ->middleware('throttle:60,1')
+            ->name('friendships.index');
+
+        Route::post('/friendships', [FriendshipController::class, 'store'])
+            ->middleware('throttle:10,1')
+            ->name('friendships.store');
+
+        Route::patch('/friendships/{friendship}/accept', [FriendshipController::class, 'accept'])
+            ->whereNumber('friendship')
+            ->middleware('throttle:20,1')
+            ->name('friendships.accept');
+
+        Route::patch('/friendships/{friendship}/reject', [FriendshipController::class, 'reject'])
+            ->whereNumber('friendship')
+            ->middleware('throttle:20,1')
+            ->name('friendships.reject');
+
+        Route::get('/circle', [CircleController::class, 'index'])
+            ->middleware('throttle:60,1')
+            ->name('circle.index');
+
+        Route::get('/circle/requests-summary', [CircleRequestSummaryController::class, 'show'])
+            ->middleware('throttle:60,1')
+            ->name('circle.requests-summary');
+
+        Route::get('/book-requests', [BookRequestController::class, 'index'])
+            ->middleware('throttle:60,1')
+            ->name('book-requests.index');
+
+        Route::post('/library/{libraryItem}/requests', [BookRequestController::class, 'store'])
+            ->whereNumber('libraryItem')
+            ->middleware('throttle:20,1')
+            ->name('book-requests.store');
+
+        Route::patch('/book-requests/{bookRequest}', [BookRequestController::class, 'update'])
+            ->whereNumber('bookRequest')
+            ->middleware('throttle:20,1')
+            ->name('book-requests.update');
+
+        Route::post('/book-requests/{bookRequest}/deliver', [BookRequestController::class, 'deliver'])
+            ->whereNumber('bookRequest')
+            ->middleware('throttle:20,1')
+            ->name('book-requests.deliver');
+
+        Route::get('/circle/{user}/profile', [CircleProfileController::class, 'show'])
+            ->whereNumber('user')
+            ->middleware('throttle:60,1')
+            ->name('circle.profile');
+
+        Route::get('/circle/{user}/photo', [CircleProfileController::class, 'photo'])
+            ->whereNumber('user')
+            ->middleware('throttle:60,1')
+            ->name('circle.photo');
+
+        Route::get('/circle/{user}/wishlist', [CircleWishlistController::class, 'index'])
+            ->whereNumber('user')
+            ->middleware('throttle:60,1')
+            ->name('circle.wishlist');
+
+        Route::get('/circle/{user}/books', [CircleController::class, 'books'])
+            ->whereNumber('user')
+            ->middleware('throttle:60,1')
+            ->name('circle.books');
+    });
+});

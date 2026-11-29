@@ -1,0 +1,150 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+/**
+ * Representa el ejemplar físico de un usuario, con lectura, puntaje y disponibilidad propios.
+ */
+#[Fillable([
+    'user_id',
+    'book_id',
+    'reading_status',
+    'availability_status',
+    'rating',
+])]
+class LibraryItem extends Model
+{
+    public const READING_STATUSES = [
+        'to_read',
+        'reading',
+        'read',
+    ];
+
+    public const MANUAL_AVAILABILITY_STATUSES = [
+        'not_offered',
+        'available_for_loan',
+        'available_for_gift',
+        'available_for_loan_and_gift',
+    ];
+
+    public const LOAN_AVAILABILITY_STATUSES = [
+        'available_for_loan',
+        'available_for_loan_and_gift',
+    ];
+
+    public const GIFT_AVAILABILITY_STATUSES = [
+        'available_for_gift',
+        'available_for_loan_and_gift',
+    ];
+
+    public const AVAILABILITY_STATUSES = [
+        'not_offered',
+        'available_for_loan',
+        'available_for_gift',
+        'available_for_loan_and_gift',
+        'loaned',
+        'gift_pending',
+        'gifted',
+        'reserved',
+    ];
+
+    /**
+     * Define las conversiones de los atributos al leer y guardar el modelo.
+     *
+     * @return array<string, string> Tipos de conversión por atributo.
+     */
+    protected function casts(): array
+    {
+        return [
+            'rating' => 'float',
+        ];
+    }
+
+    /**
+     * Relaciona el ejemplar físico con sus metadatos bibliográficos compartidos.
+     *
+     * @return BelongsTo<Book, $this>
+     */
+    public function book(): BelongsTo
+    {
+        return $this->belongsTo(Book::class);
+    }
+
+    /**
+     * Relaciona el ejemplar físico con su propietario.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * Obtiene los movimientos históricos registrados para este ejemplar.
+     *
+     * @return HasMany<Circulation, $this>
+     */
+    public function circulations(): HasMany
+    {
+        return $this->hasMany(Circulation::class);
+    }
+
+    /**
+     * Obtiene el movimiento vigente más reciente del ejemplar.
+     *
+     * @return HasOne<Circulation, $this>
+     */
+    public function activeCirculation(): HasOne
+    {
+        return $this->hasOne(Circulation::class)
+            ->whereIn('status', Circulation::ACTIVE_STATUSES)
+            ->latest('id');
+    }
+
+    /**
+     * Obtiene la reserva vigente del ejemplar junto con el nombre del solicitante.
+     *
+     * @return HasOne<BookRequest, $this>
+     */
+    public function activeReservation(): HasOne
+    {
+        return $this->hasOne(BookRequest::class)
+            ->where('status', 'reserved')
+            ->select(
+                'id',
+                'library_item_id',
+                'requester_id',
+                'type',
+                'status',
+                'reserved_at'
+            )
+            ->with('requester:id,name');
+    }
+
+    /**
+     * Limita la consulta a regalos de cuentas activas sin circulación ni reserva vigente.
+     *
+     * @param Builder<LibraryItem> $query Consulta sobre la que se aplica el filtro público.
+     * @return Builder<LibraryItem>
+     */
+    public function scopePublicGifts(Builder $query): Builder
+    {
+        return $query
+            ->whereIn(
+                'availability_status',
+                self::GIFT_AVAILABILITY_STATUSES
+            )
+            ->whereHas('book')
+            ->whereHas('owner', fn (Builder $owners) => $owners->where('is_active', true))
+            ->whereDoesntHave('activeCirculation')
+            ->whereDoesntHave('activeReservation');
+    }
+}

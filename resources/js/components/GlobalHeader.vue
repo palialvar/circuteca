@@ -1,0 +1,477 @@
+<script>
+import {
+    refreshCircleRequests,
+    subscribeToCircleRequests,
+} from '../services/circleRequests';
+
+export default {
+    name: 'GlobalHeader',
+
+    props: {
+        user: { type: Object, default: null },
+        navigation: { type: Array, required: true },
+        activeSection: { type: String, default: '' },
+        busy: { type: Boolean, default: false },
+        libraryView: { type: Boolean, default: false },
+        circleView: { type: Boolean, default: false },
+    },
+
+    emits: ['logout'],
+
+    data() {
+        return {
+            menuOpen: false,
+            mobileNavigation: [
+                { name: 'library', label: 'Tu Biblioteca', icon: '/biblioteca.png' },
+                { name: 'wishlist', label: 'Tu Wishlist', icon: '/regalo.png' },
+                { name: 'circle', label: 'Tu Círculo', icon: '/marcador-prestado.png' },
+                { name: 'profile', label: 'Tu Perfil', icon: '/usuario.png' },
+            ],
+            hasPendingRequests: false,
+            unsubscribeCircleRequests: null,
+            requestTimer: null,
+        };
+    },
+
+    watch: {
+        '$route.fullPath'() {
+            this.menuOpen = false;
+            this.refreshRequests();
+        },
+
+        'user.id': {
+            immediate: true,
+            handler(userId) {
+                refreshCircleRequests(userId ?? null);
+            },
+        },
+    },
+
+    mounted() {
+        this.unsubscribeCircleRequests = subscribeToCircleRequests((hasPending) => {
+            this.hasPendingRequests = hasPending;
+        });
+        window.addEventListener('focus', this.refreshRequests);
+        document.addEventListener('visibilitychange', this.refreshRequests);
+        this.requestTimer = window.setInterval(this.refreshRequests, 30000);
+    },
+
+    beforeUnmount() {
+        this.unsubscribeCircleRequests?.();
+        window.clearInterval(this.requestTimer);
+        window.removeEventListener('focus', this.refreshRequests);
+        document.removeEventListener('visibilitychange', this.refreshRequests);
+    },
+
+    methods: {
+        refreshRequests() {
+            if (document.visibilityState !== 'hidden') {
+                return refreshCircleRequests(this.user?.id ?? null);
+            }
+        },
+
+        current(name) {
+            if (this.activeSection !== name) return undefined;
+
+            return this.$route.name === name ? 'page' : 'location';
+        },
+
+        navigate(event) {
+            if (this.busy) {
+                event.preventDefault();
+                return;
+            }
+
+        },
+    },
+};
+</script>
+
+<template>
+    <header class="site-header border-bottom" >
+        <div class="container site-header-content">
+            <RouterLink
+                to="/"
+                class="brand-link"
+                aria-label="Circuteca, inicio"
+                @click="navigate"
+            >
+                <picture class="brand-picture">
+                    
+                    <img
+                    src="/logo.png"
+                    alt="Circuteca"
+                    class="brand-logo"
+                    width="930"
+                    height="411"
+                >
+                </picture>
+            </RouterLink>
+
+            <button
+                type="button"
+                class="mobile-menu-toggle"
+                :aria-expanded="menuOpen"
+                aria-controls="header-account-menu"
+                :aria-label="user ? (menuOpen ? 'Cerrar menú de cuenta' : 'Abrir menú de cuenta') : (menuOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación')"
+                @click="menuOpen = !menuOpen"
+            ><span></span><span></span><span></span></button>
+
+            <div
+                id="header-account-menu"
+                class="header-menu"
+                :class="{ 'is-authenticated': user, 'is-open': menuOpen }"
+            >
+                <nav class="global-nav" aria-label="Navegación principal">
+                    <RouterLink
+                        v-for="link in navigation"
+                        :key="link.name"
+                        :to="{ name: link.name }"
+                        class="global-nav-link"
+                        :class="{ 'is-active': activeSection === link.name }"
+                        :data-section="link.name"
+                        active-class=""
+                        exact-active-class=""
+                        :aria-current="current(link.name)"
+                        :aria-disabled="busy"
+                        @click="navigate"
+                    >
+                        <span class="nav-link-label">
+                            {{ link.label }}
+                            <span
+                                v-if="link.name === 'circle' && hasPendingRequests"
+                                class="request-dot"
+                                aria-hidden="true"
+                            ></span>
+                            <span
+                                v-if="link.name === 'circle' && hasPendingRequests"
+                                class="visually-hidden"
+                            >. Tenés solicitudes recibidas pendientes.</span>
+                        </span>
+                    </RouterLink>
+                </nav>
+
+                <div v-if="user" class="header-account">
+                    <RouterLink
+                        v-if="user.is_admin"
+                        :to="{ name: 'admin-dashboard' }"
+                        class="mobile-admin-link"
+                        :aria-disabled="busy"
+                        @click="navigate"
+                    >
+                        Administración
+                    </RouterLink>
+                    <span class="header-user-name">{{ user.name }}</span>
+
+                    <button
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        :disabled="busy"
+                        @click="$emit('logout')"
+                    >
+                        {{ busy ? 'Procesando...' : 'Cerrar sesión' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <nav v-if="user" class="mobile-navigation" aria-label="Navegación principal móvil">
+            <RouterLink
+                v-for="link in mobileNavigation"
+                :key="link.name"
+                :to="{ name: link.name }"
+                class="global-nav-link mobile-navigation-link"
+                :class="{ 'is-active': activeSection === link.name }"
+                active-class=""
+                exact-active-class=""
+                :aria-current="current(link.name)"
+                :aria-disabled="busy"
+                @click="navigate"
+            >
+                <img :src="link.icon" alt="" class="mobile-navigation-icon" height="40">
+                <span class="nav-link-label">
+                    {{ link.label }}
+                    <span
+                        v-if="link.name === 'circle' && hasPendingRequests"
+                        class="request-dot"
+                        aria-hidden="true"
+                    ></span>
+                    <span
+                        v-if="link.name === 'circle' && hasPendingRequests"
+                        class="visually-hidden"
+                    >. Tenés solicitudes recibidas pendientes.</span>
+                </span>
+            </RouterLink>
+        </nav>
+    </header>
+</template>
+
+<style scoped>
+.brand-picture {
+    display: contents;
+}
+
+.nav-link-label {
+    position: relative;
+    display: inline-block;
+}
+
+.request-dot {
+    position: absolute;
+    right: -8px;
+    bottom: -4px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--circuteca-green);
+}
+
+.site-header-content {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+    padding-block: 16px;
+}
+
+.header-menu {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+    min-width: 0;
+}
+
+.header-account {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-left: auto;
+}
+
+.mobile-navigation,
+.mobile-admin-link {
+    display: none;
+}
+
+@media (min-width: 992px) {
+    .header-menu:not(.is-authenticated) .global-nav {
+        flex: 1;
+    }
+
+    .header-menu:not(.is-authenticated) [data-section='about'] {
+        margin-inline-end: auto;
+    }
+    .header-menu:not(.is-authenticated) {
+        justify-content: flex-end;
+    }
+
+    .header-menu:not(.is-authenticated) .global-nav {
+        margin-inline-start: auto;
+        margin-inline-end: 0;
+    }
+
+    .site-header-content {
+        align-items: flex-end;
+    }
+
+    .header-menu,
+    .header-account {
+        align-items: baseline;
+    }
+
+    .global-nav-link {
+        padding-block: 0;
+    }
+
+    .header-account .btn {
+        margin-block: calc(-1 * var(--bs-btn-padding-y));
+    }
+
+}
+
+@media (max-width: 991px) {
+    .site-header-content {
+        position: relative;
+        justify-content: center;
+        min-height: 160px;
+        gap: 12px;
+        padding-block: 30px;
+    }
+
+    .brand-logo {
+        width: 224px;
+        max-width: 100%;
+    }
+
+    .header-menu {
+        flex: 1 0 100%;
+        justify-content: center;
+    }
+
+    .header-menu .global-nav {
+        justify-content: center;
+        margin: 0;
+    }
+
+    .header-menu.is-authenticated {
+        position: absolute;
+        top: 4px;
+        right: 12px;
+        left: 12px;
+        justify-content: flex-end;
+    }
+
+    .is-authenticated .global-nav {
+        display: none;
+    }
+
+    .header-account {
+        min-width: 0;
+        flex-wrap: nowrap;
+        gap: 8px;
+        margin: 0;
+        font-size: 0.75rem;
+    }
+
+    .header-user-name {
+        max-width: 90px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .header-account .btn {
+        padding: 3px 8px;
+        font-size: inherit;
+        white-space: nowrap;
+    }
+
+    .mobile-admin-link {
+        display: inline;
+    }
+
+    .mobile-navigation {
+        position: fixed;
+        inset-inline: 0;
+        bottom: 0;
+        z-index: 200;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        min-height: var(--circuteca-mobile-nav-height);
+        padding: 18px max(4px, env(safe-area-inset-right))
+            calc(18px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+        border-top: 1px solid var(--circuteca-text);
+        background: var(--circuteca-surface);
+    }
+
+    .mobile-navigation-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+        min-width: 0;
+        min-height: 64px;
+        padding: 0;
+        font-size: clamp(0.7rem, 3.65vw, 1rem);
+        line-height: 24px;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .mobile-navigation-icon {
+        display: block;
+        flex-shrink: 0;
+        width: auto;
+        height: 40px;
+        max-width: 42px;
+        object-fit: contain;
+    }
+
+    .mobile-navigation-link:focus-visible {
+        outline-offset: -2px;
+    }
+
+}
+
+.mobile-menu-toggle {
+    display: none;
+}
+
+@media (max-width: 991px) {
+    .site-header {
+        border-color: var(--circuteca-green) !important;
+    }
+
+    .site-header .site-header-content {
+        height: 159px;
+        min-height: 159px;
+        padding: 35px 0;
+    }
+
+    .site-header .brand-logo {
+        width: 224px;
+        height: 90px;
+        object-fit: contain;
+    }
+
+    .site-header .mobile-menu-toggle {
+        position: absolute;
+        top: 14px;
+        right: 11px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 50px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+    }
+
+    .mobile-menu-toggle span {
+        height: 8px;
+        width: 100%;
+        background: var(--circuteca-green);
+    }
+
+    .mobile-menu-toggle:focus-visible {
+        outline: 3px solid var(--circuteca-green);
+        outline-offset: 4px;
+    }
+
+    .site-header .header-menu {
+        display: none;
+    }
+
+    .site-header .header-menu.is-open {
+        display: block;
+        position: absolute;
+        top: 70px;
+        right: 12px;
+        left: auto;
+        padding: 16px;
+        border: 1px solid var(--circuteca-green);
+        border-radius: 10px;
+        background: var(--circuteca-paper);
+        z-index: 250;
+    }
+
+    .site-header .header-menu:not(.is-authenticated) .global-nav {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .site-header .header-account {
+        flex-wrap: wrap;
+        font-size: 16px;
+        max-width: 240px;
+    }
+
+}
+
+</style>

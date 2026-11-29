@@ -1,0 +1,178 @@
+<script>
+import { focusFirstInvalid } from '../services/formFeedback';
+export default {
+    name: 'PublicGiftSearchForm',
+
+    props: {
+        modelValue: { type: String, default: '' },
+        disabled: { type: Boolean, default: false },
+        loading: { type: Boolean, default: false },
+        canClear: { type: Boolean, default: false },
+        error: { type: String, default: '' },
+    },
+
+    emits: [
+        'update:modelValue',
+        'search',
+        'clear',
+    ],
+
+    watch: {
+        error() { this.$nextTick(() => focusFirstInvalid(this.$el)); },
+    },
+
+    methods: {
+        focusInput() {
+            this.$refs.input?.focus();
+        },
+
+        search() {
+            if (this.disabled || this.loading) return;
+
+            this.$emit('search');
+        },
+
+        clear() {
+            if (this.disabled || this.loading || !this.canClear) return;
+
+            this.$emit('clear');
+        },
+    },
+};
+</script>
+
+<template>
+    <form
+        novalidate
+        role="search"
+        aria-label="Buscar libros disponibles para regalo"
+        @submit.prevent="search"
+    >
+        <label for="public-gift-query" class="form-label">
+            Título, autor o ISBN
+        </label>
+
+        <div class="search-controls">
+            <div class="input-group">
+                <input
+                    id="public-gift-query"
+                    ref="input"
+                    :value="modelValue"
+                    class="form-control"
+                    type="search"
+                    maxlength="120"
+                    placeholder="¿Qué libro estás buscando?"
+                    :disabled="disabled || loading"
+                    :aria-invalid="Boolean(error)"
+                    aria-describedby="public-gift-query-error"
+                    @input="
+                        $emit('update:modelValue', $event.target.value)
+                    "
+                >
+
+                <button
+                    v-if="canClear"
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    aria-label="Limpiar búsqueda de regalos"
+                    title="Limpiar búsqueda"
+                    :disabled="disabled || loading || !canClear"
+                    @click="clear"
+                >
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <button
+                type="submit"
+                class="search-icon-button"
+                :disabled="disabled || loading"
+                :aria-label="loading ? 'Buscando libros para regalo' : 'Buscar libros para regalo'"
+            >
+                <img src="/lupa-buscar.png" alt="" width="31" height="30">
+            </button>
+        </div>
+
+        <p
+            id="public-gift-query-error"
+            class="text-danger small mt-1"
+        >
+            {{ error }}
+        </p>
+    </form>
+</template>
+
+<style scoped>
+.search-controls {
+    display: flex;
+    align-items: stretch;
+    min-height: 44px;
+    border: 1px solid var(--circuteca-green);
+    border-radius: 10px;
+}
+
+.search-controls:focus-within {
+    outline: 3px solid rgb(74 94 45 / 25%);
+    outline-offset: 2px;
+}
+
+.form-label {
+    font-weight: 600;
+}
+
+.search-controls .input-group {
+    flex: 1;
+    min-width: 0;
+}
+
+.form-control,
+.input-group .btn {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.form-control {
+    min-width: 0;
+    padding-inline: 10px;
+    border-radius: 10px 0 0 10px;
+}
+
+.input-group .btn {
+    width: 36px;
+    padding: 0;
+}
+
+.search-icon-button {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 0 10px 10px 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.search-icon-button img {
+    display: block;
+    width: 31px;
+    height: 30px;
+    object-fit: contain;
+}
+
+.search-icon-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#public-gift-query::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+#public-gift-query-error:empty {
+    display: none;
+}
+</style>

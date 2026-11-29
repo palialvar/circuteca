@@ -1,0 +1,142 @@
+{
+  "date": "2026-11-17",
+  "pages": 60,
+  "sources": [
+    {
+      "path": "resources/js/router/index.js",
+      "sha256": "7dba158b8894"
+    },
+    {
+      "path": "resources/js/router/guards.js",
+      "sha256": "e407c509440f"
+    },
+    {
+      "path": "resources/js/App.vue",
+      "sha256": "35e2f0d621ff"
+    },
+    {
+      "path": "resources/js/app.js",
+      "sha256": "bad9439d28a9"
+    },
+    {
+      "path": "resources/js/pages/CollectionPage.vue",
+      "sha256": "9a324d07e7d8"
+    },
+    {
+      "path": "resources/js/components/AddBookPanel.vue",
+      "sha256": "ccb9909bf47d"
+    },
+    {
+      "path": "resources/js/components/BookSearch.vue",
+      "sha256": "b7d066460628"
+    },
+    {
+      "path": "resources/js/components/SearchResults.vue",
+      "sha256": "fd63857d8b35"
+    },
+    {
+      "path": "resources/js/services/formFeedback.js",
+      "sha256": "044ebf30b9e1"
+    },
+    {
+      "path": "resources/js/services/books.js",
+      "sha256": "89171d2fcbca"
+    },
+    {
+      "path": "resources/js/api.js",
+      "sha256": "8a3fb98f8305"
+    },
+    {
+      "path": "routes/web.php",
+      "sha256": "54e2b6d83c22"
+    },
+    {
+      "path": "app/Http/Controllers/BookSearchController.php",
+      "sha256": "ffc702d4209c"
+    },
+    {
+      "path": "app/Services/BookSearchService.php",
+      "sha256": "7f5d2605c8b8"
+    },
+    {
+      "path": "app/Services/GoogleBooksService.php",
+      "sha256": "b8e167a682fd"
+    },
+    {
+      "path": "resources/js/components/BookConfirmation.vue",
+      "sha256": "55d72cd9d73d"
+    },
+    {
+      "path": "app/Http/Controllers/LibraryController.php",
+      "sha256": "5c752c64b2b0"
+    },
+    {
+      "path": "app/Services/BookImportService.php",
+      "sha256": "433dcfd86977"
+    },
+    {
+      "path": "app/Services/IsbnService.php",
+      "sha256": "e3e5a4e26eee"
+    },
+    {
+      "path": "app/Services/GenreService.php",
+      "sha256": "17e0c89e7c74"
+    },
+    {
+      "path": "app/Models/LibraryItem.php",
+      "sha256": "5d821943fc1f"
+    },
+    {
+      "path": "app/Models/Activity.php",
+      "sha256": "51f2c9911a4f"
+    },
+    {
+      "path": "app/Models/Book.php",
+      "sha256": "b3184045dbbe"
+    },
+    {
+      "path": "app/Services/ActivityRecorder.php",
+      "sha256": "dc2d2051f003"
+    },
+    {
+      "path": "resources/js/components/BookList.vue",
+      "sha256": "fafb69befe09"
+    },
+    {
+      "path": "resources/js/components/LibraryBookCard.vue",
+      "sha256": "72256c7e23fc"
+    },
+    {
+      "path": "app/Services/LibraryQueryService.php",
+      "sha256": "51f0d2aa46a6"
+    },
+    {
+      "path": "database/migrations/2026_11_17_120000_share_catalog_books_between_copies.php",
+      "sha256": "e830a72c2a49"
+    },
+    {
+      "path": "app/Services/ManualBookService.php",
+      "sha256": "377ae0633175"
+    },
+    {
+      "path": "app/Http/Controllers/ManualBookController.php",
+      "sha256": "f20b773b7ba6"
+    },
+    {
+      "path": "resources/js/pages/ManualBookPage.vue",
+      "sha256": "55484393b3a6"
+    },
+    {
+      "path": "resources/js/components/ManualBookForm.vue",
+      "sha256": "d4fea11224b5"
+    },
+    {
+      "path": "app/Services/BookCoverService.php",
+      "sha256": "418b6e8ead53"
+    },
+    {
+      "path": "tests/Feature/SharedBookCatalogTest.php",
+      "sha256": "d3625b044768"
+    }
+  ]
+}

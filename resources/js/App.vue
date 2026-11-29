@@ -1,0 +1,129 @@
+<script>
+import { RouterView } from 'vue-router';
+import GlobalHeader from './components/GlobalHeader.vue';
+import InstallApp from './components/InstallApp.vue';
+import {
+    getAuthState,
+    logout,
+    subscribeToAuthChanges,
+} from './services/auth';
+
+export default {
+    name: 'App',
+
+    components: {
+        GlobalHeader,
+        InstallApp,
+        RouterView,
+    },
+
+    data() {
+        return {
+            session: getAuthState(),
+            unsubscribeAuth: null,
+        };
+    },
+
+    computed: {
+        currentUser() {
+            return this.session.user;
+        },
+
+        isSessionBusy() {
+            return this.session.busy;
+        },
+
+        sessionErrorMessage() {
+            return this.session.error;
+        },
+
+        navigationLinks() {
+            return this.currentUser
+                ? [
+                    { name: 'library', label: 'Tu Biblioteca' },
+                    { name: 'wishlist', label: 'Tu Wishlist' },
+                    { name: 'circle', label: 'Tu Círculo' },
+                    { name: 'profile', label: 'Tu Perfil' },
+                    ...(this.currentUser.is_admin
+                        ? [{ name: 'admin-dashboard', label: 'Administración' }]
+                        : []),
+                ]
+                : [
+                    { name: 'about', label: 'Conocé Circuteca' },
+                    { name: 'login', label: 'Ingresar' },
+                    { name: 'register', label: 'Crear cuenta' },
+                ];
+        },
+
+        activeNavigationSection() {
+            const routeName = this.$route.name;
+
+            if (['library-item', 'manual-book'].includes(routeName)) {
+                return 'library';
+            }
+
+            if (routeName === 'circle-books') {
+                return 'circle';
+            }
+
+            if (routeName === 'user-profile') {
+                return Number(this.$route.params.userId)
+                    === Number(this.currentUser?.id)
+                    ? 'profile'
+                    : 'circle';
+            }
+
+            return routeName;
+        },
+    },
+
+    mounted() {
+        this.unsubscribeAuth = subscribeToAuthChanges((state) => {
+            this.session = state;
+        });
+    },
+
+    beforeUnmount() {
+        this.unsubscribeAuth?.();
+    },
+
+    methods: {
+        async signOut() {
+            if (await logout()) {
+                await this.$router.replace({ name: 'login' });
+            }
+        },
+    },
+};
+</script>
+
+<template>
+    <GlobalHeader
+        :library-view="$route.name === 'library'"
+        :circle-view="$route.name === 'circle'"
+        v-if="!$route.meta.adminArea"
+        :user="currentUser"
+        :navigation="navigationLinks"
+        :active-section="activeNavigationSection"
+        :busy="isSessionBusy"
+        @logout="signOut"
+    />
+
+    <main :class="$route.meta.adminArea ? '' : $route.name === 'about' ? 'landing-main' : ['container py-4', { 'library-main': $route.name === 'library', 'circle-main': $route.name === 'circle' }]">
+        <InstallApp v-if="!$route.meta.adminArea && $route.name !== 'about'" />
+        <div
+            v-if="currentUser && sessionErrorMessage"
+            class="alert alert-danger"
+            role="alert"
+        >
+            {{ sessionErrorMessage }}
+        </div>
+
+        <RouterView v-slot="{ Component }">
+            <component
+                :is="Component"
+                :key="currentUser?.id ?? 'guest'"
+            />
+        </RouterView>
+    </main>
+</template>
