@@ -26,7 +26,12 @@ use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/admin.php';
 
-Route::view('/', 'welcome')->name('home');
+Route::get('/', function () {
+    return response()->json([
+        'application' => 'Circuteca',
+        'message' => 'El backend de Circuteca está en funcionamiento.',
+    ]);
+})->name('home');
 
 Route::prefix('api')->name('api.')->group(function () {
     Route::get('/me', [SessionController::class, 'me'])
