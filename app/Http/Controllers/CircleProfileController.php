@@ -27,7 +27,7 @@ class CircleProfileController extends Controller
         $photoUrl = null;
 
         if ($user->photo_path) {
-            $photoUrl = url('/api/circle/'.$user->id.'/photo')
+            $photoUrl = '/api/circle/'.$user->id.'/photo'
                 .'?v='
                 .$user->updated_at->getTimestamp();
         }

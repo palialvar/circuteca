@@ -23,7 +23,7 @@ class ProfileController extends Controller
         $photoUrl = null;
 
         if ($user->photo_path) {
-            $photoUrl = url('/api/profile/photo')
+            $photoUrl = '/api/profile/photo'
                 . '?v='
                 . $user->updated_at->getTimestamp();
         }

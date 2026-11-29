@@ -24,6 +24,16 @@ class ProfileAccessTest extends TestCase
             ->assertUnauthorized();
     }
 
+    public function test_profile_photo_uses_the_browser_origin_instead_of_the_backend_domain(): void
+    {
+        $me = User::factory()->create(['photo_path' => 'profile-photos/ejemplo.jpg']);
+
+        $this->actingAs($me)
+            ->getJson('https://backend.example.com/api/profile')
+            ->assertOk()
+            ->assertJsonPath('user.photo_url', '/api/profile/photo?v='.$me->updated_at->getTimestamp());
+    }
+
     public function test_profile_and_feed_belong_only_to_authenticated_user(): void
     {
         $me = User::factory()->create(['name' => 'Ana']);

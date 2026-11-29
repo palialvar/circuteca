@@ -46,6 +46,8 @@ class CircleThumbnailsTest extends TestCase
         $this->assertStringNotContainsString('profile-photos/', $response->getContent());
         $this->assertStringNotContainsString($member->email, $response->getContent());
         $this->getJson($url)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->getJson('https://backend.example.com/api/circle/'.$member->id.'/profile')
+            ->assertOk()->assertJsonPath('person.photo_url', $url);
         $this->getJson('/api/users/search?user_id='.$member->id)
             ->assertOk()->assertJsonPath('items.0.photo_url', $url);
 
