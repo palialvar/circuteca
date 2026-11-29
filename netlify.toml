@@ -1,0 +1,19 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Las solicitudes a Laravel deben resolverse antes que las rutas de Vue.
+[[redirects]]
+  from = "/api/*"
+  to = "https://circuteca-production-guj1xp.laravel.cloud/api/:splat"
+  status = 200
+  force = true
+
+# Conserva las rutas de Vue Router al abrirlas directamente o recargarlas.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
