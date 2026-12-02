@@ -110,14 +110,18 @@ class LibraryItem extends Model
     }
 
     /**
-     * Obtiene la reserva vigente del ejemplar junto con el nombre del solicitante.
+     * Obtiene la reserva vigente o la solicitud de regalo que bloquea el ejemplar.
      *
      * @return HasOne<BookRequest, $this>
      */
     public function activeReservation(): HasOne
     {
         return $this->hasOne(BookRequest::class)
-            ->where('status', 'reserved')
+            ->where(function (Builder $requests) {
+                $requests->where('status', 'reserved')
+                    ->orWhere(fn (Builder $pending) => $pending
+                        ->where('type', 'gift')->where('status', 'pending'));
+            })
             ->select(
                 'id',
                 'library_item_id',
@@ -130,7 +134,7 @@ class LibraryItem extends Model
     }
 
     /**
-     * Limita la consulta a regalos de cuentas activas sin circulación ni reserva vigente.
+     * Lista regalos de cuentas activas, incluidas sus reservas hasta registrar la entrega.
      *
      * @param Builder<LibraryItem> $query Consulta sobre la que se aplica el filtro público.
      * @return Builder<LibraryItem>
@@ -138,13 +142,15 @@ class LibraryItem extends Model
     public function scopePublicGifts(Builder $query): Builder
     {
         return $query
-            ->whereIn(
-                'availability_status',
-                self::GIFT_AVAILABILITY_STATUSES
-            )
+            ->where(function (Builder $gifts) {
+                $gifts->whereIn('availability_status', self::GIFT_AVAILABILITY_STATUSES)
+                    ->orWhere(fn (Builder $reserved) => $reserved
+                        ->where('availability_status', 'reserved')
+                        ->whereHas('activeReservation', fn (Builder $requests) => $requests->where('type', 'gift')));
+            })
             ->whereHas('book')
             ->whereHas('owner', fn (Builder $owners) => $owners->where('is_active', true))
             ->whereDoesntHave('activeCirculation')
-            ->whereDoesntHave('activeReservation');
+            ->whereDoesntHave('activeReservation', fn (Builder $requests) => $requests->where('type', 'loan'));
     }
 }

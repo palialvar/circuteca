@@ -50,9 +50,7 @@ export default {
                 class="btn btn-outline-secondary ms-2"
                 :disabled="busy"
                 @click="$emit('retry')"
-            >
-                Reintentar
-            </button>
+            ><span class="button-label">Reintentar</span></button>
         </div>
 
         <p v-if="state.loading" role="status">Cargando...</p>

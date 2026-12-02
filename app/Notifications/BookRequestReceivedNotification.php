@@ -59,7 +59,9 @@ class BookRequestReceivedNotification extends Notification implements ShouldQueu
             ->greeting('¡Hola, '.$notifiable->name.'!')
             ->line($request->requester->name.' te solicitó «'.$request->libraryItem->book->title.'» como '.$type.'.')
             ->line('Entrá a Tu Círculo para revisar la solicitud y aceptarla o rechazarla.')
-            ->line('Recibir este aviso no reserva el ejemplar: la reserva se realiza cuando aceptás la solicitud.')
+            ->line($request->type === 'gift'
+                ? 'El ejemplar ya está reservado para esta solicitud. Podés aceptarla para coordinar la entrega o rechazarla para volver a ofrecerlo.'
+                : 'Recibir este aviso no reserva el ejemplar: la reserva se realiza cuando aceptás la solicitud.')
             ->action('Ver solicitud', rtrim(config('frontend.url'), '/').'/circulo')
             ->salutation('El equipo de Circuteca');
     }

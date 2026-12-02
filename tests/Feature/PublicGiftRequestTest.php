@@ -57,7 +57,8 @@ class PublicGiftRequestTest extends TestCase
         $item = $this->createItem($owner);
         $id = $this->requestGift($reader, $item);
 
-        $this->getJson('/api/public/gifts/'.$item->id)->assertOk();
+        $this->assertSame('reserved', $item->fresh()->availability_status);
+        $this->getJson('/api/public/gifts/'.$item->id)->assertOk()->assertJsonPath('item.is_reserved', true);
 
         $this->actingAs($owner)
             ->getJson('/api/book-requests')
@@ -71,7 +72,7 @@ class PublicGiftRequestTest extends TestCase
 
         $this->assertSame('reserved', $item->fresh()->availability_status);
         $this->assertDatabaseCount('circulations', 0);
-        $this->getJson('/api/public/gifts/'.$item->id)->assertNotFound();
+        $this->getJson('/api/public/gifts/'.$item->id)->assertOk()->assertJsonPath('item.is_reserved', true);
 
         $movementId = $this->postJson(
             '/api/book-requests/'.$id.'/deliver',
@@ -155,7 +156,9 @@ class PublicGiftRequestTest extends TestCase
             'type' => 'gift',
         ])->assertConflict();
 
-        $otherId = $this->requestGift($otherReader, $item);
+        $this->actingAs($otherReader)->postJson('/api/library/'.$item->id.'/requests', [
+            'type' => 'gift',
+        ])->assertConflict();
         $this->patchJson('/api/book-requests/'.$id, [
             'action' => 'accept',
         ])->assertForbidden();
@@ -166,10 +169,7 @@ class PublicGiftRequestTest extends TestCase
             ])
             ->assertOk();
 
-        $this->assertDatabaseHas('book_requests', [
-            'id' => $otherId,
-            'status' => 'unavailable',
-        ]);
+        $this->assertDatabaseCount('book_requests', 1);
         $this->assertSame(1, BookRequest::where('status', 'reserved')->count());
 
         $this->actingAs($reader)
@@ -181,6 +181,34 @@ class PublicGiftRequestTest extends TestCase
         $this->assertSame('available_for_gift', $item->fresh()->availability_status);
         $this->getJson('/api/public/gifts/'.$item->id)->assertOk();
         $this->assertDatabaseCount('circulations', 0);
+    }
+
+    public function test_pending_gift_holds_the_copy_and_rejection_or_cancellation_releases_it(): void
+    {
+        $owner = User::factory()->create();
+        $reader = User::factory()->create();
+        $item = $this->createItem($owner, 'available_for_loan_and_gift');
+
+        foreach (['reject', 'cancel'] as $action) {
+            $id = $this->requestGift($reader, $item);
+            $this->assertSame('reserved', $item->fresh()->availability_status);
+            $this->getJson('/api/public/gifts')->assertOk()
+                ->assertJsonPath('items.0.is_reserved', true);
+
+            $this->actingAs($owner)->patchJson('/api/library/'.$item->id, [
+                'availability_status' => 'not_offered',
+            ])->assertConflict();
+            $this->deleteJson('/api/library/'.$item->id)->assertConflict();
+            $this->postJson('/api/book-requests/'.$id.'/deliver', [
+                'started_on' => now(config('circulation.timezone'))->toDateString(),
+            ])->assertConflict();
+
+            $this->actingAs($action === 'reject' ? $owner : $reader)
+                ->patchJson('/api/book-requests/'.$id, ['action' => $action])->assertOk();
+            $this->assertSame('available_for_loan_and_gift', $item->fresh()->availability_status);
+            $this->getJson('/api/public/gifts/'.$item->id)->assertOk()
+                ->assertJsonPath('item.is_reserved', false);
+        }
     }
 
     public function test_failed_delivery_preserves_the_reservation_and_creates_no_partial_movement(): void

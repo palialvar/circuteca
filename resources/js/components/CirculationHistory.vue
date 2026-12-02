@@ -36,9 +36,7 @@ export default {
                 class="btn btn-outline-secondary"
                 :disabled="disabled || loading"
                 @click="$emit('retry')"
-            >
-                Reintentar
-            </button>
+            ><span class="button-label">Reintentar</span></button>
         </div>
 
         <p v-if="loading" role="status">Cargando movimientos...</p>

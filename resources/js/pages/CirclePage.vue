@@ -667,14 +667,23 @@ export default {
     }
 
     .circle-members :deep(.person-actions .btn) {
-        display: grid;
-        place-items: center;
-        width: 133px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
         max-width: 100%;
-        min-height: 73px;
+        min-height: var(--circuteca-button-height);
         padding: 10px 8px;
         font-size: 18px;
         line-height: 24px;
+        text-align: left;
+    }
+
+    .circle-members :deep(.person-actions .button-label) {
+        flex: 0 0 auto;
+        width: max-content;
+        max-width: 100%;
+        text-wrap: wrap;
     }
 
     .circle-requests-grid {

@@ -92,6 +92,7 @@ export default {
                 </p>
             </div>
 
+            <span v-if="item.is_reserved" class="gift-reserved">Reservado</span>
         </li>
     </ul>
 </template>
@@ -104,8 +105,8 @@ export default {
 
 .gift-row {
     display: grid;
-    grid-template-columns: 75px minmax(0, 1fr);
-    grid-template-areas: 'cover info';
+    grid-template-columns: 75px minmax(0, 1fr) auto;
+    grid-template-areas: 'cover info status';
     align-items: center;
     gap: 12px 20px;
     padding: 24px;
@@ -157,10 +158,25 @@ export default {
     font-style: italic;
 }
 
+.gift-reserved {
+    grid-area: status;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: var(--circuteca-yellow, #E9C46A);
+    color: var(--circuteca-text);
+    font-weight: 700;
+}
+
 @media (max-width: 767px) {
     .gift-row {
+        grid-template-columns: 75px minmax(0, 1fr);
+        grid-template-areas: 'cover info' 'status status';
         gap: 12px 16px;
         padding: 16px;
+    }
+
+    .gift-reserved {
+        justify-self: end;
     }
 }
 

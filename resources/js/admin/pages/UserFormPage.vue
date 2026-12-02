@@ -69,7 +69,7 @@ export default {
         <div v-if="error" class="alert alert-danger" role="alert">
             {{ error }}
             <button v-if="!loaded" type="button" class="btn btn-outline-secondary ms-2"
-                :disabled="loading" @click="load">Reintentar</button>
+                :disabled="loading" @click="load"><span class="button-label">Reintentar</span></button>
         </div>
         <p v-if="notice" class="alert alert-success" role="status">{{ notice }}</p>
         <UserForm v-if="loaded && !loading" :user="user" :busy="saving" :errors="errors" :is-self="isCurrentUser" @save="save" />

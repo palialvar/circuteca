@@ -83,7 +83,7 @@ export default {
     border-radius: 10px;
     background-color: transparent;
     background-repeat: no-repeat;
-    background-position: right 7px center;
+    background-position: right 7px top 5px;
     background-size: 23px 27px;
     color: var(--circuteca-text);
     font-size: 0.95rem;

@@ -47,9 +47,7 @@ export default {
                 <div class="admin-account ms-auto d-flex flex-wrap gap-3">
                     <span>{{ session.user?.name }}</span>
                     <button type="button" class="btn btn-outline-secondary"
-                        :disabled="session.busy" @click="signOut">
-                        Cerrar sesión
-                    </button>
+                        :disabled="session.busy" @click="signOut"><span class="button-label">Cerrar sesión</span></button>
                 </div>
             </div>
         </header>

@@ -212,9 +212,7 @@ export default {
                 class="btn btn-outline-secondary"
                 :disabled="disabled || !hasActiveFilters"
                 @click="clear"
-            >
-                Limpiar filtros
-            </button>
+            ><span class="button-label">Limpiar filtros</span></button>
         </div>
     </section>
 </template>

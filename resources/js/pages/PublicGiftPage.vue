@@ -124,6 +124,7 @@ export default {
                 || !this.item
                 || this.isOwnedByCurrentUser
                 || this.requestSent
+                || this.item.is_reserved
             ) {
                 return;
             }
@@ -139,6 +140,7 @@ export default {
                 );
 
                 this.requestSent = true;
+                this.item.is_reserved = true;
                 this.notice = response.message;
             } catch (problem) {
                 this.actionError = problem.message;
@@ -185,9 +187,7 @@ export default {
                 class="btn btn-outline-secondary"
                 :disabled="isGiftActionBusy"
                 @click="loadItem"
-            >
-                Reintentar
-            </button>
+            ><span class="button-label">Reintentar</span></button>
         </div>
 
         <div
@@ -255,9 +255,7 @@ export default {
                             class="btn btn-primary"
                             :aria-disabled="isGiftActionBusy"
                             @click="isGiftActionBusy && $event.preventDefault()"
-                        >
-                            Ingresar
-                        </RouterLink>
+                        ><span class="button-label">Ingresar</span></RouterLink>
 
                         <RouterLink
                             :to="{
@@ -267,9 +265,7 @@ export default {
                             class="btn btn-outline-primary"
                             :aria-disabled="isGiftActionBusy"
                             @click="isGiftActionBusy && $event.preventDefault()"
-                        >
-                            Crear cuenta
-                        </RouterLink>
+                        ><span class="button-label">Crear cuenta</span></RouterLink>
                     </div>
                 </div>
 
@@ -286,28 +282,29 @@ export default {
                         class="btn btn-outline-primary"
                         :aria-disabled="isGiftActionBusy"
                         @click="isGiftActionBusy && $event.preventDefault()"
-                    >
-                        Ver mi ejemplar
-                    </RouterLink>
+                    ><span class="button-label">Ver mi ejemplar</span></RouterLink>
                 </div>
 
                 <div v-else>
                     <button
                         type="button"
                         class="btn btn-primary"
-                        :disabled="isGiftActionBusy || requestSent"
+                        :disabled="isGiftActionBusy || requestSent || item.is_reserved"
                         @click="sendRequest"
                     >
-                        {{ saving
+                        <span class="button-label">{{ saving
                             ? 'Enviando solicitud...'
+                            : item.is_reserved && !requestSent
+                                ? 'Reservado'
                             : requestSent
                                 ? 'Solicitud enviada'
-                                : 'Solicitar regalo' }}
+                                : 'Solicitar regalo' }}</span>
                     </button>
 
                     <p class="small mt-3 mb-0">
-                        El propietario debe aceptar tu solicitud
-                        para reservar el ejemplar.
+                        {{ item.is_reserved
+                            ? 'El ejemplar está reservado hasta que se resuelva la solicitud y la entrega.'
+                            : 'Al solicitar el regalo, el ejemplar queda reservado. El propietario debe aceptar la solicitud para coordinar la entrega.' }}
                     </p>
 
                     <RouterLink

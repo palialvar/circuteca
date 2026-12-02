@@ -616,7 +616,7 @@ export default {
     font-size: 16px;
     line-height: 22px;
     background-size: 20px 24px;
-    background-position: right 4px center;
+    background-position: right 4px top 5px;
 }
 
 .card-content :deep(.book-rating-input) {
@@ -779,7 +779,7 @@ export default {
             'cover author author remove'
             'gift gift rating rating'
             'reading reading availability availability';
-        gap: 8px 13px;
+        gap: 16px 13px;
         align-items: center;
     }
 
@@ -811,6 +811,7 @@ export default {
 
     .rating-control {
         grid-area: rating;
+        align-self: start;
         margin-top: 0;
         justify-self: start;
     }
@@ -829,16 +830,15 @@ export default {
         flex-direction: row;
         flex-wrap: wrap;
         justify-content: flex-start;
+        align-self: start;
         gap: 8px 25px;
-        position: relative;
-        top: -7px;
         padding: 0;
         min-height: 54px;
     }
 
     .gift-label {
         max-width: 98px;
-        align-self: center;
+        align-self: flex-start;
         font-size: 16px;
         line-height: 22px;
     }

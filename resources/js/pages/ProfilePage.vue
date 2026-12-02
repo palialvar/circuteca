@@ -266,9 +266,7 @@ export default {
                 class="btn btn-primary"
                 :disabled="isProfileBusy"
                 @click="startEditing"
-            >
-                Editar perfil
-            </button>
+            ><span class="button-label">Editar perfil</span></button>
         </div>
 
         <RouterLink
@@ -289,9 +287,7 @@ export default {
                 class="btn btn-outline-secondary"
                 :disabled="isProfileBusy"
                 @click="loadProfile"
-            >
-                Reintentar
-            </button>
+            ><span class="button-label">Reintentar</span></button>
         </div>
 
         <div v-if="actionError" class="alert alert-danger" role="alert">
@@ -378,9 +374,7 @@ export default {
                     class="btn btn-outline-primary profile-books-link"
                     :aria-disabled="isProfileBusy"
                     @click="isProfileBusy && $event.preventDefault()"
-                >
-                    Ver libros disponibles
-                </RouterLink>
+                ><span class="button-label">Ver libros disponibles</span></RouterLink>
 
                 <section
                     class="profile-section profile-wishlist"
@@ -402,9 +396,7 @@ export default {
                             class="btn btn-outline-secondary"
                             :disabled="isProfileBusy"
                             @click="loadWishlist(wishlist.requestedPage)"
-                        >
-                            Reintentar
-                        </button>
+                        ><span class="button-label">Reintentar</span></button>
                     </div>
 
                     <p v-if="wishlist.loading" role="status">

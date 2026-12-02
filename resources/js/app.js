@@ -4,8 +4,9 @@ import '../css/app.css';
 import { createApp } from 'vue';
 import App from './App.vue';
 import router from './router';
-import { registerServiceWorker } from './services/pwa';
+import { initializeInstallation, registerServiceWorker } from './services/pwa';
 
+initializeInstallation();
 registerServiceWorker();
 
 const app = createApp(App);

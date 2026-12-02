@@ -50,9 +50,7 @@ export default {
     <section aria-labelledby="admin-dashboard-title">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
             <h1 id="admin-dashboard-title" class="h3 mb-0">Resumen de Circuteca</h1>
-            <button type="button" class="btn btn-outline-secondary" :disabled="loading" @click="load">
-                Actualizar estadísticas
-            </button>
+            <button type="button" class="btn btn-outline-secondary" :disabled="loading" @click="load"><span class="button-label">Actualizar estadísticas</span></button>
         </div>
         <p v-if="loading" role="status">Cargando estadísticas...</p>
         <div v-else-if="error" class="alert alert-danger" role="alert">{{ error }}</div>
@@ -62,9 +60,7 @@ export default {
                 <dd>{{ statistics[key] ?? 0 }}</dd>
             </div>
         </dl>
-        <RouterLink :to="{ name: 'admin-users' }" class="btn btn-primary mt-3">
-            Administrar usuarios
-        </RouterLink>
+        <RouterLink :to="{ name: 'admin-users' }" class="btn btn-primary mt-3"><span class="button-label">Administrar usuarios</span></RouterLink>
     </section>
 </template>
 

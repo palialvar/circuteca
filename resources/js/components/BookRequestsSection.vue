@@ -69,13 +69,13 @@ export default {
                 {{ isIncomingRequest ? 'Solicitudes de libros recibidas' : 'Tus solicitudes de libros' }}
             </h2>
             <button type="button" class="btn btn-outline-secondary btn-sm"
-                :disabled="busy" @click="$emit('retry')">Actualizar</button>
+                :disabled="busy" @click="$emit('retry')"><span class="button-label">Actualizar</span></button>
         </div>
         <p v-if="state.loading" role="status">Cargando solicitudes de libros...</p>
         <div v-else-if="state.error" class="alert alert-danger" role="alert">
             {{ state.error }}
             <button type="button" class="btn btn-outline-secondary ms-2"
-                :disabled="busy" @click="$emit('retry')">Reintentar</button>
+                :disabled="busy" @click="$emit('retry')"><span class="button-label">Reintentar</span></button>
         </div>
         <template v-else-if="state.loaded">
             <p v-if="!state.items.length" class="section-empty" role="status">
@@ -104,17 +104,17 @@ export default {
                     <div class="request-actions d-flex flex-wrap gap-2 align-items-center">
                         <template v-if="isIncomingRequest && item.status === 'pending'">
                             <button type="button" class="btn btn-primary" :disabled="busy"
-                                @click="$emit('respond', item, 'accept')">Aceptar y reservar</button>
+                                @click="$emit('respond', item, 'accept')"><span class="button-label">{{ item.type === 'gift' ? 'Aceptar solicitud' : 'Aceptar y reservar' }}</span></button>
                             <button type="button" class="btn btn-outline-danger" :disabled="busy"
-                                @click="$emit('respond', item, 'reject')">Rechazar</button>
+                                @click="$emit('respond', item, 'reject')"><span class="button-label">Rechazar</span></button>
                         </template>
                         <button v-if="isIncomingRequest && item.status === 'reserved' && deliveringId !== item.id"
                             type="button" class="btn btn-primary" :disabled="busy"
-                            @click="openDelivery(item)">Registrar entrega</button>
+                            @click="openDelivery(item)"><span class="button-label">Registrar entrega</span></button>
                         <button v-if="item.status === 'reserved' || (!isIncomingRequest && item.status === 'pending')"
                             type="button" class="btn btn-outline-secondary" :disabled="busy"
                             @click="$emit('respond', item, 'cancel')">
-                            {{ item.status === 'reserved' ? 'Cancelar reserva' : 'Cancelar solicitud' }}
+                            <span class="button-label">{{ item.status === 'reserved' ? 'Cancelar reserva' : 'Cancelar solicitud' }}</span>
                         </button>
                         <RouterLink v-if="isIncomingRequest" class="request-detail-link" :to="{
                             name: 'library-item', params: { libraryItemId: item.library_item_id },
@@ -151,9 +151,9 @@ export default {
                                 {{ errors.started_on[0] }}
                             </p>
                             <div class="d-flex flex-wrap gap-2 mt-3">
-                                <button type="submit" class="btn btn-primary">Confirmar entrega</button>
+                                <button type="submit" class="btn btn-primary"><span class="button-label">Confirmar entrega</span></button>
                                 <button type="button" class="btn btn-outline-secondary"
-                                    @click="deliveringId = null">Cancelar</button>
+                                    @click="deliveringId = null"><span class="button-label">Cancelar</span></button>
                             </div>
                         </fieldset>
                     </form>

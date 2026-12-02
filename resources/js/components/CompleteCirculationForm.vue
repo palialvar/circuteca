@@ -86,18 +86,16 @@ export default {
 
             <div class="d-flex flex-wrap gap-2">
                 <button type="submit" class="btn btn-primary">
-                    {{ busy
+                    <span class="button-label">{{ busy
                         ? 'Guardando...'
-                        : (isLoanMovement ? 'Registrar devolución' : 'Confirmar entrega') }}
+                        : (isLoanMovement ? 'Registrar devolución' : 'Confirmar entrega') }}</span>
                 </button>
 
                 <button
                     type="button"
                     class="btn btn-outline-secondary"
                     @click="$emit('cancel')"
-                >
-                    Cancelar
-                </button>
+                ><span class="button-label">Cancelar</span></button>
             </div>
         </fieldset>
     </form>

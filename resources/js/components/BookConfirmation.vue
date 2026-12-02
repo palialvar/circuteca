@@ -132,9 +132,9 @@ export default {
                 :disabled="disabled || saving"
                 @click="save('wishlist')"
             >
-                {{ pendingDestination === 'wishlist'
+                <span class="button-label">{{ pendingDestination === 'wishlist'
                     ? 'Guardando...'
-                    : 'Agregar a Tu Wishlist' }}
+                    : 'Agregar a Tu Wishlist' }}</span>
             </button>
 
             <form novalidate @submit.prevent="save('library')">
@@ -165,9 +165,9 @@ export default {
                             type="submit"
                             class="btn btn-primary"
                         >
-                            {{ pendingDestination === 'library'
+                            <span class="button-label">{{ pendingDestination === 'library'
                                 ? 'Guardando...'
-                                : 'Agregar a Tu Biblioteca' }}
+                                : 'Agregar a Tu Biblioteca' }}</span>
                         </button>
                     </div>
 
@@ -191,18 +191,16 @@ export default {
                                 class="btn btn-primary"
                                 @click="save('library', true)"
                             >
-                                {{ pendingDestination === 'library'
+                                <span class="button-label">{{ pendingDestination === 'library'
                                     ? 'Guardando...'
-                                    : 'Agregar otro ejemplar' }}
+                                    : 'Agregar otro ejemplar' }}</span>
                             </button>
 
                             <button
                                 type="button"
                                 class="btn btn-outline-secondary"
                                 @click="$emit('cancel')"
-                            >
-                                Cancelar
-                            </button>
+                            ><span class="button-label">Cancelar</span></button>
                         </div>
                     </div>
                 </fieldset>
@@ -215,9 +213,7 @@ export default {
             class="btn btn-outline-secondary mt-3"
             :disabled="disabled || saving"
             @click="$emit('cancel')"
-        >
-            Cancelar
-        </button>
+        ><span class="button-label">Cancelar</span></button>
     </section>
 </template>
 

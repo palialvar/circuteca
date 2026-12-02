@@ -40,3 +40,6 @@ export function getCirculationRecipients(page = 1) {
 
     return api('/circle?' + parameters.toString());
 }
+export function updateCirculationRecipient(circulationId, input) {
+    return api('/circulations/' + encodeURIComponent(circulationId) + '/recipient', 'PATCH', input);
+}

@@ -6,6 +6,7 @@ use App\Models\Circulation;
 use App\Models\LibraryItem;
 use App\Services\CompleteCirculationService;
 use App\Services\StartCirculationService;
+use App\Services\UpdateCirculationRecipientService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -140,6 +141,50 @@ class CirculationController extends Controller
                 : 'Registraste el regalo pendiente de entrega.',
             'movement' => $movement,
         ], 201);
+    }
+
+    /** Valida y actualiza únicamente el destinatario de un préstamo propio activo. */
+    public function updateRecipient(Request $request, Circulation $circulation, UpdateCirculationRecipientService $updater): JsonResponse
+    {
+        $owner = $request->user();
+        abort_unless($circulation->user_id === $owner->id, 403, 'Solo podés editar tus propios préstamos.');
+        $input = $request->validate([
+            'recipient_type' => [
+                'required',
+                Rule::in(['circle', 'external']),
+            ],
+            'recipient_user_id' => [
+                'required_if:recipient_type,circle',
+                'prohibited_unless:recipient_type,circle',
+                'nullable',
+                'integer',
+                Rule::notIn([$owner->id]),
+                'exists:users,id',
+            ],
+            'recipient_name' => [
+                'required_if:recipient_type,external',
+                'prohibited_unless:recipient_type,external',
+                'nullable',
+                'string',
+                'max:100',
+            ],
+        ], [
+            'recipient_type.required' => 'Seleccioná el tipo de destinatario.',
+            'recipient_type.in' => 'El tipo de destinatario no es válido.',
+            'recipient_user_id.required_if' => 'Seleccioná una persona de tu círculo.',
+            'recipient_user_id.prohibited_unless' => 'Para una persona externa, ingresá solamente su nombre.',
+            'recipient_user_id.integer' => 'La persona seleccionada no es válida.',
+            'recipient_user_id.not_in' => 'No podés seleccionarte como destinatario.',
+            'recipient_user_id.exists' => 'La persona seleccionada ya no está disponible.',
+            'recipient_name.required_if' => 'Ingresá el nombre de la persona.',
+            'recipient_name.prohibited_unless' => 'Para una persona del círculo, seleccioná su usuario.',
+            'recipient_name.string' => 'El nombre debe ser texto.',
+            'recipient_name.max' => 'El nombre no puede superar los 100 caracteres.',
+        ]);
+        return response()->json([
+            'message' => 'Actualizaste el destinatario del préstamo.',
+            'movement' => $updater->update($owner, $circulation, $input),
+        ]);
     }
 
     /**

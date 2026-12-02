@@ -140,6 +140,17 @@ class BookRequestService
                 'closed_at' => null,
             ])->save();
 
+            if ($type === 'gift') {
+                $request->update([
+                    'previous_availability' => $item->availability_status,
+                    'reserved_at' => now(),
+                ]);
+                $item->update(['availability_status' => 'reserved']);
+                BookRequest::where('library_item_id', $item->id)
+                    ->where('status', 'pending')->whereKeyNot($request->id)
+                    ->update(['status' => 'unavailable', 'closed_at' => now()]);
+            }
+
             $this->record(
                 $request,
                 'requested',
@@ -214,22 +225,26 @@ class BookRequestService
                     ? LibraryItem::LOAN_AVAILABILITY_STATUSES
                     : LibraryItem::GIFT_AVAILABILITY_STATUSES;
 
+                $alreadyHeld = $request->type === 'gift'
+                    && $item->availability_status === 'reserved'
+                    && $request->previous_availability !== null;
+
                 abort_unless(
-                    in_array(
+                    ($alreadyHeld || in_array(
                         $item->availability_status,
                         $allowedStatuses,
                         true
-                    )
+                    ))
                         && ! $item->activeCirculation()->exists()
-                        && ! $item->activeReservation()->exists(),
+                        && ! $item->activeReservation()->whereKeyNot($request->id)->exists(),
                     409,
                     'El ejemplar ya no está disponible.'
                 );
 
                 $request->update([
                     'status' => 'reserved',
-                    'reserved_at' => now(),
-                    'previous_availability' => $item->availability_status,
+                    'reserved_at' => $request->reserved_at ?? now(),
+                    'previous_availability' => $alreadyHeld ? $request->previous_availability : $item->availability_status,
                 ]);
 
                 $item->update([
@@ -251,6 +266,10 @@ class BookRequestService
                     'La solicitud ya fue respondida.'
                 );
 
+                if ($request->type === 'gift' && $request->previous_availability !== null) {
+                    $item->update(['availability_status' => $request->previous_availability]);
+                }
+
                 $request->update([
                     'status' => 'rejected',
                     'closed_at' => now(),
@@ -267,7 +286,8 @@ class BookRequestService
                     'Esta solicitud ya está cerrada.'
                 );
 
-                if ($request->status === 'reserved') {
+                if ($request->status === 'reserved'
+                    || ($request->type === 'gift' && $request->previous_availability !== null)) {
                     abort_unless(
                         $item->availability_status === 'reserved'
                             && in_array(

@@ -115,9 +115,7 @@ export default {
                             'Solicitud pendiente para '
                             + item.book.title
                         "
-                    >
-                        Solicitud pendiente
-                    </button>
+                    ><span class="button-label">Solicitud pendiente</span></button>
 
                     <template v-else>
                         <button
@@ -130,9 +128,7 @@ export default {
                                 + item.book.title
                             "
                             @click="request(item, 'loan')"
-                        >
-                            Solicitar préstamo
-                        </button>
+                        ><span class="button-label">Solicitar préstamo</span></button>
 
                         <button
                             v-if="offersGift(item)"
@@ -144,9 +140,7 @@ export default {
                                 + item.book.title
                             "
                             @click="request(item, 'gift')"
-                        >
-                            Solicitar regalo
-                        </button>
+                        ><span class="button-label">Solicitar regalo</span></button>
                     </template>
                 </template>
 

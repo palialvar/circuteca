@@ -131,8 +131,8 @@ export default {
             </p>
             <SearchResults v-else :books="results" :disabled="disabled || loading" @select="selectBook" />
             <div v-if="results.length || page > 0 || hasMore" class="d-flex gap-2 mt-3">
-                <button type="button" class="btn btn-outline-secondary" :disabled="disabled || loading || page === 0" @click="run(page - 1)">Anterior</button>
-                <button type="button" class="btn btn-outline-secondary" :disabled="disabled || loading || !hasMore || page >= 50" @click="run(page + 1)">Siguiente</button>
+                <button type="button" class="btn btn-outline-secondary" :disabled="disabled || loading || page === 0" @click="run(page - 1)"><span class="button-label">Anterior</span></button>
+                <button type="button" class="btn btn-outline-secondary" :disabled="disabled || loading || !hasMore || page >= 50" @click="run(page + 1)"><span class="button-label">Siguiente</span></button>
             </div>
         </template>
     </component>

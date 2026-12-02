@@ -102,7 +102,7 @@ export default {
                 </p>
                 <p class="text-danger small">{{ errors.is_admin?.[0] }}</p>
             </div>
-            <button type="submit" class="btn btn-primary">{{ busy ? 'Guardando...' : 'Guardar usuario' }}</button>
+            <button type="submit" class="btn btn-primary"><span class="button-label">{{ busy ? 'Guardando...' : 'Guardar usuario' }}</span></button>
         </fieldset>
     </form>
 </template>

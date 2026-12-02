@@ -41,8 +41,8 @@ export default {
 
         resultsCountLabel() {
             return this.total === 1
-                ? '1 libro disponible'
-                : this.total + ' libros disponibles';
+                ? '1 libro en el catálogo'
+                : this.total + ' libros en el catálogo';
         },
     },
 
@@ -150,9 +150,7 @@ export default {
                     class="btn btn-primary catalog-register"
                     :aria-disabled="loading ? 'true' : undefined"
                     @click="loading && $event.preventDefault()"
-                >
-                    Registrarse para acceder a los libros
-                </RouterLink>
+                ><span class="button-label">Registrarse para acceder a los libros</span></RouterLink>
             </aside>
 
             <div class="catalog-results" :aria-busy="loading">
@@ -164,9 +162,7 @@ export default {
                         class="btn btn-outline-secondary"
                         :disabled="loading"
                         @click="loadGifts(requestedPage)"
-                    >
-                        Reintentar
-                    </button>
+                    ><span class="button-label">Reintentar</span></button>
                 </div>
 
                 <p v-if="loading" role="status">
@@ -194,9 +190,7 @@ export default {
                             type="button"
                             class="btn btn-outline-primary mt-3"
                             @click="clearSearch"
-                        >
-                            Ver todos los regalos
-                        </button>
+                        ><span class="button-label">Ver todos los regalos</span></button>
                     </div>
 
                     <template v-else>

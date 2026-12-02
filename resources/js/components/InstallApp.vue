@@ -1,4 +1,6 @@
 <script>
+import { getInstallationState, subscribeToInstallationChanges, takeInstallPrompt } from '../services/pwa';
+
 export default {
     name: 'InstallApp',
 
@@ -8,68 +10,46 @@ export default {
 
     data() {
         return {
-            installPrompt: null,
-            installed: false,
-            ios: false,
+            ...getInstallationState(),
             busy: false,
             helpVisible: false,
             error: '',
-            displayMode: null,
+            unsubscribeInstallation: null,
         };
     },
 
     mounted() {
-        if (!import.meta.env?.PROD) return;
-
-        this.displayMode = window.matchMedia('(display-mode: standalone)');
-        this.installed = this.displayMode.matches || navigator.standalone === true;
-        this.ios = /iPad|iPhone|iPod/.test(navigator.userAgent)
-            || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-        window.addEventListener('beforeinstallprompt', this.prepareInstall);
-        window.addEventListener('appinstalled', this.finishInstall);
-        this.displayMode.addEventListener('change', this.updateDisplayMode);
+        this.unsubscribeInstallation = subscribeToInstallationChanges((state) => {
+            this.installPrompt = state.installPrompt;
+            this.installed = state.installed;
+            this.ios = state.ios;
+            if (state.installPrompt || state.installed) this.helpVisible = false;
+        });
     },
 
     beforeUnmount() {
-        window.removeEventListener('beforeinstallprompt', this.prepareInstall);
-        window.removeEventListener('appinstalled', this.finishInstall);
-        this.displayMode?.removeEventListener('change', this.updateDisplayMode);
+        this.unsubscribeInstallation?.();
     },
 
     methods: {
-        prepareInstall(event) {
-            event.preventDefault();
-            this.installPrompt = event;
-        },
-
-        finishInstall() {
-            this.installed = true;
-            this.installPrompt = null;
-            this.helpVisible = false;
-        },
-
-        updateDisplayMode(event) {
-            this.installed = event.matches || navigator.standalone === true;
-        },
-
         async install() {
-            if (this.busy) return;
-            if (!this.installPrompt) {
+            if (this.busy || this.installed) return;
+            this.error = '';
+            const prompt = takeInstallPrompt();
+            if (!prompt) {
                 this.helpVisible = !this.helpVisible;
                 return;
             }
 
-            const prompt = this.installPrompt;
             this.busy = true;
-            this.error = '';
+            this.helpVisible = false;
             try {
                 await prompt.prompt();
                 const choice = await prompt.userChoice;
-                if (choice.outcome === 'accepted') this.finishInstall();
+                if (choice.outcome === 'accepted') this.helpVisible = false;
             } catch {
                 this.error = 'No pudimos abrir la instalación. Podés instalar Circuteca desde el menú de tu navegador.';
             } finally {
-                this.installPrompt = null;
                 this.busy = false;
             }
         },
@@ -80,7 +60,7 @@ export default {
 <template>
     <aside v-if="landing || (!installed && (installPrompt || ios || error))" class="install-app" :class="{ 'install-app-landing': landing }" aria-label="Instalación de Circuteca">
         <template v-if="landing">
-            <button type="button" class="btn btn-primary" :disabled="busy || installed" :aria-expanded="helpVisible" aria-controls="landing-install-help" @click="install">
+            <button type="button" class="btn btn-primary landing-cta" :disabled="busy || installed" :aria-expanded="helpVisible" aria-controls="landing-install-help" @click="install">
                 <template v-if="installed">Ya está instalada</template>
                 <template v-else-if="busy">Preparando…</template>
                 <template v-else><span class="install-desktop-label">Instalá ahora</span><span class="install-mobile-label">Descargá ahora</span></template>
@@ -91,12 +71,10 @@ export default {
             </p>
         </template>
         <button v-else-if="installPrompt" type="button" class="btn btn-outline-primary" :disabled="busy" @click="install">
-            {{ busy ? 'Preparando instalación…' : 'Instalar Circuteca' }}
+            <span class="button-label">{{ busy ? 'Preparando instalación…' : 'Instalar Circuteca' }}</span>
         </button>
         <template v-else-if="ios">
-            <button type="button" class="btn btn-outline-primary" :aria-expanded="helpVisible" aria-controls="ios-install-help" @click="helpVisible = !helpVisible">
-                Cómo instalar Circuteca
-            </button>
+            <button type="button" class="btn btn-outline-primary" :aria-expanded="helpVisible" aria-controls="ios-install-help" @click="helpVisible = !helpVisible"><span class="button-label">Cómo instalar Circuteca</span></button>
             <p v-show="helpVisible" id="ios-install-help" class="install-help">
                 Abrí Circuteca en Safari, tocá <strong>Compartir</strong> y elegí
                 <strong>Agregar a inicio</strong> (o <strong>Añadir a pantalla de inicio</strong>).

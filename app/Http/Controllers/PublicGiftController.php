@@ -33,6 +33,7 @@ class PublicGiftController extends Controller
         $query = LibraryItem::query()
             ->publicGifts()
             ->select('id', 'user_id', 'book_id')
+            ->withExists('activeReservation')
             ->with([
                 'book:id,title,authors,thumbnail',
                 'owner:id,name,location',
@@ -90,6 +91,7 @@ class PublicGiftController extends Controller
             ->publicGifts()
             ->whereKey($libraryItem->id)
             ->select('id', 'user_id', 'book_id')
+            ->withExists('activeReservation')
             ->with([
                 'book:id,title,authors,thumbnail,isbn,publisher,published_date,description',
                 'owner:id,name,location',
@@ -129,6 +131,7 @@ class PublicGiftController extends Controller
 
         return [
             'id' => $item->id,
+            'is_reserved' => (bool) $item->active_reservation_exists,
             'book' => $book,
             'owner' => [
                 'id' => $item->owner->id,

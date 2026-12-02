@@ -9,8 +9,7 @@
     --circuteca-surface: #F0ECE3;
     --circuteca-text: #30352A;
     --circuteca-border: #D8D3C9;
-    --circuteca-button-width: 220px;
-    --circuteca-button-height: 68px;
+    --circuteca-button-height: 44px;
     --circuteca-mobile-nav-height: calc(104px + env(safe-area-inset-bottom, 0px));
     --bs-body-font-family: 'Nunito Sans', sans-serif;
     --bs-body-bg: var(--circuteca-paper);
@@ -154,6 +153,19 @@ form[novalidate] .search-controls:has([aria-invalid='true']):focus-within {
     --bs-btn-focus-shadow-rgb: 74, 94, 45;
     --bs-btn-disabled-opacity: 1;
     font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: left;
+}
+
+.btn > .button-label {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    min-width: 0;
+    text-align: left;
+    text-wrap: balance;
 }
 
 .btn-primary {
@@ -171,23 +183,23 @@ form[novalidate] .search-controls:has([aria-invalid='true']):focus-within {
     --bs-btn-disabled-border-color: var(--circuteca-border);
 }
 
-/* Medidas compartidas por las acciones verdes, en revisión visual en la app. */
+/* Altura y espaciado comunes; el ancho acompaña la etiqueta de cada acción. */
 :root .btn.btn-primary:not(.search-icon-button) {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex: 0 1 auto;
-    width: var(--circuteca-button-width);
+    width: fit-content;
     max-width: 100%;
     min-height: var(--circuteca-button-height);
     height: auto;
-    padding: 7px 16px;
+    padding: 9px 18px;
     border-radius: 10px;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 600;
-    line-height: 26px;
-    text-align: center;
+    line-height: 24px;
+    text-align: left;
     white-space: normal;
     overflow-wrap: break-word;
 }
@@ -325,7 +337,7 @@ main.library-main { width: 100%; max-width: 1440px; padding: 45px 12px 24px 47px
     width: 100%;
     max-width: 1440px;
     margin-inline: auto;
-    padding: 45px 12px 24px 47px !important;
+    padding: 45px 12px 24px 51px !important;
 }
 
 :root #app main h1 {
@@ -334,12 +346,21 @@ main.library-main { width: 100%; max-width: 1440px; padding: 45px 12px 24px 47px
     font-weight: 700;
     line-height: 58px;
     margin-top: 0 !important;
-    margin-inline-start: 4px;
+    margin-inline-start: 0;
     overflow-wrap: anywhere;
 }
 
+:root #app > main.container:is(.library-main, .wishlist-main, .circle-main, .profile-main) {
+    padding-inline: 51px !important;
+    padding-bottom: 64px !important;
+}
+
 :root #app main :is(.collection-heading, .circle-heading, .profile-heading, .catalog-header) {
-    margin-inline-start: 4px;
+    margin-inline-start: 0;
+}
+
+:root #app main .library-filters {
+    margin-inline-start: 0 !important;
 }
 
 :root #app main :is(.collection-heading, .circle-heading, .profile-title-group, .catalog-title-group) h1 {
@@ -354,17 +375,22 @@ main.library-main { width: 100%; max-width: 1440px; padding: 45px 12px 24px 47px
 @media (max-width: 991px) {
     :root #app > main.container,
     :root #app .admin-content {
-        padding: 37px 19px 24px 20px !important;
+        padding: 37px 19px 24px 38px !important;
+    }
+
+    :root #app > main.container:is(.library-main, .wishlist-main, .circle-main, .profile-main) {
+        padding-inline: 20px !important;
+        padding-bottom: 48px !important;
     }
 
     :root #app main h1 {
         font-size: clamp(30px, 9.7vw, 40px);
-        margin-inline-start: 18px;
+        margin-inline-start: 0;
         white-space: normal;
     }
 
     :root #app main :is(.collection-heading, .circle-heading, .profile-heading, .catalog-header) {
-        margin-inline-start: 18px;
+        margin-inline-start: 0;
     }
 
     :root #app main :is(.collection-heading, .circle-heading, .profile-title-group, .catalog-title-group) h1 {

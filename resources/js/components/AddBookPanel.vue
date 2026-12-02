@@ -53,9 +53,7 @@ export default {
                 :aria-disabled="busy"
                 :tabindex="busy ? -1 : 0"
                 @click="navigateManually"
-            >
-                Carga manual
-            </RouterLink>
+            ><span class="button-label">Carga manual</span></RouterLink>
         </template>
 
         <BookConfirmation

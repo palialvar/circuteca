@@ -169,7 +169,7 @@ export default {
                         :disabled="busy"
                         @click="$emit('logout')"
                     >
-                        {{ busy ? 'Procesando...' : 'Cerrar sesión' }}
+                        <span class="button-label">{{ busy ? 'Procesando...' : 'Cerrar sesión' }}</span>
                     </button>
                 </div>
             </div>
@@ -358,11 +358,13 @@ export default {
         inset-inline: 0;
         bottom: 0;
         z-index: 200;
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        display: flex;
+        justify-content: space-evenly;
+        align-items: center;
+        column-gap: 0;
         min-height: var(--circuteca-mobile-nav-height);
-        padding: 18px max(4px, env(safe-area-inset-right))
-            calc(18px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+        padding: 18px max(4px, env(safe-area-inset-left), env(safe-area-inset-right))
+            calc(18px + env(safe-area-inset-bottom));
         border-top: 1px solid var(--circuteca-text);
         background: var(--circuteca-surface);
     }
@@ -373,6 +375,8 @@ export default {
         align-items: center;
         justify-content: center;
         gap: 0;
+        flex: 0 1 auto;
+        width: auto;
         min-width: 0;
         min-height: 64px;
         padding: 0;
@@ -385,10 +389,15 @@ export default {
     .mobile-navigation-icon {
         display: block;
         flex-shrink: 0;
-        width: auto;
+        width: 42px;
         height: 40px;
         max-width: 42px;
         object-fit: contain;
+    }
+
+    .mobile-navigation-link .nav-link-label {
+        align-self: stretch;
+        text-align: center;
     }
 
     .mobile-navigation-link:focus-visible {
@@ -427,13 +436,13 @@ export default {
         justify-content: space-between;
         width: 50px;
         height: 44px;
-        padding: 0;
+        padding: 4.4px 5px;
         border: 0;
         background: transparent;
     }
 
     .mobile-menu-toggle span {
-        height: 8px;
+        height: 6.4px;
         width: 100%;
         background: var(--circuteca-green);
     }

@@ -341,7 +341,7 @@ export default {
                     class="btn btn-primary"
                     :disabled="isPreparingCover || Boolean(coverError)"
                 >
-                    {{
+                    <span class="button-label">{{
                         isPreparingCover
                             ? 'Preparando portada…'
                             : busy
@@ -349,16 +349,14 @@ export default {
                             : duplicateWarning
                                 ? 'Agregar otro ejemplar'
                                 : 'Agregar a Tu Biblioteca'
-                    }}
+                    }}</span>
                 </button>
 
                 <button
                     type="button"
                     class="btn btn-outline-secondary"
                     @click="$emit('cancel')"
-                >
-                    Cancelar
-                </button>
+                ><span class="button-label">Cancelar</span></button>
             </div>
         </fieldset>
     </form>

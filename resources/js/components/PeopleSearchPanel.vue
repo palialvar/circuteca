@@ -34,6 +34,7 @@ export default {
 
         <PeopleSearchForm
             ref="form"
+            class="panel-search-form"
             :model-value="modelValue"
             :disabled="busy"
             :loading="state.loading"
@@ -51,9 +52,7 @@ export default {
                 class="btn btn-outline-secondary"
                 :disabled="busy"
                 @click="$emit('retry')"
-            >
-                Reintentar
-            </button>
+            ><span class="button-label">Reintentar</span></button>
         </div>
         <p v-if="state.loading" role="status">Buscando personas...</p>
 
@@ -99,6 +98,10 @@ export default {
     padding: 16px;
     border-radius: 10px;
     background: var(--circuteca-surface);
+}
+
+.panel-search-form {
+    margin-bottom: 20px;
 }
 
 .search-error {

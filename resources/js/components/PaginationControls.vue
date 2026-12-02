@@ -31,17 +31,13 @@ export default {
             class="btn btn-outline-secondary"
             :disabled="disabled || page <= 1"
             @click="changePage(page - 1)"
-        >
-            Anterior
-        </button>
+        ><span class="button-label">Anterior</span></button>
         <span class="small">{{ page }} de {{ lastPage }}</span>
         <button
             type="button"
             class="btn btn-outline-secondary"
             :disabled="disabled || page >= lastPage"
             @click="changePage(page + 1)"
-        >
-            Siguiente
-        </button>
+        ><span class="button-label">Siguiente</span></button>
     </nav>
 </template>

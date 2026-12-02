@@ -110,7 +110,7 @@ class CombinedAvailabilityTest extends TestCase
         }
     }
 
-    public function test_pending_gift_requests_survive_loan_offer_changes_but_prevent_gift_withdrawal(): void
+    public function test_pending_gift_requests_reserve_both_offers_and_close_pending_loans(): void
     {
         $owner = User::factory()->create();
         $friend = User::factory()->create();
@@ -118,19 +118,19 @@ class CombinedAvailabilityTest extends TestCase
         $this->connect($owner, $friend);
         $item = $this->createItem($owner);
 
-        $giftId = $this->requestBook($giftReader, $item, 'gift');
         $loanId = $this->requestBook($friend, $item, 'loan');
+        $giftId = $this->requestBook($giftReader, $item, 'gift');
 
         $this->actingAs($owner)->patchJson('/api/library/'.$item->id, [
             'availability_status' => 'available_for_gift',
-        ])->assertOk();
+        ])->assertConflict();
 
         $this->assertDatabaseHas('book_requests', ['id' => $giftId, 'status' => 'pending']);
         $this->assertDatabaseHas('book_requests', ['id' => $loanId, 'status' => 'unavailable']);
 
         $this->patchJson('/api/library/'.$item->id, [
             'availability_status' => 'available_for_loan_and_gift',
-        ])->assertOk();
+        ])->assertConflict();
 
         $this->assertDatabaseHas('book_requests', ['id' => $giftId, 'status' => 'pending']);
 
@@ -140,7 +140,7 @@ class CombinedAvailabilityTest extends TestCase
         $this->deleteJson('/api/library/'.$item->id)->assertConflict();
         $this->patchJson('/api/library/'.$item->id, ['reading_status' => 'read'])->assertOk();
 
-        $this->assertSame('available_for_loan_and_gift', $item->fresh()->availability_status);
+        $this->assertSame('reserved', $item->fresh()->availability_status);
     }
 
     public function test_reserved_loan_blocks_both_offers_and_return_restores_them(): void
@@ -152,12 +152,14 @@ class CombinedAvailabilityTest extends TestCase
         $item = $this->createItem($owner);
 
         $loanId = $this->requestBook($friend, $item, 'loan');
-        $giftId = $this->requestBook($giftReader, $item, 'gift');
 
         $this->actingAs($owner)->patchJson('/api/book-requests/'.$loanId, ['action' => 'accept'])
             ->assertOk();
 
-        $this->assertDatabaseHas('book_requests', ['id' => $giftId, 'status' => 'unavailable']);
+        $this->actingAs($giftReader)->postJson('/api/library/'.$item->id.'/requests', [
+            'type' => 'gift',
+        ])->assertConflict();
+        $this->actingAs($owner);
         $this->getJson('/api/public/gifts/'.$item->id)->assertNotFound();
         $this->patchJson('/api/library/'.$item->id, [
             'availability_status' => 'available_for_gift',

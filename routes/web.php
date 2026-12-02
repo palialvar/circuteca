@@ -122,6 +122,11 @@ Route::prefix('api')->name('api.')->group(function () {
             ->middleware('throttle:20,1')
             ->name('circulations.store');
 
+        Route::patch('/circulations/{circulation}/recipient', [CirculationController::class, 'updateRecipient'])
+            ->whereNumber('circulation')
+            ->middleware('throttle:20,1')
+            ->name('circulations.recipient');
+
         Route::patch('/circulations/{circulation}/complete', [CirculationController::class, 'complete'])
             ->whereNumber('circulation')
             ->middleware('throttle:20,1')

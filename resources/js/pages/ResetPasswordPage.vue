@@ -195,7 +195,7 @@ export default {
                     </div>
 
                     <button type="submit" class="btn btn-primary">
-                        {{ busy ? 'Guardando...' : 'Actualizar contraseña' }}
+                        <span class="button-label">{{ busy ? 'Guardando...' : 'Actualizar contraseña' }}</span>
                     </button>
                 </fieldset>
             </form>

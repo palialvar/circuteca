@@ -227,9 +227,7 @@ export default {
                 class="btn btn-outline-secondary"
                 :disabled="isCircleLibraryBusy"
                 @click="loadBooks(requestedPage)"
-            >
-                Reintentar
-            </button>
+            ><span class="button-label">Reintentar</span></button>
         </div>
 
         <p v-if="loading" role="status">

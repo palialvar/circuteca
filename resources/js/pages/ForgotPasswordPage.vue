@@ -96,7 +96,7 @@ export default {
                 </div>
 
                 <button type="submit" class="btn btn-primary">
-                    {{ busy ? 'Procesando...' : 'Enviar enlace' }}
+                    <span class="button-label">{{ busy ? 'Procesando...' : 'Enviar enlace' }}</span>
                 </button>
             </fieldset>
         </form>

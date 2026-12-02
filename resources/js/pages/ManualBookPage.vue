@@ -98,16 +98,12 @@ export default {
                         },
                     }"
                     class="btn btn-primary"
-                >
-                    Ver el libro
-                </RouterLink>
+                ><span class="button-label">Ver el libro</span></RouterLink>
 
                 <RouterLink
                     :to="{ name: 'library' }"
                     class="btn btn-outline-secondary"
-                >
-                    Ir a Tu Biblioteca
-                </RouterLink>
+                ><span class="button-label">Ir a Tu Biblioteca</span></RouterLink>
             </div>
         </div>
 

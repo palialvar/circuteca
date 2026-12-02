@@ -58,7 +58,9 @@ class BookRequestController extends Controller
         $input = $request->validate(['type' => ['required', Rule::in(['loan', 'gift'])]]);
         $entry = $service->create($request->user(), $libraryItem, $input['type']);
 
-        return response()->json(['message' => 'Enviaste la solicitud. La persona la verá en Mi círculo.',
+        return response()->json(['message' => $entry->type === 'gift'
+            ? 'Enviaste la solicitud. El ejemplar quedó reservado mientras el propietario la revisa y se coordina la entrega.'
+            : 'Enviaste la solicitud. La persona la verá en Tu Círculo.',
             'request' => $entry->only('id', 'status', 'type')], 201);
     }
 

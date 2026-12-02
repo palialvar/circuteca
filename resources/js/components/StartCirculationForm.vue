@@ -10,6 +10,7 @@ export default {
     props: {
         libraryItem: { type: Object, required: true },
         initialType: { type: String, default: 'loan' },
+        editingMovement: { type: Object, default: null },
         recipients: { type: Array, default: () => [] },
         recipientsLoading: { type: Boolean, default: false },
         recipientsError: { type: String, default: '' },
@@ -39,10 +40,10 @@ export default {
 
         return {
             type: legacyLoan ? 'loan' : this.initialType,
-            recipientType: 'circle',
-            recipientId: '',
-            recipientName: '',
-            selectedRecipient: null,
+            recipientType: this.editingMovement && !this.editingMovement.recipient_user_id ? 'external' : 'circle',
+            recipientId: this.editingMovement?.recipient_user_id ?? '',
+            recipientName: this.editingMovement?.recipient_name ?? '',
+            selectedRecipient: this.editingMovement?.recipient_user_id ? { id: this.editingMovement.recipient_user_id, name: this.editingMovement.recipient_name } : null,
             startedOn: today,
             previousAvailability: '',
             today,
@@ -107,11 +108,11 @@ export default {
         submit() {
             if (this.isSubmissionDisabled) return;
 
-            const input = {
-                type: this.type,
-                recipient_type: this.recipientType,
-                started_on: this.startedOn,
-            };
+            const input = { recipient_type: this.recipientType };
+            if (!this.editingMovement) {
+                input.type = this.type;
+                input.started_on = this.startedOn;
+            }
 
             if (this.recipientType === 'circle') {
                 input.recipient_user_id = this.recipientId;
@@ -119,7 +120,7 @@ export default {
                 input.recipient_name = this.recipientName;
             }
 
-            if (this.isLegacyLoan) {
+            if (!this.editingMovement && this.isLegacyLoan) {
                 input.previous_availability = this.previousAvailability;
             }
 
@@ -133,10 +134,10 @@ export default {
     <form novalidate class="start-circulation-form" @submit.prevent="submit">
         <fieldset :disabled="busy" class="border-0 p-0 m-0">
             <legend class="h5 mb-3">
-                {{ isLegacyLoan ? 'Completar préstamo' : 'Registrar movimiento' }}
+                {{ editingMovement ? 'Editar destinatario del préstamo' : (isLegacyLoan ? 'Completar préstamo' : 'Registrar movimiento') }}
             </legend>
 
-            <fieldset class="border-0 p-0 mb-3" aria-describedby="circulation-type-error">
+            <fieldset v-if="!editingMovement" class="border-0 p-0 mb-3" aria-describedby="circulation-type-error">
                 <legend class="form-label">Tipo</legend>
 
                 <div class="btn-group" role="group" aria-label="Tipo de movimiento">
@@ -156,7 +157,7 @@ export default {
                             :for="'circulation-type-' + option.value"
                             class="btn btn-outline-primary"
                         >
-                            {{ option.label }}
+                            <span class="button-label">{{ option.label }}</span>
                         </label>
                     </template>
                 </div>
@@ -188,7 +189,7 @@ export default {
                             :for="'circulation-recipient-type-' + option.value"
                             class="btn btn-outline-primary"
                         >
-                            {{ option.label }}
+                            <span class="button-label">{{ option.label }}</span>
                         </label>
                     </template>
                 </div>
@@ -207,9 +208,7 @@ export default {
                         class="btn btn-outline-secondary"
                         :disabled="busy || recipientsLoading"
                         @click="$emit('retry-recipients')"
-                    >
-                        Reintentar
-                    </button>
+                    ><span class="button-label">Reintentar</span></button>
                 </div>
 
                 <p v-if="recipientsLoading" role="status">
@@ -281,7 +280,7 @@ export default {
                 </p>
             </div>
 
-            <div class="mb-3">
+            <div v-if="!editingMovement" class="mb-3">
                 <label for="circulation-started-on" class="form-label">
                     {{ type === 'loan'
                         ? 'Fecha del préstamo'
@@ -304,7 +303,7 @@ export default {
                 </p>
             </div>
 
-            <div v-if="isLegacyLoan" class="mb-3">
+            <div v-if="!editingMovement && isLegacyLoan" class="mb-3">
                 <label for="circulation-previous-availability" class="form-label">
                     Disponibilidad al devolver
                 </label>
@@ -330,20 +329,18 @@ export default {
 
             <div class="d-flex flex-wrap gap-2">
                 <button type="submit" class="btn btn-primary" :disabled="isSubmissionDisabled">
-                    {{ busy
+                    <span class="button-label">{{ busy
                         ? 'Guardando...'
-                        : (type === 'loan'
+                        : editingMovement ? 'Guardar destinatario' : (type === 'loan'
                             ? 'Registrar préstamo'
-                            : 'Registrar regalo pendiente') }}
+                            : 'Registrar regalo pendiente') }}</span>
                 </button>
 
                 <button
                     type="button"
                     class="btn btn-outline-secondary"
                     @click="$emit('cancel')"
-                >
-                    Cancelar
-                </button>
+                ><span class="button-label">Cancelar</span></button>
             </div>
         </fieldset>
     </form>

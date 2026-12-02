@@ -86,7 +86,7 @@ export default {
                 </p>
             </div>
             <button type="submit" class="btn btn-primary">
-                {{ busy ? 'Procesando...' : mode === 'login' ? 'Ingresar' : 'Crear cuenta' }}
+                <span class="button-label">{{ busy ? 'Procesando...' : mode === 'login' ? 'Ingresar' : 'Crear cuenta' }}</span>
             </button>
         </fieldset>
     </form>

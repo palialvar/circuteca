@@ -99,7 +99,7 @@ export default {
             :disabled="disabled"
             @click="complete"
         >
-            {{ movement.type === 'loan' ? 'Registrar devolución' : 'Confirmar entrega' }}
+            <span class="button-label">{{ movement.type === 'loan' ? 'Registrar devolución' : 'Confirmar entrega' }}</span>
         </button>
     </article>
 </template>

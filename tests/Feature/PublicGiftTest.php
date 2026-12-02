@@ -64,7 +64,7 @@ class PublicGiftTest extends TestCase
             ->assertJsonPath('items.0.owner.city', 'CABA');
 
         $this->assertEqualsCanonicalizing(
-            ['id', 'book', 'owner'],
+            ['id', 'book', 'owner', 'is_reserved'],
             array_keys($response->json('items.0'))
         );
         $this->assertEqualsCanonicalizing(
@@ -83,7 +83,7 @@ class PublicGiftTest extends TestCase
             ->assertJsonPath('item.owner.city', 'CABA');
 
         $this->assertEqualsCanonicalizing(
-            ['id', 'book', 'owner'],
+            ['id', 'book', 'owner', 'is_reserved'],
             array_keys($detail->json('item'))
         );
         $this->assertEqualsCanonicalizing(
@@ -158,9 +158,11 @@ class PublicGiftTest extends TestCase
             'reserved_at' => now(),
         ]);
 
-        $this->getJson('/api/public/gifts')->assertOk()->assertJsonCount(0, 'items');
+        $this->getJson('/api/public/gifts')->assertOk()->assertJsonCount(1, 'items')
+            ->assertJsonPath('items.0.is_reserved', true);
         $this->getJson('/api/public/gifts/'.$withMovement->id)->assertNotFound();
-        $this->getJson('/api/public/gifts/'.$withReservation->id)->assertNotFound();
+        $this->getJson('/api/public/gifts/'.$withReservation->id)->assertOk()
+            ->assertJsonPath('item.is_reserved', true);
     }
 
     public function test_pending_requests_do_not_hide_the_book_before_acceptance(): void

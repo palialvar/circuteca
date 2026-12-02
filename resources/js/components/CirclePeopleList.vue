@@ -106,7 +106,7 @@ export default {
                     :aria-disabled="busy"
                     @click="busy && $event.preventDefault()"
                 >
-                    Ver libros disponibles
+                    <span class="button-label available-books-label">Ver libros <span>disponibles</span></span>
                 </RouterLink>
 
                 <template v-else-if="person.friendship?.status === 'pending'">
@@ -119,19 +119,15 @@ export default {
                             :disabled="busy"
                             :aria-label="'Aceptar solicitud de ' + person.name"
                             @click="$emit('accept', person)"
-                        >
-                            Aceptar
-                        </button>
+                        ><span class="button-label">Aceptar</span></button>
 
                         <button
                             type="button"
-                            class="btn btn-outline-secondary"
+                            class="btn btn-outline-danger"
                             :disabled="busy"
                             :aria-label="'Rechazar solicitud de ' + person.name"
                             @click="$emit('reject', person)"
-                        >
-                            Rechazar
-                        </button>
+                        ><span class="button-label">Rechazar</span></button>
                     </template>
 
                     <span v-else class="small" role="status">
@@ -154,9 +150,9 @@ export default {
                         :aria-label="'Enviar solicitud a ' + person.name"
                         @click="$emit('request', person)"
                     >
-                        {{ person.friendship?.status === 'rejected'
+                        <span class="button-label">{{ person.friendship?.status === 'rejected'
                             ? 'Volver a solicitar'
-                            : 'Agregar a Tu Círculo' }}
+                            : 'Agregar a Tu Círculo' }}</span>
                     </button>
                 </template>
             </div>
@@ -178,6 +174,17 @@ export default {
 </template>
 
 <style scoped>
+.available-books-label {
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+
+@media (max-width: 991px) {
+    .available-books-label > span {
+        display: block;
+    }
+}
+
 .members-scrollbar {
     display: none;
 }

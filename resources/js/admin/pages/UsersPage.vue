@@ -91,7 +91,7 @@ export default {
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
             <h1 id="admin-users-title" class="h3 mb-0">Usuarios</h1>
             <RouterLink :to="{ name: 'admin-user-create' }" class="btn btn-primary"
-                :aria-disabled="isUserListBusy" @click="isUserListBusy && $event.preventDefault()">Crear usuario</RouterLink>
+                :aria-disabled="isUserListBusy" @click="isUserListBusy && $event.preventDefault()"><span class="button-label">Crear usuario</span></RouterLink>
         </div>
         <form novalidate class="row g-3 align-items-end mb-4" @submit.prevent="search">
             <div class="col-md-6">
@@ -110,13 +110,13 @@ export default {
                 </select>
                 <p id="admin-status-error" class="text-danger small mb-0">{{ errors.status?.[0] }}</p>
             </div>
-            <div class="col-md-3"><button class="btn btn-primary" :disabled="isUserListBusy">Buscar</button></div>
+            <div class="col-md-3"><button class="btn btn-primary" :disabled="isUserListBusy"><span class="button-label">Buscar</span></button></div>
         </form>
         <p v-if="notice" class="alert alert-success" role="status">{{ notice }}</p>
         <div v-if="error" class="alert alert-danger" role="alert">
             {{ error }}
             <button v-if="loadFailed" type="button" class="btn btn-outline-secondary ms-2"
-                :disabled="isUserListBusy" @click="load(requestedPage)">Reintentar</button>
+                :disabled="isUserListBusy" @click="load(requestedPage)"><span class="button-label">Reintentar</span></button>
         </div>
         <p v-if="loading" role="status">Cargando usuarios...</p>
         <template v-else-if="!loadFailed">
@@ -138,10 +138,10 @@ export default {
                             <td><div class="d-flex flex-wrap gap-2">
                                 <RouterLink :to="{ name: 'admin-user-edit', params: { userId: user.id } }"
                                     class="btn btn-outline-secondary btn-sm" :aria-disabled="isUserListBusy"
-                                    @click="isUserListBusy && $event.preventDefault()">Editar</RouterLink>
+                                    @click="isUserListBusy && $event.preventDefault()"><span class="button-label">Editar</span></RouterLink>
                                 <button type="button" class="btn btn-outline-secondary btn-sm"
                                     :disabled="isUserListBusy || user.id === currentUserId" @click="toggle(user)">
-                                    {{ user.is_active ? 'Desactivar' : 'Reactivar' }}
+                                    <span class="button-label">{{ user.is_active ? 'Desactivar' : 'Reactivar' }}</span>
                                 </button>
                             </div></td>
                         </tr>

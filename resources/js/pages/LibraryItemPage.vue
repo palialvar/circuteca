@@ -13,6 +13,7 @@ import {
     getCirculations,
     getLibraryItem,
     startCirculation,
+    updateCirculationRecipient,
 } from '../services/circulations';
 
 function pagedState() {
@@ -293,6 +294,14 @@ export default {
             this.loadRecipients(1);
         },
 
+        openEditRecipient() {
+            if (this.isLibraryItemBusy || this.formMode || this.activeCirculation?.type !== 'loan') return;
+            this.clearFeedback();
+            this.selectedMovement = this.activeCirculation;
+            this.formMode = 'recipient';
+            this.loadRecipients(1);
+        },
+
         openComplete(movement) {
             if (this.isLibraryItemBusy || this.formMode || !movement) return;
 
@@ -317,6 +326,9 @@ export default {
         },
 
         registerMovement(input) {
+            if (this.formMode === 'recipient' && this.selectedMovement) {
+                return this.performMovement(() => updateCirculationRecipient(this.selectedMovement.id, input));
+            }
             if (this.formMode !== 'start') return;
 
             const id = this.libraryItemId;
@@ -414,9 +426,7 @@ export default {
                 class="btn btn-outline-secondary"
                 :disabled="isLibraryItemBusy"
                 @click="loadItem"
-            >
-                Reintentar
-            </button>
+            ><span class="button-label">Reintentar</span></button>
         </div>
 
         <div
@@ -491,6 +501,14 @@ export default {
                     @complete="openComplete"
                 />
 
+                <button
+                    v-if="activeCirculation?.type === 'loan' && !formMode"
+                    type="button"
+                    class="btn btn-outline-primary mt-3"
+                    :disabled="isLibraryItemBusy"
+                    @click="openEditRecipient"
+                ><span class="button-label">Editar destinatario</span></button>
+
                 <div
                     v-if="item.availability_status === 'reserved'"
                     class="mb-3"
@@ -527,9 +545,9 @@ export default {
                         :disabled="isLibraryItemBusy"
                         @click="openStart('loan')"
                     >
-                        {{ isLegacyLoan
+                        <span class="button-label">{{ isLegacyLoan
                             ? 'Completar préstamo'
-                            : 'Registrar préstamo' }}
+                            : 'Registrar préstamo' }}</span>
                     </button>
 
                     <button
@@ -538,16 +556,15 @@ export default {
                         class="btn btn-outline-primary"
                         :disabled="isLibraryItemBusy"
                         @click="openStart('gift')"
-                    >
-                        Registrar regalo
-                    </button>
+                    ><span class="button-label">Registrar regalo</span></button>
                 </div>
 
                 <StartCirculationForm
-                    v-if="formMode === 'start'"
+                    v-if="['start', 'recipient'].includes(formMode)"
                     class="mt-4"
                     :library-item="item"
                     :initial-type="startType"
+                    :editing-movement="formMode === 'recipient' ? selectedMovement : null"
                     :recipients="recipients.items"
                     :recipients-loading="recipients.loading"
                     :recipients-error="recipients.error"

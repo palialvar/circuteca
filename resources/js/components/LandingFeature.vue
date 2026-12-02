@@ -38,8 +38,8 @@ export default {
     grid-template-areas: 'image heading' 'image description' 'image demo';
     column-gap: 55px;
 }
-h2 { grid-area: heading; margin: 0; color: var(--circuteca-green); font-size: 40px; line-height: 1.35; font-weight: 800; }
-.feature-description { grid-area: description; font-size: 25px; font-weight: 600; line-height: 1.36; margin: 0; }
+h2 { grid-area: heading; margin: 0; color: var(--circuteca-green); font-size: calc(40px - 2pt); line-height: 1.35; font-weight: 700; }
+.feature-description { grid-area: description; font-size: calc(25px - 1pt); font-weight: 600; line-height: 1.36; margin: 0; }
 .feature-image { grid-area: image; position: relative; min-width: 0; overflow: hidden; border-radius: 20px; aspect-ratio: 1.5; box-shadow: 4px 4px 4px rgb(0 0 0 / 25%); }
 .feature-image > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .feature-demo { grid-area: demo; min-width: 0; align-self: end; }
@@ -47,14 +47,14 @@ h2 { grid-area: heading; margin: 0; color: var(--circuteca-green); font-size: 40
 .reading-feature .feature-image > img { position: absolute; width: 163.58%; height: 219.74%; max-width: none; left: 0; top: -69.31%; }
 @media (min-width: 992px) and (max-width: 1200px) {
     .landing-feature, .landing-feature.image-left { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 30px; }
-    h2 { font-size: 32px; }
-    .feature-description { font-size: 22px; }
+    h2 { font-size: calc(32px - 2pt); }
+    .feature-description { font-size: calc(22px - 1pt); }
 }
 @media (max-width: 991px) {
     .landing-feature, .landing-feature.image-left { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'heading' 'image' 'description' 'demo'; row-gap: 36px; }
-    h2 { font-size: 25px; line-height: 1.34; text-align: center; }
-    .feature-image { width: calc(100% - 22px); justify-self: center; border-radius: 10px; }
-    .feature-description { font-size: 20px; line-height: 1.36; padding-inline: 20px; }
+    h2 { font-size: 30px; line-height: 1.34; text-align: center; }
+    .feature-image { width: 100%; justify-self: center; border-radius: 10px; }
+    .feature-description { font-size: calc(20px - 1pt); line-height: 1.36; padding-inline: 0; }
     .feature-demo { width: 100%; }
 }
 </style>

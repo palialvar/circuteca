@@ -39,7 +39,7 @@ export default {
                 </div>
                 <button type="button" class="btn btn-outline-primary" :disabled="disabled"
                     :aria-label="'Seleccionar ' + book.title"
-                    @click="$emit('select', book)">Seleccionar</button>
+                    @click="$emit('select', book)"><span class="button-label">Seleccionar</span></button>
             </li>
         </ul>
     </div>

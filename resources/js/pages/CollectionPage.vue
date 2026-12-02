@@ -410,9 +410,7 @@ export default {
                         class="btn btn-outline-secondary mt-3"
                         :disabled="isCollectionBusy"
                         @click="retry"
-                    >
-                        Reintentar
-                    </button>
+                    ><span class="button-label">Reintentar</span></button>
                 </div>
 
                 <p v-if="loading" role="status">
@@ -472,9 +470,7 @@ export default {
                     class="btn btn-primary wishlist-catalog-link"
                     :aria-disabled="isCollectionBusy ? 'true' : undefined"
                     @click="isCollectionBusy && $event.preventDefault()"
-                >
-                    Ver libros disponibles para regalo
-                </RouterLink>
+                ><span class="button-label">Ver libros disponibles para regalo</span></RouterLink>
             </div>
 
             <AddBookDialog
@@ -779,12 +775,12 @@ export default {
         padding-right: 0;
     }
 
-    .library-page .add-book-mobile, .library-page .add-book-mobile img {
+    .collection-page .add-book-mobile, .collection-page .add-book-mobile img {
         width: 40px;
         height: 40px;
     }
 
-    .library-page .add-book-mobile {
+    .collection-page .add-book-mobile {
         right: 12px;
         bottom: calc(var(--circuteca-mobile-nav-height) + 12px);
     }
