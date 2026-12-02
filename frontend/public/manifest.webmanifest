@@ -7,6 +7,10 @@
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
+    "prefer_related_applications": false,
+    "related_applications": [
+        { "platform": "webapp", "id": "/", "url": "/manifest.webmanifest" }
+    ],
     "background_color": "#FAF7F0",
     "theme_color": "#4A5E2D",
     "icons": [

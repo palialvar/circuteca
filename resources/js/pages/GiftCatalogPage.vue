@@ -41,8 +41,8 @@ export default {
 
         resultsCountLabel() {
             return this.total === 1
-                ? '1 libro en el catálogo'
-                : this.total + ' libros en el catálogo';
+                ? '1 libro en el catálogo:'
+                : this.total + ' libros en el catálogo:';
         },
     },
 

@@ -1,5 +1,5 @@
 <script>
-import { getInstallationState, subscribeToInstallationChanges, takeInstallPrompt } from '../services/pwa';
+import { getInstallationState, refreshInstallationState, subscribeToInstallationChanges, takeInstallPrompt } from '../services/pwa';
 
 export default {
     name: 'InstallApp',
@@ -23,7 +23,10 @@ export default {
             this.installPrompt = state.installPrompt;
             this.installed = state.installed;
             this.ios = state.ios;
-            if (state.installPrompt || state.installed) this.helpVisible = false;
+            if (state.installPrompt || state.installed) {
+                this.helpVisible = false;
+                this.error = '';
+            }
         });
     },
 
@@ -37,6 +40,10 @@ export default {
             this.error = '';
             const prompt = takeInstallPrompt();
             if (!prompt) {
+                this.busy = true;
+                await refreshInstallationState();
+                this.busy = false;
+                if (getInstallationState().installed) return;
                 this.helpVisible = !this.helpVisible;
                 return;
             }
@@ -65,6 +72,9 @@ export default {
                 <template v-else-if="busy">Preparando…</template>
                 <template v-else><span class="install-desktop-label">Instalá ahora</span><span class="install-mobile-label">Descargá ahora</span></template>
             </button>
+            <p v-if="installed" class="installed-message" role="status">
+                Circuteca ya está instalada. Podés abrirla desde su ícono o desde «Abrir en aplicación» si tu navegador ofrece esa opción.
+            </p>
             <p v-show="helpVisible" id="landing-install-help" class="install-help" role="status">
                 <template v-if="ios">En Safari, tocá Compartir y elegí Agregar a inicio o Añadir a pantalla de inicio.</template>
                 <template v-else>Para instalarla, abrí el menú de Chrome o Edge y buscá «Instalar Circuteca» o «Instalar esta página como aplicación». Si no aparece, usá la versión publicada por HTTPS o la vista previa del proyecto.</template>
@@ -107,6 +117,13 @@ export default {
 }
 
 .install-app-landing { justify-content: center; margin: 0; }
+.installed-message {
+    flex-basis: 100%;
+    max-width: 560px;
+    margin: 0;
+    color: var(--circuteca-green);
+    line-height: 1.6;
+}
 .install-mobile-label { display: none; }
 @media (max-width: 991px) {
     .install-app-landing .install-desktop-label { display: none; }
