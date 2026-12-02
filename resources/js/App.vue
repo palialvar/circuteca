@@ -109,7 +109,7 @@ export default {
         @logout="signOut"
     />
 
-    <main :class="$route.meta.adminArea ? '' : $route.name === 'about' ? 'landing-main' : ['container py-4', { 'library-main': $route.name === 'library', 'wishlist-main': $route.name === 'wishlist', 'circle-main': $route.name === 'circle', 'profile-main': ['profile', 'user-profile'].includes($route.name) }]">
+    <main :class="$route.meta.adminArea ? '' : $route.name === 'about' ? 'landing-main' : ['container py-4', { 'catalog-main': $route.name === 'home', 'library-main': $route.name === 'library', 'wishlist-main': $route.name === 'wishlist', 'circle-main': $route.name === 'circle', 'profile-main': ['profile', 'user-profile'].includes($route.name) }]">
         <InstallApp v-if="!$route.meta.adminArea && $route.name !== 'about'" />
         <div
             v-if="currentUser && sessionErrorMessage"
