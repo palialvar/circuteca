@@ -14,7 +14,7 @@ export default {
             users: [], page: 1, lastPage: 1, total: 0, requestedPage: 1,
             loading: false, updating: false, error: '', notice: '', loadFailed: false,
             errors: {},
-            emailsVisible: true,
+            emailsVisible: false,
             currentUserId: getAuthState().user?.id,
         };
     },
