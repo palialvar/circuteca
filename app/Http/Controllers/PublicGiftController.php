@@ -32,7 +32,7 @@ class PublicGiftController extends Controller
 
         $query = LibraryItem::query()
             ->publicGifts()
-            ->select('id', 'user_id', 'book_id')
+            ->select('id', 'user_id', 'book_id', 'cover_path')
             ->withExists('activeReservation')
             ->with([
                 'book:id,title,authors,thumbnail',
@@ -90,7 +90,7 @@ class PublicGiftController extends Controller
         $item = LibraryItem::query()
             ->publicGifts()
             ->whereKey($libraryItem->id)
-            ->select('id', 'user_id', 'book_id')
+            ->select('id', 'user_id', 'book_id', 'cover_path', 'synopsis')
             ->withExists('activeReservation')
             ->with([
                 'book:id,title,authors,thumbnail,isbn,publisher,published_date,description',
@@ -116,7 +116,7 @@ class PublicGiftController extends Controller
             'id' => $item->book->id,
             'title' => $item->book->title,
             'authors' => $item->book->authors ?? [],
-            'thumbnail' => $item->book->thumbnail,
+            'thumbnail' => $item->effectiveThumbnail(),
         ];
 
         if ($includeDetails) {
@@ -125,7 +125,7 @@ class PublicGiftController extends Controller
                 'isbn' => $item->book->isbn,
                 'publisher' => $item->book->publisher,
                 'published_date' => $item->book->published_date,
-                'description' => $item->book->description,
+                'description' => $item->synopsis ?? $item->book->description,
             ];
         }
 

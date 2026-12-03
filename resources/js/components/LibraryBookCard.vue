@@ -61,7 +61,7 @@ export default {
         },
 
         bookDetails() {
-            return this.item.book;
+            return { ...this.item.book, thumbnail: this.item.cover_url ?? this.item.book.thumbnail };
         },
 
         authorNamesText() {
@@ -188,7 +188,7 @@ export default {
     },
 
     watch: {
-        'item.book.thumbnail'() {
+        'bookDetails.thumbnail'() {
             this.failedCover = false;
         },
     },

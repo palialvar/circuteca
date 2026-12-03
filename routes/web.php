@@ -10,6 +10,8 @@ use App\Http\Controllers\CircleWishlistController;
 use App\Http\Controllers\CirculationController;
 use App\Http\Controllers\FriendshipController;
 use App\Http\Controllers\LibraryController;
+use App\Http\Controllers\LibraryCoverController;
+use App\Http\Controllers\LibrarySynopsisController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\LogoutController;
 use App\Http\Controllers\ManualBookController;
@@ -107,6 +109,14 @@ Route::prefix('api')->name('api.')->group(function () {
         Route::patch('/library/{libraryItem}', [LibraryController::class, 'update'])
             ->whereNumber('libraryItem')
             ->name('library.update');
+        Route::post('/library/{libraryItem}/cover', [LibraryCoverController::class, 'update'])
+            ->whereNumber('libraryItem')
+            ->middleware('throttle:20,1,api.library.cover:')
+            ->name('library.cover');
+        Route::patch('/library/{libraryItem}/synopsis', [LibrarySynopsisController::class, 'update'])
+            ->whereNumber('libraryItem')
+            ->middleware('throttle:20,1,api.library.synopsis:')
+            ->name('library.synopsis');
 
         Route::delete('/library/{libraryItem}', [LibraryController::class, 'destroy'])
             ->whereNumber('libraryItem')

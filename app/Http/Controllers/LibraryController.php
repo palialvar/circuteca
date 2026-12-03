@@ -356,7 +356,8 @@ class LibraryController extends Controller
     public function destroy(
         Request $request,
         LibraryItem $libraryItem,
-        ActivityRecorder $activities
+        ActivityRecorder $activities,
+        \App\Services\BookCoverService $covers
     ): Response {
         $userId = $request->user()->id;
 
@@ -366,7 +367,7 @@ class LibraryController extends Controller
             'No tenés permiso para quitar este libro.'
         );
 
-        DB::transaction(function () use (
+        $coverPath = DB::transaction(function () use (
             $libraryItem,
             $activities,
             $userId
@@ -424,7 +425,10 @@ class LibraryController extends Controller
                 'Quitaste "'.$title.'" de tu biblioteca.',
                 $metadata
             );
+            return $current->cover_path;
         }, 3);
+
+        $covers->delete($coverPath);
 
         return response()->noContent();
     }

@@ -112,7 +112,7 @@ class CircleController extends Controller
         };
 
         $books = LibraryItem::query()
-            ->select('id', 'book_id', 'availability_status')
+            ->select('id', 'book_id', 'availability_status', 'cover_path')
             ->with('book:id,title,authors,thumbnail')
             ->where('user_id', $user->id)
             ->whereIn('availability_status', $allowedStatuses)
@@ -148,7 +148,7 @@ class CircleController extends Controller
                         'id' => $item->book->id,
                         'title' => $item->book->title,
                         'authors' => $item->book->authors,
-                        'thumbnail' => $item->book->thumbnail,
+                        'thumbnail' => $item->effectiveThumbnail(),
                     ],
                 ];
             }

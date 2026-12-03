@@ -1,5 +1,16 @@
 import { api } from '../api';
 
+export function updateLibrarySynopsis(id, synopsis) {
+    return api('/library/' + encodeURIComponent(id) + '/synopsis', 'PATCH', { synopsis });
+}
+
+export function updateLibraryCover(id, cover = null) {
+    const form = new FormData();
+    if (cover) form.append('cover', cover);
+    else form.append('remove_cover', '1');
+    return api('/library/' + encodeURIComponent(id) + '/cover', 'POST', form);
+}
+
 function collectionPath(destination) {
     if (!['library', 'wishlist'].includes(destination)) {
         throw new Error('La coleccion seleccionada no es valida.');

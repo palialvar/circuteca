@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -21,6 +23,24 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 ])]
 class LibraryItem extends Model
 {
+    protected $hidden = ['cover_path'];
+
+    protected $appends = ['cover_url'];
+
+    /** Obtiene la portada personalizada sin modificar los metadatos compartidos. */
+    protected function coverUrl(): Attribute
+    {
+        return Attribute::make(get: fn () => $this->cover_path
+            ? url(Storage::disk(config('filesystems.book_covers_disk'))->url($this->cover_path))
+            : null);
+    }
+
+    /** Resuelve la imagen del ejemplar o, en su defecto, la del catálogo. */
+    public function effectiveThumbnail(): ?string
+    {
+        return $this->cover_url ?? $this->book?->thumbnail;
+    }
+
     public const READING_STATUSES = [
         'to_read',
         'reading',

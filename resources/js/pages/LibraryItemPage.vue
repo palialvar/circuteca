@@ -2,7 +2,9 @@
 import { RouterLink } from 'vue-router';
 import BookDetails from '../components/BookDetails.vue';
 import BookRatingInput from '../components/BookRatingInput.vue';
-import { updateLibraryBook } from '../services/books';
+import { updateLibraryBook, updateLibraryCover, updateLibrarySynopsis } from '../services/books';
+import BookSynopsisForm from '../components/BookSynopsisForm.vue';
+import BookCoverForm from '../components/BookCoverForm.vue';
 import CirculationHistory from '../components/CirculationHistory.vue';
 import CirculationMovementCard from '../components/CirculationMovementCard.vue';
 import CompleteCirculationForm from '../components/CompleteCirculationForm.vue';
@@ -31,6 +33,8 @@ export default {
     name: 'LibraryItemPage',
 
     components: {
+        BookSynopsisForm,
+        BookCoverForm,
         RouterLink,
         BookDetails,
         BookRatingInput,
@@ -80,6 +84,13 @@ export default {
     },
 
     computed: {
+        copyBookDetails() {
+            return {
+                ...this.item?.book,
+                thumbnail: this.item?.cover_url ?? this.item?.book?.thumbnail,
+                description: this.item?.synopsis ?? this.item?.book?.description,
+            };
+        },
         activeCirculation() {
             return this.item?.active_circulation ?? null;
         },
@@ -151,6 +162,36 @@ export default {
     },
 
     methods: {
+        async saveSynopsis(synopsis) {
+            if (this.isLibraryItemBusy || !this.item) return;
+            this.clearFeedback();
+            this.saving = true;
+            try {
+                this.item = await updateLibrarySynopsis(this.item.id, synopsis);
+                this.$refs.synopsisForm?.cancel();
+                this.notice = 'Actualizaste la sinopsis de tu ejemplar.';
+            } catch (problem) {
+                this.actionError = problem.message;
+                this.errors = problem.errors ?? {};
+            } finally {
+                this.saving = false;
+            }
+        },
+        async saveCover(cover = null) {
+            if (this.isLibraryItemBusy || !this.item) return;
+            this.clearFeedback();
+            this.saving = true;
+            try {
+                this.item = await updateLibraryCover(this.item.id, cover);
+                this.$refs.coverForm?.cancel();
+                this.notice = cover ? 'Actualizaste la portada de tu ejemplar.' : 'Restauraste la portada original.';
+            } catch (problem) {
+                this.actionError = problem.message;
+                this.errors = problem.errors ?? {};
+            } finally {
+                this.saving = false;
+            }
+        },
         async updateRating(rating) {
             if (this.isLibraryItemBusy || !this.item || rating === this.item.rating) return;
 
@@ -463,9 +504,15 @@ export default {
 
             <BookDetails
                 :key="item.id"
-                :book="item.book"
+                :book="copyBookDetails"
                 class="mb-4"
             />
+
+            <BookCoverForm ref="coverForm" :busy="isLibraryItemBusy" :has-custom-cover="Boolean(item.cover_url)"
+                :errors="errors" @save="saveCover" @restore="saveCover()" />
+
+            <BookSynopsisForm ref="synopsisForm" :description="copyBookDetails.description ?? ''"
+                :busy="isLibraryItemBusy" :errors="errors" @save="saveSynopsis" />
 
             <section
                 class="border-top pt-4 mb-4"
