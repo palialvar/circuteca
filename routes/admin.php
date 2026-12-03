@@ -6,7 +6,7 @@ use App\Http\Middleware\Admin\EnsureAdministrator;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/admin')->name('api.admin.')
-    ->middleware(['auth', EnsureAdministrator::class, 'throttle:60,1'])
+    ->middleware(['auth', EnsureAdministrator::class, 'throttle:60,1,api.admin:'])
     ->group(function (): void {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/users', [UserController::class, 'index'])->name('users.index');
