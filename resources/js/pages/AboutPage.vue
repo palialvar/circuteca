@@ -163,7 +163,7 @@ export default {
 </template>
 
 <style scoped>
-.about-page { --landing-section-gap: 90px; --landing-gutter: 56px; --landing-content-width: 1440px; --landing-shadow: 4px 4px 4px rgb(0 0 0 / 25%); width: 100%; color: var(--circuteca-text); }
+.about-page { --landing-section-gap: 90px; --landing-gutter: 56px; --landing-content-width: 1440px; --landing-shadow: 4px 4px 4px rgb(0 0 0 / 25%); position: relative; width: 100%; color: var(--circuteca-text); }
 .landing-hero,
 .landing-sections { max-width: var(--landing-content-width); margin-inline: auto; }
 .landing-hero { position: relative; min-height: 560px; padding: 86px var(--landing-gutter) 48px; display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); grid-template-rows: auto auto auto; row-gap: 24px; }
@@ -242,11 +242,12 @@ export default {
 .mobile-art { display: none; }
 @media (min-width: 992px) {
     .hero-scene {
-        right: min(0px, calc((var(--landing-content-width) - 100vw) / 2));
-        width: calc(55.3% + max(0px, (100vw - var(--landing-content-width)) / 2));
+        right: 0;
+        width: calc(50% + min(5.3%, calc(var(--landing-content-width) * 0.053)));
     }
 
     .landing-hero {
+        position: static;
         padding-top: 72px;
         padding-bottom: 0;
         min-height: 496px;
