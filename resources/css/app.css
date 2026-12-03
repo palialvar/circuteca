@@ -24,15 +24,6 @@
     --bs-focus-ring-color: rgb(74 94 45 / 25%);
 }
 
-/* Oculta solo la barra exterior; el documento conserva su desplazamiento normal. */
-html {
-    scrollbar-width: none;
-}
-
-html::-webkit-scrollbar {
-    display: none;
-}
-
 form[novalidate] .text-danger,
 form[novalidate] .invalid-feedback {
     color: var(--circuteca-danger-text) !important;
