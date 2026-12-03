@@ -378,7 +378,7 @@ main.library-main { width: 100%; max-width: 1440px; padding: 45px 12px 24px 47px
         padding: 37px 19px 24px 38px !important;
     }
 
-    :root #app > main.container:is(.catalog-main, .library-main, .wishlist-main, .circle-main, .profile-main) {
+    :root #app > main.container:is(.catalog-main, .library-main, .wishlist-main, .circle-main, .circle-books-main, .profile-main) {
         padding-inline: 20px !important;
         padding-bottom: 48px !important;
     }
