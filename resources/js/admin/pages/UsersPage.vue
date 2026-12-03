@@ -14,6 +14,7 @@ export default {
             users: [], page: 1, lastPage: 1, total: 0, requestedPage: 1,
             loading: false, updating: false, error: '', notice: '', loadFailed: false,
             errors: {},
+            emailsVisible: true,
             currentUserId: getAuthState().user?.id,
         };
     },
@@ -123,16 +124,39 @@ export default {
             <p role="status">{{ total }} {{ total === 1 ? 'usuario encontrado' : 'usuarios encontrados' }}.</p>
             <p v-if="!users.length">No hay usuarios que coincidan con la búsqueda.</p>
             <div v-else class="table-responsive">
-                <table class="table align-middle">
+                <table id="admin-users-table" class="table align-middle">
                     <caption class="visually-hidden">Usuarios registrados en Circuteca</caption>
                     <thead><tr>
-                        <th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Ciudad</th>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">
+                            <span class="email-column-heading">
+                                Correo
+                                <button type="button" class="email-visibility-toggle"
+                                    :aria-label="emailsVisible ? 'Ocultar correos electrónicos' : 'Mostrar correos electrónicos'"
+                                    :title="emailsVisible ? 'Ocultar correos electrónicos' : 'Mostrar correos electrónicos'"
+                                    :aria-pressed="emailsVisible" aria-controls="admin-users-table"
+                                    @click="emailsVisible = !emailsVisible">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <template v-if="emailsVisible">
+                                            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                                            <circle cx="12" cy="12" r="3" />
+                                        </template>
+                                        <path v-else d="m3 3 18 18M10.6 5.1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3.1 4.1M6.1 6.1A20 20 0 0 0 2 12s3.5 7 10 7a12 12 0 0 0 5.1-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                                    </svg>
+                                </button>
+                            </span>
+                        </th>
+                        <th scope="col">Ciudad</th>
                         <th scope="col">Rol</th><th scope="col">Estado</th><th scope="col">Acciones</th>
                     </tr></thead>
                     <tbody>
                         <tr v-for="user in users" :key="user.id">
                             <th scope="row">{{ user.name }}</th>
-                            <td>{{ user.email }}</td><td>{{ user.location || 'Sin indicar' }}</td>
+                            <td>
+                                <span v-if="emailsVisible">{{ user.email }}</span>
+                                <span v-else><span aria-hidden="true">••••••••</span><span class="visually-hidden">Correo oculto</span></span>
+                            </td><td>{{ user.location || 'Sin indicar' }}</td>
                             <td>{{ user.is_admin ? 'Administrador' : 'Usuario' }}</td>
                             <td>{{ user.is_active ? 'Activo' : 'Desactivado' }}</td>
                             <td><div class="d-flex flex-wrap gap-2">
@@ -157,4 +181,20 @@ export default {
 <style scoped>
 .table { --bs-table-bg: transparent; --bs-table-color: #30352A; --bs-table-border-color: #D8D3C9; }
 td, th { overflow-wrap: anywhere; min-width: 110px; }
+.email-column-heading { display: inline-flex; align-items: center; gap: 8px; }
+.email-visibility-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--circuteca-green, #4A5E2D);
+    cursor: pointer;
+}
+.email-visibility-toggle:hover { background: #F0ECE3; }
+.email-visibility-toggle:focus-visible { outline: 2px solid #4A5E2D; outline-offset: 2px; }
 </style>
