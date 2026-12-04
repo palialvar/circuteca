@@ -286,8 +286,9 @@ export default {
     }
 
     .header-menu,
-    .header-account {
-        align-items: baseline;
+    .header-account,
+    .global-nav {
+        align-items: flex-end;
     }
 
     .global-nav-link {
@@ -295,7 +296,7 @@ export default {
     }
 
     .header-account .btn {
-        margin-block: calc(-1 * var(--bs-btn-padding-y));
+        margin-block: 0;
     }
 
 }
@@ -510,6 +511,12 @@ export default {
     align-self: flex-end;
     width: 32px;
     height: 32px;
+}
+
+@media (min-width: 992px) {
+    .header-identity {
+        align-items: flex-end;
+    }
 }
 
 </style>

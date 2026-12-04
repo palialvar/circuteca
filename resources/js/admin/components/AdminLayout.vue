@@ -81,8 +81,8 @@ nav a { padding-block: 8px; }
 
 @media (min-width: 992px) {
     .admin-header-content { align-items: flex-end; }
-    .admin-account { align-items: baseline; }
+    .admin-account, .admin-identity, nav { align-items: flex-end; }
     nav a { padding-block: 0; }
-    .admin-account .btn { margin-block: calc(-1 * var(--bs-btn-padding-y)); }
+    .admin-account .btn { margin-block: 0; }
 }
 </style>
