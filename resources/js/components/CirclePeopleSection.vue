@@ -2,11 +2,12 @@
 import CirclePeopleList from './CirclePeopleList.vue';
 import PaginationControls from './PaginationControls.vue';
 import RequestStatusFilter from './RequestStatusFilter.vue';
+import LibraryScrollArea from './LibraryScrollArea.vue';
 
 export default {
     name: 'CirclePeopleSection',
 
-    components: { CirclePeopleList, PaginationControls, RequestStatusFilter },
+    components: { CirclePeopleList, PaginationControls, RequestStatusFilter, LibraryScrollArea },
 
     props: {
         section: { type: Object, required: true },
@@ -72,7 +73,7 @@ export default {
             </template>
 
             <CirclePeopleList
-                v-else
+                v-else-if="section.mode !== 'members'"
                 :people="state.items"
                 :mode="section.mode"
                 :busy="busy"
@@ -80,6 +81,16 @@ export default {
                 @accept="$emit('accept', $event)"
                 @reject="$emit('reject', $event)"
             />
+
+            <LibraryScrollArea
+                v-else
+                class="members-scroll-area"
+                list-selector=".people-list-members"
+                label="Personas de Tu Círculo"
+                :visible-items="4"
+            >
+                <CirclePeopleList :people="state.items" mode="members" :busy="busy" />
+            </LibraryScrollArea>
 
             <PaginationControls
                 :page="state.page"
@@ -95,6 +106,10 @@ export default {
 <style scoped>
 .circle-people-section {
     min-width: 0;
+}
+
+.members-scroll-area {
+    margin-right: 0;
 }
 
 h2 {
