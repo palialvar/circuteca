@@ -102,7 +102,9 @@ class PublicGiftTest extends TestCase
 
         // Una sesion iniciada tampoco amplía los datos del endpoint público.
         $this->actingAs($owner)->getJson('/api/public/gifts/'.$item->id)
-            ->assertOk()->assertExactJson($detail->json());
+            ->assertOk()->assertExactJson([
+                'item' => [...$detail->json('item'), 'requested_by_viewer' => false],
+            ]);
     }
 
     public function test_only_available_gifts_are_public_and_wishlist_is_excluded(): void

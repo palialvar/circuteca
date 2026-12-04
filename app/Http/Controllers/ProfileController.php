@@ -20,14 +20,6 @@ class ProfileController extends Controller
     ): JsonResponse {
         $user = $request->user();
 
-        $photoUrl = null;
-
-        if ($user->photo_path) {
-            $photoUrl = '/api/profile/photo'
-                . '?v='
-                . $user->updated_at->getTimestamp();
-        }
-
         return response()->json([
             'user' => [
                 'id' => $user->id,
@@ -35,7 +27,7 @@ class ProfileController extends Controller
                 'email' => $user->email,
                 'location' => $user->location,
                 'joined_at' => $user->created_at->toIso8601String(),
-                'photo_url' => $photoUrl,
+                'photo_url' => $user->photo_url,
             ],
             'statistics' => $statistics->forUser($user),
         ]);

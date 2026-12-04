@@ -50,6 +50,7 @@ export function updateUser(profile) {
             ...state.user,
             name: profile.name,
             email: profile.email,
+            photo_url: profile.photo_url,
         },
     });
 }

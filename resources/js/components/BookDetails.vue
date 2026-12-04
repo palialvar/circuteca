@@ -37,7 +37,7 @@ export default {
                     @error="failedCover = true"
                 >
 
-                <span v-else class="small text-center">Sin portada</span>
+                <img v-else src="/no-cover.png" alt="Sin portada" width="120" height="180">
             </div>
 
             <div class="book-metadata">
@@ -65,6 +65,7 @@ export default {
             <p class="book-description mb-0">
                 {{ book.description || 'Sinopsis no disponible.' }}
             </p>
+            <slot name="synopsis-actions" />
         </section>
     </section>
 </template>

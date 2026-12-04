@@ -292,9 +292,7 @@ export default {
                         @error="failedCover = true"
                     >
 
-                    <span v-else class="cover-placeholder">
-                        Sin portada
-                    </span>
+                    <img v-else src="/no-cover.png" alt="Sin portada" loading="lazy">
                 </div>
 
                 <div class="book-information">
@@ -547,11 +545,6 @@ export default {
     height: 100%;
     object-fit: contain;
     filter: drop-shadow(4px 4px 4px rgb(0 0 0 / 25%));
-}
-
-.cover-placeholder {
-    font-size: 12px;
-    text-align: center;
 }
 
 .book-information {

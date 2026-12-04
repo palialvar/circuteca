@@ -12,7 +12,10 @@ export default {
         items: { type: Array, required: true },
         disabled: { type: Boolean, default: false },
         viewerId: { type: Number, default: null },
+        requestingId: { type: Number, default: null },
     },
+
+    emits: ['request-gift'],
 
     data() {
         return {
@@ -43,9 +46,7 @@ export default {
                     @error="failedCovers.add(item.book.id)"
                 >
 
-                <span v-else class="small text-center">
-                    Sin portada
-                </span>
+                <img v-else src="/no-cover.png" alt="Sin portada" loading="lazy" width="80" height="120">
             </div>
 
             <div class="gift-info">
@@ -92,7 +93,14 @@ export default {
                 </p>
             </div>
 
-            <span v-if="item.is_reserved" class="gift-reserved">Reservado</span>
+            <div v-if="item.is_reserved || (viewerId && viewerId !== item.owner.id)" class="gift-actions">
+                <span v-if="item.is_reserved" class="gift-reserved">{{ viewerId && item.requested_by_viewer ? 'Tu reserva' : 'Reservado' }}</span>
+                <button v-else type="button" class="btn btn-primary" :disabled="disabled || requestingId !== null"
+                    :aria-label="'Solicitar como regalo: ' + item.book.title"
+                    @click="$emit('request-gift', item)">
+                    <span class="button-label">{{ requestingId === item.id ? 'Enviando solicitud...' : 'Solicitar regalo' }}</span>
+                </button>
+            </div>
         </li>
     </ul>
 </template>
@@ -159,13 +167,23 @@ export default {
 }
 
 .gift-reserved {
-    grid-area: status;
     padding: 8px 14px;
     border-radius: 10px;
     background: var(--circuteca-yellow, #E9C46A);
     color: var(--circuteca-text);
     font-weight: 700;
 }
+
+.gift-actions {
+    grid-area: status;
+    display: grid;
+    justify-items: end;
+    gap: 10px;
+    width: 190px;
+    max-width: 100%;
+}
+
+.gift-actions .btn { max-width: 100%; white-space: normal; }
 
 @media (max-width: 767px) {
     .gift-row {
@@ -175,9 +193,7 @@ export default {
         padding: 16px;
     }
 
-    .gift-reserved {
-        justify-self: end;
-    }
+    .gift-actions { justify-self: start; width: 100%; }
 }
 
 </style>

@@ -216,12 +216,6 @@ export default {
                     ...response.user,
                 };
 
-                if (input.remove_photo) {
-                    this.profile.photo_url = null;
-                } else if (input.photo) {
-                    this.profile.photo_url = '/api/profile/photo?v=' + Date.now();
-                }
-
                 this.photoFailed = false;
                 this.editing = false;
                 this.notice = response.message;

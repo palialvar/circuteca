@@ -44,8 +44,7 @@ export default {
 </script>
 
 <template>
-    <section class="mb-4" aria-labelledby="copy-synopsis-heading">
-        <h2 id="copy-synopsis-heading" class="h5">Sinopsis de tu ejemplar</h2>
+    <div class="mt-3">
         <button v-if="!editing" type="button" class="btn btn-outline-primary" :disabled="busy" @click="edit">
             <span class="button-label">{{ description ? 'Editar sinopsis' : 'Agregar sinopsis' }}</span>
         </button>
@@ -65,5 +64,5 @@ export default {
                 </button>
             </div>
         </form>
-    </section>
+    </div>
 </template>

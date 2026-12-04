@@ -25,7 +25,7 @@ export default {
                     <img v-if="book.thumbnail && !failedCovers.has(resultKey(book))"
                         :src="book.thumbnail" :alt="'Portada de ' + book.title" loading="lazy"
                         @error="failedCovers.add(resultKey(book))">
-                    <span v-else class="small text-center">Sin portada</span>
+                    <img v-else src="/no-cover.png" alt="Sin portada" loading="lazy">
                 </div>
                 <div class="result-info">
                     <h3 class="h6 mb-1 result-title" :title="book.title">{{ book.title }}</h3>

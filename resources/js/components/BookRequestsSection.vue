@@ -93,7 +93,7 @@ export default {
                             loading="lazy"
                             @error="failedCovers.add(item.thumbnail)"
                         >
-                        <span v-else class="small text-center">Sin portada</span>
+                        <img v-else src="/no-cover.png" alt="Sin portada" loading="lazy" width="75" height="116">
                     </div>
                     <div class="request-content">
                     <h3 class="request-title text-break">{{ item.title }}</h3>

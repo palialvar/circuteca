@@ -506,13 +506,15 @@ export default {
                 :key="item.id"
                 :book="copyBookDetails"
                 class="mb-4"
-            />
+            >
+                <template #synopsis-actions>
+                    <BookSynopsisForm ref="synopsisForm" :description="copyBookDetails.description ?? ''"
+                        :busy="isLibraryItemBusy" :errors="errors" @save="saveSynopsis" />
+                </template>
+            </BookDetails>
 
             <BookCoverForm ref="coverForm" :busy="isLibraryItemBusy" :has-custom-cover="Boolean(item.cover_url)"
                 :errors="errors" @save="saveCover" @restore="saveCover()" />
-
-            <BookSynopsisForm ref="synopsisForm" :description="copyBookDetails.description ?? ''"
-                :busy="isLibraryItemBusy" :errors="errors" @save="saveSynopsis" />
 
             <section
                 class="border-top pt-4 mb-4"

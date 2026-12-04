@@ -80,11 +80,11 @@ export default {
                 <template v-else>Para instalarla, abrí el menú de Chrome o Edge y buscá «Instalar Circuteca» o «Instalar esta página como aplicación». Si no aparece, usá la versión publicada por HTTPS o la vista previa del proyecto.</template>
             </p>
         </template>
-        <button v-else-if="installPrompt" type="button" class="btn btn-outline-primary" :disabled="busy" @click="install">
+        <button v-else-if="installPrompt" type="button" class="btn btn-outline-secondary" :disabled="busy" @click="install">
             <span class="button-label">{{ busy ? 'Preparando instalación…' : 'Instalar Circuteca' }}</span>
         </button>
         <template v-else-if="ios">
-            <button type="button" class="btn btn-outline-primary" :aria-expanded="helpVisible" aria-controls="ios-install-help" @click="helpVisible = !helpVisible"><span class="button-label">Cómo instalar Circuteca</span></button>
+            <button type="button" class="btn btn-outline-secondary" :aria-expanded="helpVisible" aria-controls="ios-install-help" @click="helpVisible = !helpVisible"><span class="button-label">Cómo instalar Circuteca</span></button>
             <p v-show="helpVisible" id="ios-install-help" class="install-help">
                 Abrí Circuteca en Safari, tocá <strong>Compartir</strong> y elegí
                 <strong>Agregar a inicio</strong> (o <strong>Añadir a pantalla de inicio</strong>).

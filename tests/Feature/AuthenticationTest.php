@@ -2,12 +2,30 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_login_and_session_include_only_the_own_profile_photo_url(): void
+    {
+        $user = User::factory()->create(['photo_path' => 'profile-photos/private.jpg']);
+
+        $response = $this->postJson('/api/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertOk()->assertJsonMissingPath('user.photo_path');
+
+        $url = $response->json('user.photo_url');
+        $this->assertStringStartsWith('/api/profile/photo?v=', $url);
+        $this->assertStringNotContainsString('private.jpg', $url);
+        $this->getJson('/api/me')->assertOk()->assertJsonPath('user.photo_url', $url);
+        $this->postJson('/api/logout')->assertOk();
+        $this->getJson('/api/me')->assertOk()->assertJsonPath('user', null);
+    }
 
     public function test_user_can_register_login_and_logout(): void
     {

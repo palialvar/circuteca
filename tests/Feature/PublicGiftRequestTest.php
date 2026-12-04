@@ -17,6 +17,33 @@ class PublicGiftRequestTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_catalog_identifies_only_the_viewers_own_active_gift_request(): void
+    {
+        $owner = User::factory()->create();
+        $reader = User::factory()->create();
+        $other = User::factory()->create();
+        $item = $this->createItem($owner);
+        $id = $this->requestGift($reader, $item);
+        $this->getJson('/api/public/gifts')->assertOk()
+            ->assertJsonPath('items.0.requested_by_viewer', true)
+            ->assertJsonPath('items.0.is_reserved', true);
+        $this->getJson('/api/public/gifts/'.$item->id)->assertOk()
+            ->assertJsonPath('item.requested_by_viewer', true);
+        $this->actingAs($other)->getJson('/api/public/gifts')->assertOk()
+            ->assertJsonPath('items.0.requested_by_viewer', false)
+            ->assertJsonMissingPath('items.0.requester_id');
+        $this->actingAs($owner)->patchJson('/api/book-requests/'.$id, ['action' => 'accept'])->assertOk();
+        $this->actingAs($reader)->getJson('/api/public/gifts')->assertOk()
+            ->assertJsonPath('items.0.requested_by_viewer', true);
+        $this->patchJson('/api/book-requests/'.$id, ['action' => 'cancel'])->assertOk();
+        $this->getJson('/api/public/gifts')->assertOk()
+            ->assertJsonPath('items.0.requested_by_viewer', false)
+            ->assertJsonPath('items.0.is_reserved', false);
+        auth()->forgetGuards();
+        $this->getJson('/api/public/gifts')->assertOk()
+            ->assertJsonMissingPath('items.0.requested_by_viewer');
+    }
+
     private function createItem(
         User $owner,
         string $availability = 'available_for_gift'

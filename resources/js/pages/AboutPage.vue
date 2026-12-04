@@ -9,11 +9,6 @@ export default {
 
     data() {
         return {
-            firstPartner: 0,
-            partners: [
-                { name: 'Futurock Ediciones', image: '/landing/futurock.png' },
-                { name: 'El Gato y la Caja', image: '/landing/gato-y-la-caja.png' },
-            ],
             giftSteps: [
                 { text: 'Buscá o agregá ese libro a tu biblioteca.', image: '/landing/library.png' },
                 { text: 'Hacé clic en el regalo para activarlo.', image: '/regalo-unmarked.png' },
@@ -26,12 +21,6 @@ export default {
         };
     },
 
-    computed: {
-        visiblePartners() {
-            return this.partners.map((_, index) => this.partners[(this.firstPartner + index) % this.partners.length]);
-        },
-    },
-
     mounted() {
         this.previousTitle = document.title;
         document.title = 'Conocé Circuteca';
@@ -42,10 +31,6 @@ export default {
     },
 
     methods: {
-        movePartners(direction) {
-            this.firstPartner = (this.firstPartner + direction + this.partners.length) % this.partners.length;
-        },
-
         showSubscriptionNotice() {
             this.showNotice('Próximamente', 'Estamos preparando las suscripciones y sus beneficios. Todavía no se realizan cobros ni se habilitan promociones desde Circuteca.');
         },
@@ -141,13 +126,7 @@ export default {
             <section class="landing-subscription" aria-labelledby="landing-subscription-title">
                 <h2 id="landing-subscription-title">¿Te gusta el proyecto? ¡Sumate con tu suscripción y recibís beneficios!</h2>
                 <p>Accedé a descuentos en editoriales y librerías, promociones, sorteos y experiencias exclusivas pensadas para la comunidad lectora.</p>
-                <div class="partner-carousel" aria-label="Editoriales del diseño, beneficios próximamente">
-                    <button type="button" class="partner-arrow previous" aria-label="Mostrar editorial anterior" @click="movePartners(-1)"><img class="desktop-art" src="/landing/carousel-previous.svg" alt=""><img class="mobile-art" src="/landing/carousel-previous-mobile.svg" alt=""></button>
-                    <div class="partner-cards" aria-live="polite">
-                        <article v-for="partner in visiblePartners" :key="partner.name" class="partner-card"><img :src="partner.image" alt="" loading="lazy"><h3>{{ partner.name }}</h3></article>
-                    </div>
-                    <button type="button" class="partner-arrow next" aria-label="Mostrar editorial siguiente" @click="movePartners(1)"><img class="desktop-art" src="/landing/carousel-next.svg" alt=""><img class="mobile-art" src="/landing/carousel-next-mobile.svg" alt=""></button>
-                </div>
+                <div class="partners-coming-soon">PRÓXIMAMENTE</div>
                 <button type="button" class="btn btn-primary landing-cta subscribe-button" @click="showSubscriptionNotice"><span class="button-label">Suscribite</span></button>
             </section>
         </div>
@@ -225,14 +204,7 @@ export default {
 .landing-subscription { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: 'title partners' 'copy partners' 'button partners'; column-gap: 55px; row-gap: 22px; }
 .landing-subscription h2 { grid-area: title; }
 .landing-subscription > p { grid-area: copy; }
-.partner-carousel { grid-area: partners; position: relative; display: flex; align-items: center; padding-inline: 45px; }
-.partner-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 46px; width: 100%; }
-.partner-card { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 18px; min-height: 282px; padding: 22px 20px 18px; background: var(--circuteca-surface); border-radius: 20px; }
-.partner-card > img { width: 100%; max-width: 130px; height: 120px; object-fit: contain; }
-.partner-card h3 { font-size: 25px; line-height: 1.1; text-align: center; font-weight: 700; color: var(--circuteca-green); max-width: 140px; margin: 0; }
-.partner-arrow { position: absolute; padding: 0; border: 0; background: transparent; z-index: 1; }
-.partner-arrow.previous { left: -6px; }
-.partner-arrow.next { right: -6px; }
+.partners-coming-soon { grid-area: partners; display: grid; place-items: center; min-height: 220px; padding: 32px; border-radius: 20px; background: var(--circuteca-surface); color: var(--circuteca-green); font-size: clamp(24px, 3vw, 36px); font-weight: 700; overflow-wrap: anywhere; }
 .subscribe-button { grid-area: button; justify-self: center; align-self: start; }
 .landing-notice { width: min(480px, calc(100% - 32px)); border: 1px solid var(--circuteca-green); border-radius: 20px; background: var(--circuteca-paper); padding: 28px; color: var(--circuteca-text); }
 .landing-notice::backdrop { background: rgb(48 53 42 / 50%); }
@@ -278,7 +250,6 @@ export default {
     .reading-badges { flex-wrap: wrap; justify-content: center; }
     .gift-steps { gap: 55px; margin-inline: 0; }
     .step-arrow { left: calc(100% + 2px); }
-    .partner-cards { gap: 20px; }
 }
 @media (max-width: 991px) {
     .desktop-art { display: none; }
@@ -331,13 +302,6 @@ export default {
     .circle-gift img { width: 49px; height: 63px; }
     .landing-subscription { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'title' 'copy' 'partners' 'button'; row-gap: 28px; }
     .landing-subscription h2 { margin: 0; padding-inline: 0; }
-    .partner-carousel { width: 100%; max-width: 360px; justify-self: center; padding-inline: 28px; margin-top: 8px; }
-    .partner-cards { gap: 26px; }
-    .partner-card { min-height: 160px; padding: 14px 10px 10px; gap: 12px; }
-    .partner-card > img { max-width: 80px; height: 80px; }
-    .partner-card h3 { max-width: 82px; font-size: 16px; }
-    .partner-arrow.previous { left: 0; }
-    .partner-arrow.next { right: 0; }
     .subscribe-button { justify-self: center; margin-top: 18px; }
 }
 @media (max-width: 375px) {

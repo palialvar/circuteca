@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Book;
+use App\Support\BookTitle;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
@@ -109,7 +110,9 @@ class BookSearchService
     {
         return [
             'google_volume_id' => $metadata['google_volume_id'] ?? null,
-            'title' => $metadata['title'],
+            'title' => ! empty($metadata['google_volume_id'])
+                ? BookTitle::sentenceCase($metadata['title'])
+                : $metadata['title'],
             'authors' => $metadata['authors'] ?? [],
             'isbn' => $metadata['isbn'] ?? null,
             'publisher' => $metadata['publisher'] ?? null,

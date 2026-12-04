@@ -1,4 +1,6 @@
 <script>
+import InstallApp from './InstallApp.vue';
+import PersonAvatar from './PersonAvatar.vue';
 import {
     refreshCircleRequests,
     subscribeToCircleRequests,
@@ -6,6 +8,8 @@ import {
 
 export default {
     name: 'GlobalHeader',
+
+    components: { InstallApp, PersonAvatar },
 
     props: {
         user: { type: Object, default: null },
@@ -161,16 +165,20 @@ export default {
                     >
                         Administración
                     </RouterLink>
-                    <span class="header-user-name">{{ user.name }}</span>
+                    <span class="header-identity">
+                        <PersonAvatar :photo-url="user.photo_url" class="header-avatar" />
+                        <span class="header-user-name">{{ user.name }}</span>
+                    </span>
 
                     <button
                         type="button"
-                        class="btn btn-outline-secondary"
+                        class="btn btn-outline-primary"
                         :disabled="busy"
                         @click="$emit('logout')"
                     >
                         <span class="button-label">{{ busy ? 'Procesando...' : 'Cerrar sesión' }}</span>
                     </button>
+                    <InstallApp class="header-install" />
                 </div>
             </div>
         </div>
@@ -481,6 +489,27 @@ export default {
         max-width: 240px;
     }
 
+}
+
+.header-install {
+    margin-bottom: 0;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.header-identity {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+    vertical-align: middle;
+}
+
+.header-avatar {
+    align-self: flex-end;
+    width: 32px;
+    height: 32px;
 }
 
 </style>

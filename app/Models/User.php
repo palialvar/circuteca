@@ -42,6 +42,14 @@ class User extends Authenticatable
         ]);
     }
 
+    /** Devuelve la URL privada de la foto propia, sin exponer su ruta de almacenamiento. */
+    protected function photoUrl(): Attribute
+    {
+        return Attribute::make(get: fn () => $this->photo_path
+            ? '/api/profile/photo?v=' . substr(hash('sha256', $this->photo_path), 0, 16)
+            : null);
+    }
+
     protected $attributes = [
         'is_admin' => false,
         'is_active' => true,

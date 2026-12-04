@@ -31,7 +31,7 @@ class ProfileAccessTest extends TestCase
         $this->actingAs($me)
             ->getJson('https://backend.example.com/api/profile')
             ->assertOk()
-            ->assertJsonPath('user.photo_url', '/api/profile/photo?v='.$me->updated_at->getTimestamp());
+            ->assertJsonPath('user.photo_url', '/api/profile/photo?v='.substr(hash('sha256', $me->photo_path), 0, 16));
     }
 
     public function test_profile_and_feed_belong_only_to_authenticated_user(): void

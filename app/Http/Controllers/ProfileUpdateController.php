@@ -64,7 +64,7 @@ class ProfileUpdateController extends Controller
 
         return response()->json([
             'message' => 'Tu perfil se actualizó correctamente.',
-            'user' => $updated->only('id', 'name', 'email', 'location'),
+            'user' => $updated->only('id', 'name', 'email', 'location', 'photo_url'),
         ]);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\BookTitle;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -27,6 +28,14 @@ use Illuminate\Support\Facades\Storage;
 class Book extends Model
 {
     protected $hidden = ['catalog_key'];
+
+    /** Presenta los títulos de Google en formato oración conservando el valor original en la base. */
+    protected function title(): Attribute
+    {
+        return Attribute::make(get: fn (?string $value) => $value !== null && $this->google_volume_id
+            ? BookTitle::sentenceCase($value)
+            : $value);
+    }
 
     /**
      * Define las conversiones de los atributos al leer y guardar el modelo.

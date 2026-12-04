@@ -39,6 +39,11 @@ class PublicGiftController extends Controller
                 'owner:id,name,location',
             ]);
 
+        if ($request->user()) {
+            $query->withExists(['activeReservation as requested_by_viewer' => fn (Builder $requests) => $requests
+                ->where('requester_id', $request->user()->id)->where('type', 'gift')]);
+        }
+
         if ($term !== '') {
             $pattern = $this->searchPattern($term);
 
@@ -79,15 +84,15 @@ class PublicGiftController extends Controller
             'page' => $results->currentPage(),
             'last_page' => $results->lastPage(),
             'total' => $results->total(),
-        ]);
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     /**
      * Devuelve el detalle público de un ejemplar que todavía puede ofrecerse para regalo.
      */
-    public function show(LibraryItem $libraryItem): JsonResponse
+    public function show(Request $request, LibraryItem $libraryItem): JsonResponse
     {
-        $item = LibraryItem::query()
+        $query = LibraryItem::query()
             ->publicGifts()
             ->whereKey($libraryItem->id)
             ->select('id', 'user_id', 'book_id', 'cover_path', 'synopsis')
@@ -95,12 +100,18 @@ class PublicGiftController extends Controller
             ->with([
                 'book:id,title,authors,thumbnail,isbn,publisher,published_date,description',
                 'owner:id,name,location',
-            ])
-            ->firstOrFail();
+            ]);
+
+        if ($request->user()) {
+            $query->withExists(['activeReservation as requested_by_viewer' => fn (Builder $requests) => $requests
+                ->where('requester_id', $request->user()->id)->where('type', 'gift')]);
+        }
+
+        $item = $query->firstOrFail();
 
         return response()->json([
             'item' => $this->publicItem($item, true),
-        ]);
+        ])->header('Cache-Control', 'private, no-store');
     }
 
     /**
@@ -132,6 +143,9 @@ class PublicGiftController extends Controller
         return [
             'id' => $item->id,
             'is_reserved' => (bool) $item->active_reservation_exists,
+            ...($item->getAttribute('requested_by_viewer') === null ? [] : [
+                'requested_by_viewer' => (bool) $item->requested_by_viewer,
+            ]),
             'book' => $book,
             'owner' => [
                 'id' => $item->owner->id,

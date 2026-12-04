@@ -5,6 +5,7 @@ import PublicGiftList from '../components/PublicGiftList.vue';
 import PublicGiftSearchForm from '../components/PublicGiftSearchForm.vue';
 import { getPublicGifts } from '../services/publicGifts.js';
 import { getAuthState, subscribeToAuthChanges } from '../services/auth';
+import { requestBook } from '../services/bookRequests.js';
 
 export default {
     name: 'GiftCatalogPage',
@@ -31,6 +32,9 @@ export default {
             loaded: false,
             error: '',
             errors: {},
+            requestingId: null,
+            requestError: '',
+            requestNotice: '',
         };
     },
 
@@ -58,16 +62,36 @@ export default {
     },
 
     beforeRouteLeave() {
-        return !this.loading;
+        return !this.loading && this.requestingId === null;
     },
 
     beforeRouteUpdate() {
-        return !this.loading;
+        return !this.loading && this.requestingId === null;
     },
 
     methods: {
+        async requestGift(item) {
+            if (!this.user || this.loading || this.requestingId !== null
+                || item.is_reserved || item.owner.id === this.user.id) return;
+
+            this.requestingId = item.id;
+            this.requestError = '';
+            this.requestNotice = '';
+            try {
+                const response = await requestBook(item.id, 'gift');
+                item.is_reserved = true;
+                item.requested_by_viewer = true;
+                this.requestNotice = response.message;
+            } catch (problem) {
+                this.requestError = problem.message;
+                if ([404, 409].includes(problem.status)) await this.loadGifts(this.page);
+            } finally {
+                this.requestingId = null;
+            }
+        },
+
         search() {
-            if (this.loading) return;
+            if (this.loading || this.requestingId !== null) return;
 
             this.activeQuery = this.query.trim();
 
@@ -75,7 +99,7 @@ export default {
         },
 
         async clearSearch() {
-            if (this.loading) return;
+            if (this.loading || this.requestingId !== null) return;
 
             this.query = '';
             this.activeQuery = '';
@@ -138,7 +162,7 @@ export default {
                 <PublicGiftSearchForm
                     ref="searchForm"
                     v-model="query"
-                    :loading="loading"
+                    :loading="loading || requestingId !== null"
                     :can-clear="canClearSearch"
                     :error="errors.q?.[0] ?? ''"
                     @search="search"
@@ -154,6 +178,11 @@ export default {
             </aside>
 
             <div class="catalog-results" :aria-busy="loading">
+                <div v-if="requestNotice" class="alert alert-success" role="status">
+                    <p class="mb-2">{{ requestNotice }}</p>
+                    <RouterLink :to="{ name: 'circle' }">Ver tus solicitudes en Tu Círculo</RouterLink>
+                </div>
+                <div v-if="requestError" class="alert alert-danger" role="alert">{{ requestError }}</div>
                 <div v-if="error" class="alert alert-danger" role="alert">
                     <p class="mb-2">{{ error }}</p>
 
@@ -196,14 +225,16 @@ export default {
                     <template v-else>
                         <PublicGiftList
                             :items="items"
-                            :disabled="loading"
+                            :disabled="loading || requestingId !== null"
                             :viewer-id="user?.id ?? null"
+                            :requesting-id="requestingId"
+                            @request-gift="requestGift"
                         />
 
                         <PaginationControls
                             :page="page"
                             :last-page="lastPage"
-                            :disabled="loading"
+                            :disabled="loading || requestingId !== null"
                             label="Páginas de libros disponibles para regalo"
                             @page-change="loadGifts"
                         />

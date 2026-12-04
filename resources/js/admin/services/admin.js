@@ -1,7 +1,7 @@
 import { api } from '../../api';
 
-export function loadDashboard() {
-    return api('/admin/dashboard');
+export function loadDashboard(period = '30') {
+    return api('/admin/dashboard?' + new URLSearchParams({ period }));
 }
 
 export function loadUsers({ q = '', status = 'all', page = 1 } = {}) {

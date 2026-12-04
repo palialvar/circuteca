@@ -1,8 +1,11 @@
 <script>
 import { getAuthState, logout, subscribeToAuthChanges } from '../../services/auth';
+import PersonAvatar from '../../components/PersonAvatar.vue';
 
 export default {
     name: 'AdminLayout',
+
+    components: { PersonAvatar },
 
     data() {
         return { session: getAuthState(), unsubscribeAuth: null };
@@ -45,7 +48,10 @@ export default {
                     <RouterLink :to="{ name: 'home' }">Volver a Circuteca</RouterLink>
                 </nav>
                 <div class="admin-account ms-auto d-flex flex-wrap gap-3">
-                    <span>{{ session.user?.name }}</span>
+                    <span class="admin-identity">
+                        <PersonAvatar :photo-url="session.user?.photo_url" class="admin-avatar" />
+                        <span>{{ session.user?.name }}</span>
+                    </span>
                     <button type="button" class="btn btn-outline-secondary"
                         :disabled="session.busy" @click="signOut"><span class="button-label">Cerrar sesión</span></button>
                 </div>
@@ -65,6 +71,8 @@ export default {
 .admin-logo { display: block; width: 160px; max-width: 100%; height: auto; }
 .admin-brand { display: inline-flex; flex-shrink: 0; }
 .admin-header-content, .admin-account { align-items: center; }
+.admin-identity { display: inline-flex; align-items: baseline; gap: 8px; vertical-align: middle; }
+.admin-avatar { align-self: flex-end; width: 32px; height: 32px; }
 .admin-active { font-weight: 800; }
 .admin-label { color: #4A5E2D; font-weight: 700; }
 nav a { padding-block: 8px; }
