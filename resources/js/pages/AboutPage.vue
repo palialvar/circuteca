@@ -70,10 +70,10 @@ export default {
                 <template #description>Cargá los libros que tenés en tu casa, mantené tu colección al día y gestioná todo lo relacionado con tus lecturas, en un espacio pensado para lectores.</template>
                 <template #image-overlay><img class="library-mobile-overlay" src="/landing/library-mobile-demo.png" alt="Ejemplo de la organización de los libros dentro de Circuteca" width="1122" height="698" loading="lazy"></template>
                 <div class="library-demo demo-panel">
-                    <RouterLink :to="{ name: 'library' }" class="demo-search-link" aria-label="Ir a Tu Biblioteca para buscar un libro">
+                    <div class="demo-search-link">
                         <span>Buscar un libro por título o ISBN</span>
                         <span class="demo-search-input"><img src="/landing/search.png" alt="" width="26" height="25" loading="lazy"></span>
-                    </RouterLink>
+                    </div>
                     <span class="demo-or">O</span>
                     <span class="btn btn-primary demo-manual-button"><span class="button-label">Carga manual</span></span>
                 </div>
