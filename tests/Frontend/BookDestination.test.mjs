@@ -93,6 +93,18 @@ const renderer = createRenderer({
 const nodes = (root) => [root, ...root.children.flatMap(nodes)];
 const text = (node) => node.type === '#comment' ? '' : node.text + node.children.map(text).join('');
 
+function availabilitySelector(view, id = 'availability-status-5') {
+    function find(vnode) {
+        if (vnode?.component?.type.name === 'BookStatusSelect' && vnode.component.props.id === id) return vnode.component.proxy;
+        if (vnode?.component) return find(vnode.component.subTree);
+        for (const child of Array.isArray(vnode?.children) ? vnode.children : []) {
+            const result = find(child);
+            if (result) return result;
+        }
+    }
+    return find(view.instance.$.subTree);
+}
+
 function mount(t, Component, props = {}, router = null) {
     const root = element('root');
     const app = renderer.createApp(Component, props);
@@ -250,6 +262,32 @@ test('failed changes and removals preserve both collections and release controls
     assert.equal(state.error, 'No se pudo guardar.');
 });
 
+test('removal requires confirmation and cancellation preserves both collections', async () => {
+    for (const destination of ['library', 'wishlist']) {
+        const state = collection(destination);
+        state.library = [item];
+        state.wishlist = [item];
+        const calls = [];
+        globalThis.__circutecaTestApi = async (...args) => {
+            calls.push(args);
+            return args[0].startsWith('/library?') ? libraryPage([]) : undefined;
+        };
+        state.requestRemoval(item);
+        assert.equal(calls.length, 0);
+        assert.equal(state.pendingRemoval.item.id, item.id);
+        state.cancelRemoval();
+        await state.confirmRemoval();
+        assert.equal(calls.length, 0);
+        assert.equal(state.library.length, 1);
+        assert.equal(state.wishlist.length, 1);
+        state.requestRemoval(item);
+        await state.confirmRemoval();
+        assert.deepEqual(calls[0], [`/${destination}/5`, 'DELETE']);
+        assert.equal(state.pendingRemoval, null);
+        assert.equal(destination === 'library' ? state.wishlist.length : state.library.length, 1);
+    }
+});
+
 test('removal targets the selected collection and preserves the other membership', async () => {
     const state = collection();
     state.library = [item];
@@ -362,6 +400,8 @@ async function cardRouter() {
             { path: '/biblioteca/:libraryItemId', name: 'library-item' },
             { path: '/regalos/:libraryItemId', name: 'public-gift' },
             { path: '/perfil/:userId', name: 'user-profile' },
+            { path: '/circulo', name: 'circle' },
+            { path: '/mensajes', name: 'messages' },
         ].map((route) => ({ ...route, component: { render: () => null } })),
     });
     await router.push('/biblioteca/5');
@@ -396,16 +436,54 @@ test('renamed library card properties preserve status, gift and removal events',
         onAvailabilityChange: (...args) => gifts.push(args),
         onRemove: (entry) => removals.push(entry),
     }, await cardRouter());
-    const reading = nodes(view.root).find((node) => node.type === 'select' && node.props.id === 'reading-status-5');
-    reading.value = 'read';
-    reading.props.onChange({ target: reading });
+    const reading = availabilitySelector(view, 'reading-status-5');
+    reading.chooseOption(reading.options.find(option => option.value === 'read'));
     assert.deepEqual(changes, [[item, 'read']]);
     assert.equal(reading.value, 'reading');
     assert.equal(item.reading_status, 'reading');
-    nodes(view.root).find((node) => node.type === 'button' && node.props.class.includes('gift-button')).props.onClick();
-    assert.deepEqual(gifts, [[item, 'available_for_gift']]);
+    const availability = availabilitySelector(view);
+    availability.chooseOption(availability.options.find(option => option.value === 'available_for_loan_and_gift'));
+    assert.deepEqual(gifts, [[item, 'available_for_loan_and_gift']]);
+    assert.equal(availability.value, 'not_offered');
+    assert.equal(nodes(view.root).some(node => node.type === 'button' && node.props.class.includes('gift-button')), false);
     nodes(view.root).find((node) => node.type === 'button' && node.props.class.includes('remove-button')).props.onClick();
     assert.deepEqual(removals, [item]);
+});
+
+test('availability selector offers private, loan and both offers without gift-only', async (t) => {
+    const entry = reactive({ ...item, availability_status: 'available_for_loan_and_gift' });
+    const changes = [];
+    const view = mount(t, LibraryCard, {
+        item: entry, onAvailabilityChange: (...args) => changes.push(args),
+    }, await cardRouter());
+    assert.equal(availabilitySelector(view).options.some(option => option.value === 'available_for_gift'), false);
+    for (const status of ['available_for_loan', 'not_offered', 'available_for_loan_and_gift', 'loaned']) {
+        const select = availabilitySelector(view);
+        const previousCount = changes.length;
+        select.chooseOption(select.options.find(option => option.value === status));
+        if (status === entry.availability_status) assert.equal(changes.length, previousCount);
+        else assert.equal(changes.at(-1)[1], status);
+        assert.equal(entry.availability_status, 'available_for_loan_and_gift', 'Wait for server confirmation.');
+    }
+    entry.availability_status = 'reserved';
+    entry.active_reservation = { requester: { name: 'Ana' } };
+    await nextTick();
+    const locked = availabilitySelector(view);
+    assert.ok(locked.disabled);
+    const before = changes.length;
+    locked.chooseOption(locked.options.find(option => option.value === 'not_offered'));
+    assert.equal(changes.length, before);
+    assert.ok(text(view.root).includes('Reservado para:'));
+});
+
+test('legacy gift-only cards display the combined availability without a blank field', async (t) => {
+    const entry = { ...item, availability_status: 'available_for_gift' };
+    const view = mount(t, LibraryCard, { item: entry }, await cardRouter());
+    const select = availabilitySelector(view);
+    assert.equal(select.value, 'available_for_loan_and_gift');
+    assert.equal(select.marker, '/regalo.png');
+    assert.ok(text(view.root).includes('Préstamo y Regalo'));
+    assert.ok(text(view.root).includes('Ver publicación'));
 });
 
 test('accepted gift displays persistent coordination contact and preserves reservation actions', async (t) => {
@@ -430,6 +508,8 @@ test('accepted gift displays persistent coordination contact and preserves reser
     assert.equal(text(contact).trim(), 'agustina@example.com');
     assert.ok(text(view.root).includes('Contactalo para coordinar la entrega.'));
     assert.ok(view.button('Registrar entrega'));
+    assert.ok(nodes(view.root).find(node => node.type === 'a' && node.props.href === '/mensajes?user=3'));
+    assert.equal(text(view.root).includes('Ver ejemplar'), false);
     view.button('Cancelar reserva').props.onClick();
     assert.deepEqual(responses, [[request, 'cancel']]);
 

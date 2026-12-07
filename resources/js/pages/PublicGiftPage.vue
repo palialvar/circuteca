@@ -1,6 +1,7 @@
 <script>
 import { RouterLink } from 'vue-router';
 import BookDetails from '../components/BookDetails.vue';
+import MessageUserButton from '../components/MessageUserButton.vue';
 import {
     getAuthState,
     subscribeToAuthChanges,
@@ -14,6 +15,7 @@ export default {
     components: {
         RouterLink,
         BookDetails,
+        MessageUserButton,
     },
 
     props: {
@@ -106,6 +108,7 @@ export default {
                 );
 
                 this.item = response.item;
+                this.requestSent = Boolean(response.item.requested_by_viewer);
             } catch (problem) {
                 if (problem.status === 404) {
                     this.unavailable = true;
@@ -286,6 +289,7 @@ export default {
                 </div>
 
                 <div v-else>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
                     <button
                         type="button"
                         class="btn btn-primary"
@@ -300,6 +304,8 @@ export default {
                                 ? 'Solicitud enviada'
                                 : 'Solicitar regalo' }}</span>
                     </button>
+                    <MessageUserButton v-if="requestSent" :user-id="item.owner.id" :disabled="isGiftActionBusy" />
+                    </div>
 
                     <p class="small mt-3 mb-0">
                         {{ item.is_reserved

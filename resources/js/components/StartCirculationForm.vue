@@ -319,7 +319,7 @@ export default {
                     <option disabled value="">Seleccionar disponibilidad</option>
                     <option value="not_offered">Privado</option>
                     <option value="available_for_loan">Disponible préstamo</option>
-                    <option value="available_for_gift">Disponible regalo</option>
+                    <option value="available_for_loan_and_gift">Préstamo y Regalo</option>
                 </select>
 
                 <p id="circulation-previous-availability-error" class="text-danger small">

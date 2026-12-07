@@ -31,8 +31,15 @@ export default {
             },
         },
     },
+    watch: {
+        '$route.query.user'() {
+            this.openRequestedChat();
+        },
+    },
     async mounted() {
         await this.loadConversations();
+        if (this.disposed) return;
+        await this.openRequestedChat();
         if (this.disposed) return;
         document.addEventListener('visibilitychange', this.refreshOnFocus);
         window.addEventListener('focus', this.refreshOnFocus);
@@ -47,6 +54,13 @@ export default {
         window.removeEventListener('focus', this.refreshOnFocus);
     },
     methods: {
+        async openRequestedChat() {
+            const value = this.$route.query.user;
+            if (typeof value !== 'string' || !/^[1-9]\d*$/.test(value)) return;
+            const userId = Number(value);
+            if (!Number.isSafeInteger(userId) || userId === this.userId) return;
+            await this.startChat({ id: userId });
+        },
         async reportProblem() {
             if (this.starting) return;
             this.starting = true;

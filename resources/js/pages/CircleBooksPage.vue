@@ -186,16 +186,13 @@ export default {
                 @change="loadBooks(1)"
             >
                 <option value="all">
-                    Préstamo y regalo
+                    Préstamo y Regalo
                 </option>
 
                 <option value="available_for_loan">
                     Disponible préstamo
                 </option>
 
-                <option value="available_for_gift">
-                    Disponible regalo
-                </option>
             </select>
         </div>
 
@@ -245,6 +242,7 @@ export default {
                 v-else
                 :items="items"
                 :can-request="true"
+                :owner-id="person?.id"
                 :busy="isCircleLibraryBusy"
                 @request="sendBookRequest"
             />

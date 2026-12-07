@@ -220,6 +220,11 @@ class LibraryController extends Controller
             'No tenés permiso para modificar este libro.'
         );
 
+        // Mantiene compatibles clientes anteriores sin volver a guardar el estado retirado.
+        if ($request->input('availability_status') === 'available_for_gift') {
+            $request->merge(['availability_status' => 'available_for_loan_and_gift']);
+        }
+
         $input = $request->validate([
             'reading_status' => [
                 Rule::requiredIf(fn () => ! $request->hasAny(['availability_status', 'rating'])),

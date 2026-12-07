@@ -1,5 +1,5 @@
 <script>
-import { RouterLink } from 'vue-router';
+import MessageUserButton from './MessageUserButton.vue';
 import PaginationControls from './PaginationControls.vue';
 import { focusFirstInvalid } from '../services/formFeedback';
 
@@ -17,7 +17,7 @@ function today(timeZone = 'America/Argentina/Buenos_Aires') {
 
 export default {
     name: 'BookRequestsSection',
-    components: { RouterLink, PaginationControls },
+    components: { MessageUserButton, PaginationControls },
     props: {
         direction: { type: String, required: true },
         state: { type: Object, required: true },
@@ -111,14 +111,12 @@ export default {
                         <button v-if="isIncomingRequest && item.status === 'reserved' && deliveringId !== item.id"
                             type="button" class="btn btn-primary" :disabled="busy"
                             @click="openDelivery(item)"><span class="button-label">Registrar entrega</span></button>
+                        <MessageUserButton v-if="isIncomingRequest" :user-id="item.person.id" :disabled="busy" />
                         <button v-if="item.status === 'reserved' || (!isIncomingRequest && item.status === 'pending')"
                             type="button" class="btn btn-outline-secondary" :disabled="busy"
                             @click="$emit('respond', item, 'cancel')">
                             <span class="button-label">{{ item.status === 'reserved' ? 'Cancelar reserva' : 'Cancelar solicitud' }}</span>
                         </button>
-                        <RouterLink v-if="isIncomingRequest" class="request-detail-link" :to="{
-                            name: 'library-item', params: { libraryItemId: item.library_item_id },
-                        }" :aria-disabled="busy" @click="busy && $event.preventDefault()">Ver ejemplar</RouterLink>
                     </div>
                     <p v-if="item.status === 'reserved'" class="small mt-2 mb-0">
                         El ejemplar queda reservado hasta registrar la entrega o cancelar la reserva.

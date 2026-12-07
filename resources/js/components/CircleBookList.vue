@@ -1,12 +1,16 @@
 <script>
+import MessageUserButton from './MessageUserButton.vue';
+
 export default {
     name: 'CircleBookList',
+    components: { MessageUserButton },
 
     props: {
         items: { type: Array, required: true },
         showAvailability: { type: Boolean, default: true },
         canRequest: { type: Boolean, default: false },
         busy: { type: Boolean, default: false },
+        ownerId: { type: Number, default: null },
         headingTag: {
             type: String,
             default: 'h2',
@@ -140,6 +144,8 @@ export default {
                             @click="request(item, 'gift')"
                         ><span class="button-label">Solicitar regalo</span></button>
                     </template>
+                    <MessageUserButton v-if="ownerId && ['pending', 'accepted'].includes(item.request_status)"
+                        :user-id="ownerId" :disabled="busy" />
                 </template>
 
                 <template v-else>

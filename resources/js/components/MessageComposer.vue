@@ -48,8 +48,8 @@ export default {
 
 <template>
     <form class="message-composer" novalidate @submit.prevent="submit">
+        <label for="chat-message" class="form-label message-label">Tu mensaje</label>
         <div class="message-input">
-            <label for="chat-message" class="form-label">Tu mensaje</label>
             <textarea
                 id="chat-message"
                 ref="messageInput"
@@ -82,8 +82,10 @@ export default {
 </template>
 
 <style scoped>
-.message-composer { flex-shrink: 0; max-height: 55%; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); align-items: center; gap: 16px; padding: 20px; border-top: 1px solid var(--circuteca-border); }
-.message-input { min-width: 0; min-height: 0; max-height: 100%; overflow-y: auto; }
+.message-composer { flex-shrink: 0; max-height: 55%; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); align-items: start; gap: 8px 16px; padding: 20px; border-top: 1px solid var(--circuteca-border); }
+.message-label { grid-column: 1; grid-row: 1; margin: 0; }
+.message-input { grid-column: 1; grid-row: 2; min-width: 0; min-height: 0; max-height: 100%; overflow-y: auto; }
+.message-composer > button[type="submit"] { grid-column: 2; grid-row: 2; align-self: start; margin-top: 0; }
 textarea { resize: vertical; min-height: 72px; max-height: 180px; }
 small { display: block; margin-top: 6px; font-size: 12px; }
 .attach-button { margin-top: 8px; }
@@ -91,7 +93,8 @@ small { display: block; margin-top: 6px; font-size: 12px; }
 .attachment-preview img { object-fit: contain; border-radius: 6px; }
 .attachment-preview span { overflow-wrap: anywhere; font-size: 12px; }
 @media (max-width: 575px) {
-    .message-composer { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 10px; padding: 14px; }
+    .message-composer { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; padding: 14px; }
     .message-composer .btn { margin-left: auto; }
+    .message-composer > button[type="submit"] { grid-column: 1; grid-row: 3; }
 }
 </style>

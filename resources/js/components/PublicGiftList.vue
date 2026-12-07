@@ -1,11 +1,13 @@
 <script>
 import { RouterLink } from 'vue-router';
+import MessageUserButton from './MessageUserButton.vue';
 
 export default {
     name: 'PublicGiftList',
 
     components: {
         RouterLink,
+        MessageUserButton,
     },
 
     props: {
@@ -13,6 +15,7 @@ export default {
         disabled: { type: Boolean, default: false },
         viewerId: { type: Number, default: null },
         requestingId: { type: Number, default: null },
+        headingTag: { type: String, default: 'h2' },
     },
 
     emits: ['request-gift'],
@@ -50,7 +53,7 @@ export default {
             </div>
 
             <div class="gift-info">
-                <h2 class="h5 mb-2">
+                <component :is="headingTag" class="gift-title h5 mb-2">
                     <RouterLink
                         :to="{
                             name: 'public-gift',
@@ -63,7 +66,7 @@ export default {
                     >
                         {{ item.book.title }}
                     </RouterLink>
-                </h2>
+                </component>
 
                 <p class="gift-author mb-2">
                     {{
@@ -93,13 +96,16 @@ export default {
                 </p>
             </div>
 
-            <div v-if="item.is_reserved || (viewerId && viewerId !== item.owner.id)" class="gift-actions">
+            <div v-if="item.is_reserved || (viewerId && viewerId !== item.owner.id)" class="gift-actions"
+                :class="{ 'with-message': viewerId && item.requested_by_viewer && viewerId !== item.owner.id }">
                 <span v-if="item.is_reserved" class="gift-reserved">{{ viewerId && item.requested_by_viewer ? 'Tu reserva' : 'Reservado' }}</span>
                 <button v-else type="button" class="btn btn-primary" :disabled="disabled || requestingId !== null"
                     :aria-label="'Solicitar como regalo: ' + item.book.title"
                     @click="$emit('request-gift', item)">
                     <span class="button-label">{{ requestingId === item.id ? 'Enviando solicitud...' : 'Solicitar regalo' }}</span>
                 </button>
+                <MessageUserButton v-if="viewerId && item.requested_by_viewer && viewerId !== item.owner.id"
+                    :user-id="item.owner.id" :disabled="disabled || requestingId !== null" />
             </div>
         </li>
     </ul>
@@ -147,17 +153,17 @@ export default {
     overflow-wrap: anywhere;
 }
 
-.gift-info h2 {
+.gift-title {
     font-size: 1.125rem;
     font-weight: 600;
 }
 
-.gift-info h2 a {
+.gift-title a {
     color: var(--circuteca-text);
     text-decoration: none;
 }
 
-.gift-info h2 a:hover {
+.gift-title a:hover {
     color: var(--circuteca-green);
     text-decoration: underline;
 }
@@ -184,6 +190,15 @@ export default {
 }
 
 .gift-actions .btn { max-width: 100%; white-space: normal; }
+
+@media (min-width: 768px) {
+    .gift-actions.with-message {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        width: auto;
+    }
+}
 
 @media (max-width: 767px) {
     .gift-row {

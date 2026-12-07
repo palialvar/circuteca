@@ -40,23 +40,21 @@ export default {
     computed: {
         readingStatusOptions() {
             return [
-                { value: 'to_read', label: 'Por leer' },
-                { value: 'reading', label: 'Leyendo' },
-                { value: 'read', label: 'Leído' },
+                { value: 'to_read', label: 'Por leer', marker: '/marcador-terr.png' },
+                { value: 'reading', label: 'Leyendo', marker: '/marcador-amarillo.png' },
+                { value: 'read', label: 'Leído', marker: '/marcador-leido.png' },
             ];
         },
 
-        loanAvailabilityOptions() {
+        availabilityStatusOptions() {
             return [
-                {
-                    value: 'not_offered',
-                    label: this.isPublicGift ? 'Sin ofrecer préstamo' : 'Privado',
-                },
-                { value: 'available_for_loan', label: 'Disponible préstamo' },
-                { value: 'loaned', label: 'Prestado' },
-                { value: 'gift_pending', label: 'Pendiente entrega', disabled: true },
-                { value: 'gifted', label: 'Regalado', disabled: true },
-                { value: 'reserved', label: 'Reservado', disabled: true },
+                { value: 'not_offered', label: 'Privado', marker: '/marcador-privado.png' },
+                { value: 'available_for_loan', label: 'Disponible préstamo', marker: '/marcador-lila.png' },
+                { value: 'loaned', label: 'Prestado', marker: '/marcador-prestado.png' },
+                { value: 'available_for_loan_and_gift', label: 'Préstamo y Regalo', marker: '/regalo.png' },
+                { value: 'gift_pending', label: 'Pendiente entrega', marker: '/marcador-privado.png', disabled: true },
+                { value: 'gifted', label: 'Regalado', marker: '/marcador-privado.png', disabled: true },
+                { value: 'reserved', label: 'Reservado', marker: '/marcador-privado.png', disabled: true },
             ];
         },
 
@@ -74,25 +72,6 @@ export default {
                 'available_for_gift',
                 'available_for_loan_and_gift',
             ].includes(this.item.availability_status);
-        },
-
-        isOfferedForLoan() {
-            return [
-                'available_for_loan',
-                'available_for_loan_and_gift',
-            ].includes(this.item.availability_status);
-        },
-
-        selectedLoanStatus() {
-            if (this.isOfferedForLoan) {
-                return 'available_for_loan';
-            }
-
-            if (this.isPublicGift) {
-                return 'not_offered';
-            }
-
-            return this.item.availability_status;
         },
 
         isAvailabilityLocked() {
@@ -122,18 +101,6 @@ export default {
             return this.busy || this.hasPendingCirculation;
         },
 
-        giftIconUrl() {
-            return this.isPublicGift
-                ? '/regalo.png'
-                : '/regalo-unmarked.png';
-        },
-
-        giftActionLabel() {
-            return this.isPublicGift
-                ? 'Retirar de regalo: ' + this.bookDetails.title
-                : 'Marcar para regalo: ' + this.bookDetails.title;
-        },
-
         giftHelpText() {
             if (this.isAvailabilityLocked) {
                 return 'No podés cambiar esta opción en el estado actual.';
@@ -160,14 +127,24 @@ export default {
             return markers[this.item.reading_status] ?? null;
         },
 
+        selectedAvailabilityStatus() {
+            return this.item.availability_status === 'available_for_gift'
+                ? 'available_for_loan_and_gift'
+                : this.item.availability_status;
+        },
+
         availabilityMarkerUrl() {
             const markers = {
                 not_offered: '/marcador-privado.png',
                 available_for_loan: '/marcador-lila.png',
+                available_for_loan_and_gift: '/regalo.png',
                 loaned: '/marcador-prestado.png',
+                gift_pending: '/marcador-privado.png',
+                gifted: '/marcador-privado.png',
+                reserved: '/marcador-privado.png',
             };
 
-            return markers[this.selectedLoanStatus] ?? null;
+            return markers[this.selectedAvailabilityStatus] ?? null;
         },
 
         activeCirculation() {
@@ -223,46 +200,14 @@ export default {
         changeAvailability(event) {
             const selectedStatus = event.target.value;
 
-            event.target.value = this.selectedLoanStatus;
+            event.target.value = this.item.availability_status;
 
             if (this.busy || this.isAvailabilityLocked) return;
-
-            let nextStatus = selectedStatus;
-
-            if (this.isPublicGift) {
-                if (selectedStatus === 'available_for_loan') {
-                    nextStatus = 'available_for_loan_and_gift';
-                } else if (selectedStatus === 'not_offered') {
-                    nextStatus = 'available_for_gift';
-                }
-            }
 
             this.$emit(
                 'availability-change',
                 this.item,
-                nextStatus
-            );
-        },
-
-        toggleGift() {
-            if (this.busy || this.isAvailabilityLocked) return;
-
-            let nextStatus;
-
-            if (this.isPublicGift) {
-                nextStatus = this.isOfferedForLoan
-                    ? 'available_for_loan'
-                    : 'not_offered';
-            } else {
-                nextStatus = this.isOfferedForLoan
-                    ? 'available_for_loan_and_gift'
-                    : 'available_for_gift';
-            }
-
-            this.$emit(
-                'availability-change',
-                this.item,
-                nextStatus
+                selectedStatus
             );
         },
 
@@ -317,7 +262,7 @@ export default {
             <div class="reading-control">
                 <label
                     :for="'reading-status-' + item.id"
-                    class="control-label"
+                    class="visually-hidden"
                 >
                     Lectura:
                 </label>
@@ -327,6 +272,7 @@ export default {
                     class="status-select"
                     :value="item.reading_status"
                     :options="readingStatusOptions"
+                    illustrated
                     :marker="readingMarkerUrl"
                     :disabled="busy"
                     :aria-label="'Estado de lectura de ' + bookDetails.title"
@@ -354,13 +300,23 @@ export default {
                 <BookStatusSelect
                     :id="'availability-status-' + item.id"
                     class="status-select"
-                    :value="selectedLoanStatus"
-                    :options="loanAvailabilityOptions"
+                    :value="selectedAvailabilityStatus"
+                    :options="availabilityStatusOptions"
+                    illustrated
                     :marker="availabilityMarkerUrl"
                     :disabled="busy || isAvailabilityLocked"
                     :aria-label="'Estado de disponibilidad de ' + bookDetails.title"
+                    :aria-describedby="'gift-help-' + item.id"
                     @change="changeAvailability"
                 />
+
+                <RouterLink
+                    v-if="isPublicGift"
+                    :to="{ name: 'public-gift', params: { libraryItemId: item.id } }"
+                    class="publication-link"
+                    :aria-disabled="busy"
+                    @click="busy && $event.preventDefault()"
+                >Ver publicación</RouterLink>
 
                 <div
                     v-if="item.availability_status === 'reserved'"
@@ -449,40 +405,6 @@ export default {
                 >
             </button>
 
-            <div class="gift-control">
-                <span class="gift-label">Marcar como regalo:</span>
-                <button
-                    type="button"
-                    class="icon-button gift-button"
-                    :disabled="busy || isAvailabilityLocked"
-                    :aria-label="giftActionLabel"
-                    :aria-pressed="isPublicGift"
-                    :aria-describedby="'gift-help-' + item.id"
-                    :title="giftHelpText"
-                    @click="toggleGift"
-                >
-                    <img
-                        :src="giftIconUrl"
-                        alt=""
-                        aria-hidden="true"
-                    >
-                </button>
-
-                <RouterLink
-                    v-if="isPublicGift"
-                    :to="{
-                        name: 'public-gift',
-                        params: {
-                            libraryItemId: item.id,
-                        },
-                    }"
-                    class="publication-link"
-                    :aria-disabled="busy"
-                    @click="busy && $event.preventDefault()"
-                >
-                    Ver publicación
-                </RouterLink>
-            </div>
         </div>
 
         <p
@@ -516,7 +438,8 @@ export default {
 
 .card-content {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 20px 110px 13px 113px 31px 118px 20px 79px;
+    grid-template-columns: minmax(0, 1fr) 194px 118px 79px 40px;
+    column-gap: 20px;
     align-items: start;
     min-width: 0;
 }
@@ -578,13 +501,14 @@ export default {
 }
 
 .reading-control {
-    grid-column: 7;
+    grid-column: 3;
     grid-row: 1;
     min-width: 0;
+    margin-top: 37px;
 }
 
 .availability-control {
-    grid-column: 5;
+    grid-column: 2;
     grid-row: 1;
     min-width: 0;
 }
@@ -598,12 +522,13 @@ export default {
 }
 
 .rating-control {
-    grid-column: 9;
+    grid-column: 4;
     grid-row: 1;
     margin-top: 37px;
 }
 
 .card-content :deep(.wrapping-status-select) {
+    box-shadow: 4px 4px 4px rgb(0 0 0 / 25%);
     min-height: 36px;
     padding: 6px 25px 6px 6px;
     font-size: 16px;
@@ -613,17 +538,18 @@ export default {
 }
 
 .card-content :deep(.book-rating-input) {
-    width: 79px;
+    width: 68px;
 }
 
 .card-content :deep(.rating-selector) {
-    padding: 5px 35px 5px 7px;
-    font-size: 20px;
+    padding: 5px 30px 5px 7px;
+    font-size: 16px;
     line-height: 24px;
     background-size: 26px 25px;
 }
 
 .card-content :deep(.rating-selector .selected-label) {
+    white-space: nowrap;
     transform: translateY(1px);
 }
 
@@ -663,9 +589,10 @@ export default {
 }
 
 .remove-button {
-    position: absolute;
-    top: 10px;
-    right: 10px;
+    grid-column: 5;
+    grid-row: 1;
+    margin-top: 35px;
+    margin-left: 30px;
     width: 40px;
     height: 40px;
 }
@@ -676,40 +603,12 @@ export default {
     height: 25px;
 }
 
-.gift-control {
-    grid-column: 3;
-    grid-row: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-width: 0;
-}
-
-.gift-label {
-    align-self: stretch;
-    font-size: 18px;
-    font-weight: 600;
-    line-height: 25px;
-}
-
-.gift-button {
-    width: 44px;
-    height: 44px;
-    margin-top: 16px;
-}
-
-.gift-button img {
-    display: block;
-    max-width: 31px;
-    max-height: 40px;
-    object-fit: contain;
-}
-
 .publication-link {
+    display: inline-block;
     margin-top: 4px;
     font-size: 11px;
     line-height: 1.3;
-    text-align: center;
+    text-align: left;
 }
 
 /* La distribuci?n compacta tambi?n cubre ventanas desktop intermedias. */
@@ -719,7 +618,7 @@ export default {
     }
 
     .card-content {
-        grid-template-columns: minmax(0, 1fr) 110px 110px 79px;
+        grid-template-columns: minmax(0, 1fr) 118px 79px 40px;
         gap: 20px 12px;
     }
 
@@ -727,41 +626,28 @@ export default {
         grid-column: 1 / 4;
     }
 
-    .gift-control {
-        grid-column: 1;
-        grid-row: 2;
-        flex-direction: row;
-        gap: 12px;
-    }
-
-    .gift-label {
-        max-width: 100px;
-    }
-
-    .gift-button {
-        margin-top: 0;
-    }
-
     .availability-control {
-        grid-column: 2;
+        grid-column: 1;
         grid-row: 2;
     }
 
     .reading-control {
-        grid-column: 3;
+        grid-column: 2;
         grid-row: 2;
     }
 
     .rating-control {
-        grid-column: 4;
+        grid-column: 3;
         grid-row: 2;
     }
+
+    .remove-button { grid-column: 4; grid-row: 2; }
 
 }
 
 @media (max-width: 991px) {
     .library-book-card {
-        min-height: 309px;
+        min-height: 0;
         padding: 16px 23px 20px;
     }
 
@@ -770,8 +656,8 @@ export default {
         grid-template-areas:
             'cover title title title'
             'cover author author remove'
-            'gift gift rating rating'
-            'reading reading availability availability';
+            'availability availability reading reading'
+            'availability availability rating rating';
         gap: 16px 13px;
         align-items: center;
     }
@@ -816,28 +702,8 @@ export default {
         justify-self: center;
         width: 40px;
         height: 40px;
-    }
-
-    .gift-control {
-        grid-area: gift;
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: flex-start;
-        align-self: start;
-        gap: 8px 25px;
-        padding: 0;
-        min-height: 54px;
-    }
-
-    .gift-label {
-        max-width: 98px;
-        align-self: flex-start;
-        font-size: 16px;
-        line-height: 22px;
-    }
-
-    .gift-button {
         margin-top: 0;
+        margin-left: 0;
     }
 
     .publication-link {
@@ -848,15 +714,15 @@ export default {
 
     .reading-control {
         grid-area: reading;
-        width: 115px;
+        width: 100%;
         align-self: start;
-        margin-top: 4px;
+        margin-top: 38px;
     }
 
     .availability-control {
         grid-area: availability;
-        width: 115px;
-        justify-self: end;
+        width: 100%;
+        justify-self: start;
         align-self: start;
         margin-top: 4px;
     }
@@ -896,8 +762,9 @@ export default {
         width: 68px;
     }
 
-    .gift-control {
-        gap: 8px 12px;
+    .card-content :deep(.rating-selector) {
+        padding-right: 30px;
+        font-size: 16px;
     }
 
 }

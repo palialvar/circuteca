@@ -22,13 +22,14 @@ export default {
 
         ratingOptions() {
             return [
-                { value: '', label: 'Sin puntaje', displayLabel: '–' },
+                { value: '', label: 'Sin puntaje', displayLabel: '–', marker: '/estrellas.png' },
                 ...Array.from({ length: 11 }, (_, index) => {
                     const rating = index / 2;
 
                     return {
                         value: String(rating),
                         label: rating.toLocaleString('es-AR'),
+                        marker: '/estrellas.png',
                     };
                 }),
             ];
@@ -59,6 +60,7 @@ export default {
             class="rating-selector"
             :value="selectedRatingValue"
             :options="ratingOptions"
+            illustrated
             marker="/estrellas.png"
             :disabled="disabled"
             :aria-label="'Puntaje de ' + bookTitle + ', de 0 a 5'"

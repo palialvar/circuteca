@@ -1,11 +1,12 @@
 <script>
-import { RouterLink } from 'vue-router';
 import BookList from '../components/BookList.vue';
 import LibraryFilters from '../components/LibraryFilters.vue';
 import PaginationControls from '../components/PaginationControls.vue';
 import AddBookPanel from '../components/AddBookPanel.vue';
 import AddBookDialog from '../components/AddBookDialog.vue';
 import LibraryScrollArea from '../components/LibraryScrollArea.vue';
+import RemoveBookDialog from '../components/RemoveBookDialog.vue';
+import GiftCatalogPanel from '../components/GiftCatalogPanel.vue';
 import {
     loadBookCollections,
     loadLibraryPage,
@@ -17,13 +18,14 @@ export default {
     name: 'CollectionPage',
 
     components: {
-        RouterLink,
         BookList,
         LibraryFilters,
         PaginationControls,
         AddBookPanel,
         AddBookDialog,
         LibraryScrollArea,
+        RemoveBookDialog,
+        GiftCatalogPanel,
     },
 
     props: {
@@ -48,6 +50,7 @@ export default {
             notice: '',
             selected: null,
             addBookOpen: false,
+            pendingRemoval: null,
 
             page: 1,
             requestedPage: 1,
@@ -96,6 +99,7 @@ export default {
 
     watch: {
         collection() {
+            this.pendingRemoval = null;
             this.selected = null;
             this.addBookOpen = false;
             this.load();
@@ -107,11 +111,11 @@ export default {
     },
 
     beforeRouteUpdate() {
-        return !this.isCollectionBusy;
+        return !this.isCollectionBusy && !this.$refs.giftCatalog?.isBusy;
     },
 
     beforeRouteLeave() {
-        return !this.isCollectionBusy;
+        return !this.isCollectionBusy && !this.$refs.giftCatalog?.isBusy;
     },
 
     methods: {
@@ -216,6 +220,26 @@ export default {
             }
 
             return this.load();
+        },
+
+        requestRemoval(item) {
+            if (this.isCollectionBusy || this.pendingRemoval) return;
+            this.pendingRemoval = { item, destination: this.currentCollection };
+        },
+
+        cancelRemoval() {
+            if (!this.removing) this.pendingRemoval = null;
+        },
+
+        async confirmRemoval() {
+            const pending = this.pendingRemoval;
+            if (!pending || this.isCollectionBusy) return;
+            if (pending.destination !== this.currentCollection) {
+                this.pendingRemoval = null;
+                return;
+            }
+            await this.remove(pending.item);
+            this.pendingRemoval = null;
         },
 
         async remove(item) {
@@ -440,6 +464,8 @@ export default {
 
                     <LibraryScrollArea
                         v-else
+                        :visible-items="currentCollection === 'wishlist' ? 3 : 4"
+                        :scroll-on-mobile="currentCollection === 'wishlist'"
                         :list-selector="currentCollection === 'library' ? '.library-list' : '.wishlist-list'"
                         :label="currentCollection === 'library' ? 'Ejemplares de Tu Biblioteca' : 'Libros de Tu Wishlist'"
                     >
@@ -447,7 +473,7 @@ export default {
                             :items="visibleBooks"
                             :kind="currentCollection"
                             :busy="isCollectionBusy"
-                            @remove="remove"
+                            @remove="requestRemoval"
                             @status-change="updateStatus"
                             @availability-change="updateAvailability"
                             @rating-change="updateRating"
@@ -464,13 +490,6 @@ export default {
                     />
                 </template>
 
-                <RouterLink
-                    v-if="currentCollection === 'wishlist'"
-                    :to="{ name: 'home' }"
-                    class="btn btn-primary wishlist-catalog-link"
-                    :aria-disabled="isCollectionBusy ? 'true' : undefined"
-                    @click="isCollectionBusy && $event.preventDefault()"
-                ><span class="button-label">Ver libros disponibles para regalo</span></RouterLink>
             </div>
 
             <AddBookDialog
@@ -490,6 +509,24 @@ export default {
                 />
             </AddBookDialog>
         </div>
+
+        <section
+            v-if="currentCollection === 'wishlist'"
+            class="wishlist-gifts"
+            aria-labelledby="wishlist-gifts-title"
+        >
+            <h2 id="wishlist-gifts-title">Libros para regalar</h2>
+            <GiftCatalogPanel ref="giftCatalog" nested />
+        </section>
+
+        <RemoveBookDialog
+            v-if="pendingRemoval"
+            :title="pendingRemoval.item.book?.title || 'Libro sin título'"
+            :collection="pendingRemoval.destination"
+            :busy="removing"
+            @confirm="confirmRemoval"
+            @cancel="cancelRemoval"
+        />
 
         <button
             type="button"
@@ -563,11 +600,13 @@ export default {
     min-width: 0;
 }
 
-.wishlist-catalog-link {
-    max-width: 100%;
-    margin-top: 24px;
-    border-radius: 10px;
-    white-space: normal;
+.wishlist-gifts {
+    margin-top: 48px;
+}
+
+.wishlist-gifts > h2 {
+    margin: 0 0 28px;
+    font-weight: 700;
 }
 
 .result-count {

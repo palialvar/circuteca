@@ -33,8 +33,22 @@ const server = http.createServer(async (request, response) => {
                 if (!chats.some(chat => chat.id === support.id)) chats.push(support);
                 result = { conversation: support };
             }
-            else if (url.pathname === '/api/library') result = { items: [], page: 1, last_page: 1, total: 0, filter_options: { authors: [], genres: [], has_without_genre: false } };
-            else if (url.pathname === '/api/wishlist') result = [];
+            else if (url.pathname === '/api/library') result = {
+                items: ['not_offered', 'available_for_loan', 'available_for_loan_and_gift'].map((availability_status, index) => ({
+                    id: index + 1, reading_status: 'read', availability_status, rating: 4.5,
+                    book: { id: index + 1, title: 'El señor de los anillos: La comunidad del anillo', authors: ['J. R. R. Tolkien'], thumbnail: '/no-cover.png' },
+                })),
+                page: 1, last_page: 1, total: 3, filter_options: { authors: [], genres: [], has_without_genre: false },
+            };
+            else if (url.pathname === '/api/wishlist') result = Array.from({ length: 5 }, (_, index) => ({
+                id: 20 + index,
+                book: { id: 20 + index, title: 'Lectura pendiente ' + (index + 1), authors: ['Autora'], thumbnail: '/no-cover.png' },
+            }));
+            else if (url.pathname === '/api/public/gifts') result = {
+                items: [{ id: 50, book: { id: 50, title: 'Un libro para regalar', authors: ['Autora'], thumbnail: '/no-cover.png' },
+                    owner: { id: 2, name: 'Ana', city: 'Buenos Aires' }, is_reserved: false }],
+                page: Number(url.searchParams.get('page') || 1), last_page: 2, total: 2,
+            };
             else if (url.pathname === '/api/users/search') result = { items: people, page: 1, last_page: 1 };
             else if (url.pathname === '/api/conversations' && request.method === 'POST') result = { conversation: chats.find(chat => chat.person.id === input.user_id) };
             else if (url.pathname === '/api/conversations') result = { items: chats, page: 1, last_page: 1 };
@@ -177,11 +191,39 @@ try {
     await until("!!document.querySelector('.chat-image img') && !document.querySelector('.attachment-preview')");
     assert.equal(messages.at(-1).body, '', 'Se puede enviar una imagen sin texto.');
     console.log('Adjuntos: vista previa y quitar en todos los anchos; envío sin texto y reintento correctos.');
-    for (const width of [1440, 360]) {
+    for (const width of [1440, 1024, 440, 360]) {
         await command('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 768 });
         await command('Page.navigate', { url: origin + '/biblioteca' });
         await until("!!document.querySelector('.scan-isbn-button:not(:disabled)') && location.pathname === '/biblioteca'");
         await pause(250);
+        await until("document.querySelectorAll('.library-book-card').length === 3");
+        await evaluate("document.querySelector('.library-book-card .remove-button').click()");
+        await until("document.querySelector('.remove-book-dialog')?.open");
+        assert.ok(await evaluate("document.querySelector('.remove-book-dialog').textContent.includes('Tu Biblioteca')"));
+        await evaluate("document.querySelector('.remove-book-dialog').dispatchEvent(new Event('cancel', {cancelable:true}))");
+        await until("!document.querySelector('.remove-book-dialog')");
+        assert.equal(await evaluate("document.querySelectorAll('.library-book-card').length"), 3, 'Cancelar conserva el libro.');
+        assert.equal(await evaluate("document.querySelectorAll('.gift-button').length"), 0, 'Regalo se ofrece desde Estado.');
+        assert.ok(await evaluate("[...document.querySelectorAll('.library-book-card .wrapping-status-select')].every(el => { const r=el.getBoundingClientRect(); const c=el.closest('.library-book-card').getBoundingClientRect(); return r.left >= c.left && r.right <= c.right; })"), 'Los selectores quedan dentro de la card.');
+        await evaluate("document.querySelector('.availability-control .status-trigger').click()");
+        await until("!!document.querySelector('.status-options')");
+        assert.equal(await evaluate("document.querySelectorAll('.status-options [role=option] img').length"), 7, 'Cada estado muestra su ícono.');
+        assert.ok(await evaluate("(() => { const r=document.querySelector('.status-options').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; })()"), 'Las opciones no desbordan la pantalla.');
+        const menuShot = await command('Page.captureScreenshot', { format: 'png' });
+        await writeFile(path.join(output, 'library-status-menu-' + width + '.png'), Buffer.from(menuShot.data, 'base64'));
+        await evaluate("document.querySelector('.availability-control .status-trigger').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}))");
+        assert.ok(await evaluate("document.querySelector('.status-options [data-index=\"1\"]').classList.contains('is-highlighted')"), 'Las flechas recorren los estados.');
+        await evaluate("document.querySelector('.availability-control .status-trigger').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))");
+        await until("!document.querySelector('.status-options')");
+        for (const [selector, count] of [['.reading-control .status-trigger', 3], ['.rating-control .status-trigger', 12]]) {
+            await evaluate(`document.querySelector('${selector}').click()`);
+            await until("!!document.querySelector('.status-options')");
+            assert.equal(await evaluate("document.querySelectorAll('.status-options [role=option] img').length"), count);
+            await evaluate(`document.querySelector('${selector}').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}))`);
+            await until("!document.querySelector('.status-options')");
+        }
+        const cardShot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+        await writeFile(path.join(output, 'library-controls-' + width + '.png'), Buffer.from(cardShot.data, 'base64'));
         if (width < 768) {
             await evaluate("document.querySelector('.add-book-mobile').click()");
             await until("document.querySelector('#add-book-dialog').open");
@@ -196,6 +238,50 @@ try {
         if (width < 768) assert.ok(await evaluate("document.querySelector('#add-book-dialog').open"), 'Escape solo cierra el escáner, conservando Agregar un libro.');
         console.log(width + 'px: escáner abre, informa permisos y cierra correctamente.');
     }
+    for (const width of [1440, 1024, 440, 360]) {
+        await command('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 768 });
+        await command('Page.navigate', { url: origin + '/wishlist' });
+        await until("document.querySelectorAll('.wishlist-list > li').length === 5 && document.querySelectorAll('.wishlist-gifts .gift-row').length === 1");
+        await pause(300);
+        const layout = await evaluate(`(() => {
+            const area = document.querySelector('.library-scroll-area');
+            const rows = [...document.querySelectorAll('.wishlist-list > li')];
+            const bounds = area.getBoundingClientRect();
+            const third = rows[2].getBoundingClientRect();
+            const first = rows[0].getBoundingClientRect();
+            const search = document.querySelector('.wishlist-gifts .catalog-search').getBoundingClientRect();
+            const results = document.querySelector('.wishlist-gifts .catalog-results').getBoundingClientRect();
+            area.scrollTop = area.scrollHeight;
+            return { height: bounds.height, threeRows: third.bottom - first.top,
+                scrolls: area.scrollTop > 0, lastVisible: rows[4].getBoundingClientRect().bottom <= bounds.bottom + 1,
+                searchRight: search.left > results.right, searchAbove: search.bottom <= results.top,
+                noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth };
+        })()`);
+        assert.ok(Math.abs(layout.height - layout.threeRows) <= 2, 'Wishlist muestra tres libros completos: ' + width);
+        assert.ok(layout.scrolls && layout.lastVisible, 'El scroll permite llegar al último libro: ' + width);
+        assert.ok(width >= 992 ? layout.searchRight : layout.searchAbove, 'Catálogo y búsqueda responden al ancho: ' + width);
+        assert.ok(layout.noOverflow, 'Wishlist sin desborde horizontal: ' + width);
+        const screenshot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+        await writeFile(path.join(output, 'wishlist-gifts-' + width + '.png'), Buffer.from(screenshot.data, 'base64'));
+        console.log(width + 'px: Wishlist con tres libros visibles, scroll y catálogo con búsqueda correctos.');
+    }
+    assert.equal(await evaluate("document.querySelector('.wishlist-gifts a[href=\"/mensajes?user=2\"]')"), null,
+        'No se ofrece el chat antes de solicitar el regalo.');
+    await evaluate("document.querySelector('.wishlist-gifts .gift-actions button').click()");
+    await until("document.querySelector('.wishlist-gifts a[href=\"/mensajes?user=2\"]') !== null");
+    await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await pause(300);
+    assert.ok(await evaluate(`(() => {
+        const state = document.querySelector('.wishlist-gifts .gift-reserved').getBoundingClientRect();
+        const link = document.querySelector('.wishlist-gifts .gift-actions a').getBoundingClientRect();
+        return link.left >= state.right && Math.abs((link.top + link.height / 2) - (state.top + state.height / 2)) < 2;
+    })()`), 'En desktop el chat está a la derecha de Tu reserva.');
+    const messageCount = messages.length;
+    await evaluate("document.querySelector('.wishlist-gifts a[href=\"/mensajes?user=2\"]').click()");
+    await until("document.querySelector('.conversation-header h2')?.textContent.includes('Ana') && document.querySelectorAll('.message-bubble').length > 0");
+    assert.equal(messages.length, messageCount, 'Abrir el chat del propietario no envía mensajes automáticamente.');
+    assert.equal(await evaluate("location.pathname + location.search"), '/mensajes?user=2');
+    console.log('Enviar mensaje desde el catálogo abre la conversación del propietario.');
     assert.deepEqual(errors, []);
     console.log('Reportar Problema abre el chat de soporte sin enviar texto automáticamente.');
     console.log('Envío, conservación del borrador ante error y reintento correctos. Sin errores de JavaScript.');

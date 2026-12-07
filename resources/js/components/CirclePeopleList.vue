@@ -106,7 +106,7 @@ export default {
                     :aria-disabled="busy"
                     @click="busy && $event.preventDefault()"
                 >
-                    <span class="button-label available-books-label">Ver libros <span>disponibles</span></span>
+                    <span class="button-label available-books-label">Ver Biblioteca</span>
                 </RouterLink>
 
                 <template v-else-if="person.friendship?.status === 'pending'">

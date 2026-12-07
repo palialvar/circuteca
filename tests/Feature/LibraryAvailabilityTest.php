@@ -39,21 +39,22 @@ class LibraryAvailabilityTest extends TestCase
         $this->actingAs($user);
 
         foreach (LibraryItem::MANUAL_AVAILABILITY_STATUSES as $status) {
+            $expected = $status === 'available_for_gift' ? 'available_for_loan_and_gift' : $status;
             $this->patchJson('/api/library/'.$item->id, [
                 'availability_status' => $status,
             ])->assertOk()
-                ->assertJsonPath('availability_status', $status)
+                ->assertJsonPath('availability_status', $expected)
                 ->assertJsonPath('reading_status', 'reading');
 
             $this->assertDatabaseHas('library_items', [
                 'id' => $item->id,
-                'availability_status' => $status,
+                'availability_status' => $expected,
                 'reading_status' => 'reading',
             ]);
 
             $this->getJson('/api/library')
                 ->assertOk()
-                ->assertJsonPath('items.0.availability_status', $status);
+                ->assertJsonPath('items.0.availability_status', $expected);
         }
     }
 
