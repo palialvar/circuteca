@@ -16,7 +16,7 @@ use Illuminate\Validation\Rule;
  */
 class UserController extends Controller
 {
-    private const FIELDS = ['id', 'name', 'email', 'location', 'is_admin', 'is_active', 'created_at', 'updated_at'];
+    private const FIELDS = ['id', 'name', 'email', 'location', 'is_admin', 'is_subscriber', 'is_active', 'created_at', 'updated_at'];
 
     /**
      * Busca y pagina usuarios, incluyendo su rol y estado de activación.
@@ -109,6 +109,7 @@ class UserController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
             'location' => ['nullable', 'string', 'max:120'],
             'is_admin' => ['required', 'boolean'],
+            'is_subscriber' => ['sometimes', 'boolean'],
         ];
         if (! $user) {
             $rules['password'] = ['required', 'string', 'min:8', 'max:255', 'regex:/[0-9]/', 'confirmed'];
@@ -126,6 +127,7 @@ class UserController extends Controller
             'location.max' => 'La ciudad no puede superar los 120 caracteres.',
             'is_admin.required' => 'Indicá si la cuenta tiene acceso de administrador.',
             'is_admin.boolean' => 'El acceso de administrador debe estar activado o desactivado.',
+            'is_subscriber.boolean' => 'La suscripción debe estar activada o desactivada.',
             'password.required' => 'La contraseña es obligatoria.',
             'password.string' => 'La contraseña debe ser texto.',
             'password.min' => 'La contraseña debe tener al menos 8 caracteres.',

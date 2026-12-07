@@ -157,7 +157,7 @@ export default {
                                 <span v-if="emailsVisible">{{ user.email }}</span>
                                 <span v-else><span aria-hidden="true">••••••••</span><span class="visually-hidden">Correo oculto</span></span>
                             </td><td>{{ user.location || 'Sin indicar' }}</td>
-                            <td>{{ user.is_admin ? 'Administrador' : 'Usuario' }}</td>
+                            <td>{{ user.is_admin ? (user.is_subscriber ? 'Administrador · Suscriptor' : 'Administrador') : (user.is_subscriber ? 'Suscriptor' : 'Usuario') }}</td>
                             <td>{{ user.is_active ? 'Activo' : 'Desactivado' }}</td>
                             <td><div class="d-flex flex-wrap gap-2">
                                 <RouterLink :to="{ name: 'admin-user-edit', params: { userId: user.id } }"

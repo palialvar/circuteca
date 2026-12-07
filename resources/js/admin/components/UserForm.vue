@@ -18,6 +18,7 @@ export default {
             email: this.user?.email ?? '',
             location: this.user?.location ?? '',
             isAdmin: this.user?.is_admin ?? false,
+            isSubscriber: this.user?.is_subscriber ?? false,
             password: '',
             passwordConfirmation: '',
         };
@@ -38,6 +39,7 @@ export default {
                 email: this.email,
                 location: this.location,
                 is_admin: this.isAdmin,
+                is_subscriber: this.isSubscriber,
             };
             if (!this.user) {
                 input.password = this.password;
@@ -101,6 +103,13 @@ export default {
                         : 'Permite gestionar usuarios y consultar las estadísticas de la aplicación.' }}
                 </p>
                 <p class="text-danger small">{{ errors.is_admin?.[0] }}</p>
+            </div>
+            <div class="form-check mb-4">
+                <input id="admin-user-subscriber" v-model="isSubscriber" class="form-check-input" type="checkbox"
+                    :aria-invalid="Boolean(errors.is_subscriber)" aria-describedby="admin-subscriber-help admin-subscriber-error">
+                <label for="admin-user-subscriber" class="form-check-label">Suscriptor</label>
+                <p id="admin-subscriber-help" class="form-text">Habilita el acceso a Comunidad. Esta opción no realiza cobros.</p>
+                <p id="admin-subscriber-error" class="text-danger small">{{ errors.is_subscriber?.[0] }}</p>
             </div>
             <button type="submit" class="btn btn-primary"><span class="button-label">{{ busy ? 'Guardando...' : 'Guardar usuario' }}</span></button>
         </fieldset>

@@ -19,6 +19,7 @@ return [
     'book_covers_disk' => env('BOOK_COVERS_DISK', 'public'),
     'profile_photos_disk' => env('PROFILE_PHOTOS_DISK', 'local'),
     'chat_images_disk' => env('CHAT_IMAGES_DISK', env('PROFILE_PHOTOS_DISK', 'local')),
+    'community_images_disk' => env('COMMUNITY_IMAGES_DISK', env('PROFILE_PHOTOS_DISK', 'local')),
 
     /*
     |--------------------------------------------------------------------------

@@ -12,6 +12,7 @@ export function authenticatedDestination(redirect) {
         '/circulo',
         '/perfil',
         '/mensajes',
+        '/comunidad',
         '/mi-circulo',
         '/mi-perfil',
         '/biblioteca/carga-manual',
@@ -59,6 +60,10 @@ export function createSessionGuard(session) {
         }
 
         if (to.meta.requiresAdmin && !user?.is_admin) {
+            return { name: 'library' };
+        }
+
+        if (to.meta.requiresSubscriber && !user?.is_subscriber && !user?.is_admin) {
             return { name: 'library' };
         }
 

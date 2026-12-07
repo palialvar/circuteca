@@ -16,7 +16,7 @@ class SessionController extends Controller
     public function me(Request $request): JsonResponse
     {
         return response()->json([
-            'user' => $request->user()?->only('id', 'name', 'email', 'is_admin', 'photo_url'),
+            'user' => $request->user()?->only('id', 'name', 'email', 'is_admin', 'is_subscriber', 'photo_url'),
             'csrf_token' => csrf_token(),
         ]);
     }

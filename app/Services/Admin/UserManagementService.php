@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
  */
 class UserManagementService
 {
-    private const AUDIT_FIELDS = ['name', 'email', 'location', 'is_admin', 'is_active'];
+    private const AUDIT_FIELDS = ['name', 'email', 'location', 'is_admin', 'is_subscriber', 'is_active'];
 
     /**
      * Recibe el servicio que registra los cambios administrativos.
@@ -52,7 +52,7 @@ class UserManagementService
                 $before = $user->exists ? $user->only(self::AUDIT_FIELDS) : null;
 
                 $user->fill(Arr::only($input, ['name', 'email', 'location', 'password']));
-                $user->forceFill(Arr::only($input, ['is_admin', 'is_active']));
+                $user->forceFill(Arr::only($input, ['is_admin', 'is_subscriber', 'is_active']));
 
                 // Quien realiza el cambio conserva su acceso: siempre queda un administrador activo.
                 if ($user->is($actor) && ! $user->isActiveAdministrator()) {

@@ -13,6 +13,7 @@ import CirclePage from '../pages/CirclePage.vue';
 import CircleBooksPage from '../pages/CircleBooksPage.vue';
 import ProfilePage from '../pages/ProfilePage.vue';
 import MessagesPage from '../pages/MessagesPage.vue';
+import CommunityPage from '../pages/CommunityPage.vue';
 import { ensureSession, getAuthState } from '../services/auth';
 import { createSessionGuard } from './guards';
 import adminRoutes from '../admin/router';
@@ -22,6 +23,12 @@ const router = createRouter({
 
     routes: [
         ...adminRoutes,
+        {
+            path: '/comunidad',
+            name: 'community',
+            component: CommunityPage,
+            meta: { requiresAuth: true, requiresSubscriber: true },
+        },
         {
             path: '/',
             name: 'home',

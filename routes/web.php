@@ -29,6 +29,7 @@ use App\Http\Controllers\MessageController;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/admin.php';
+require __DIR__.'/community.php';
 
 Route::get('/', function () {
     return response()->json([

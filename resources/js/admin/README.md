@@ -20,6 +20,12 @@ El registro público siempre crea usuarios comunes. Los roles y la activación
 se asignan explícitamente desde el panel; no son atributos de asignación masiva
 del modelo User.
 
+La opción **Suscriptor** se habilita o retira al crear o editar una cuenta.
+Se guarda como `is_subscriber`, independientemente del acceso administrativo:
+ser suscriptor no permite administrar la aplicación. Las cuentas existentes y
+los registros públicos comienzan sin suscripción. Habilita `/comunidad` y su API
+exclusiva, también accesible a administradores. No realiza cobros. El estado se incluye en la sesión (`/api/me`).
+
 ## Organización
 
 - `app/Http/Controllers/Admin`: validación y respuestas de la API.

@@ -45,8 +45,8 @@ export default {
                     { name: 'circle', label: 'Tu Círculo' },
                     { name: 'profile', label: 'Tu Perfil' },
                     { name: 'messages', label: 'Mensajes' },
-                    ...(this.currentUser.is_admin
-                        ? [{ name: 'admin-dashboard', label: 'Administración' }]
+                    ...(this.currentUser.is_subscriber || this.currentUser.is_admin
+                        ? [{ name: 'community', label: 'Comunidad' }]
                         : []),
                 ]
                 : [

@@ -61,7 +61,7 @@ class RegisterController extends Controller
         $user->notify(new WelcomeNotification($user->email));
 
         return response()->json([
-            'user' => $user->fresh()->only('id', 'name', 'email', 'is_admin', 'photo_url'),
+            'user' => $user->fresh()->only('id', 'name', 'email', 'is_admin', 'is_subscriber', 'photo_url'),
             'csrf_token' => csrf_token(),
         ], 201);
     }

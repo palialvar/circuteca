@@ -166,6 +166,15 @@ export default {
 
                 <div v-if="user" class="header-account">
                     <RouterLink
+                        v-if="user.is_subscriber || user.is_admin"
+                        :to="{ name: 'community' }"
+                        class="global-nav-link mobile-community-link"
+                        :class="{ 'is-active': activeSection === 'community' }"
+                        :aria-current="current('community')"
+                        :aria-disabled="busy"
+                        @click="navigate"
+                    >Comunidad</RouterLink>
+                    <RouterLink
                         :to="{ name: 'messages' }"
                         class="global-nav-link mobile-messages-link"
                         :class="{ 'is-active': activeSection === 'messages' }"
@@ -177,15 +186,6 @@ export default {
                             <span v-if="hasUnreadMessages" class="request-dot" aria-hidden="true"></span>
                             <span v-if="hasUnreadMessages" class="visually-hidden">. Tenés mensajes sin leer.</span>
                         </span>
-                    </RouterLink>
-                    <RouterLink
-                        v-if="user.is_admin"
-                        :to="{ name: 'admin-dashboard' }"
-                        class="mobile-admin-link"
-                        :aria-disabled="busy"
-                        @click="navigate"
-                    >
-                        Administración
                     </RouterLink>
                     <span class="header-identity">
                         <PersonAvatar :photo-url="user.photo_url" class="header-avatar" />
@@ -200,7 +200,16 @@ export default {
                     >
                         <span class="button-label">{{ busy ? 'Procesando...' : 'Cerrar sesión' }}</span>
                     </button>
-                    <InstallApp class="header-install" />
+                    <div class="header-tools">
+                        <RouterLink
+                            v-if="user.is_admin"
+                            :to="{ name: 'admin-dashboard' }"
+                            class="btn btn-primary header-admin-button"
+                            :aria-disabled="busy"
+                            @click="navigate"
+                        ><span class="button-label">Administración</span></RouterLink>
+                        <InstallApp class="header-install" />
+                    </div>
                 </div>
             </div>
         </div>
@@ -282,6 +291,7 @@ export default {
 }
 
 .mobile-navigation,
+.mobile-community-link,
 .mobile-messages-link,
 .mobile-admin-link {
     display: none;
@@ -385,7 +395,8 @@ export default {
         display: inline;
     }
 
-    .mobile-messages-link {
+    .mobile-messages-link,
+    .mobile-community-link {
         display: block;
         flex-basis: 100%;
     }
@@ -524,6 +535,22 @@ export default {
     margin-bottom: 0;
     min-width: 0;
     max-width: 100%;
+}
+
+.header-tools {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    min-width: 0;
+}
+
+.header-tools .header-admin-button {
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 7px 14px;
+    font-size: 16px;
 }
 
 .header-identity {
