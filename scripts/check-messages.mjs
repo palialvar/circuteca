@@ -14,6 +14,7 @@ const people = [
 const chats = people.map((person, index) => ({ id: index + 1, person, last_message: null, updated_at: new Date().toISOString() }));
 const messages = Array.from({ length: 65 }, (_, index) => ({ id: index + 1, sender_id: index % 2 ? 1 : 2, body: 'Mensaje ' + (index + 1), created_at: new Date().toISOString() }));
 let failNextSend = false;
+let giftRequested = false;
 const server = http.createServer(async (request, response) => {
     try {
         const url = new URL(request.url, 'http://localhost');
@@ -46,10 +47,14 @@ const server = http.createServer(async (request, response) => {
             }));
             else if (url.pathname === '/api/public/gifts') result = {
                 items: [{ id: 50, book: { id: 50, title: 'Un libro para regalar', authors: ['Autora'], thumbnail: '/no-cover.png' },
-                    owner: { id: 2, name: 'Ana', city: 'Buenos Aires' }, is_reserved: false }],
+                    owner: { id: 2, name: 'Ana', city: 'Buenos Aires' }, is_reserved: giftRequested, requested_by_viewer: giftRequested }],
                 page: Number(url.searchParams.get('page') || 1), last_page: 2, total: 2,
             };
             else if (url.pathname === '/api/users/search') result = { items: people, page: 1, last_page: 1 };
+            else if (url.pathname === '/api/library/50/requests' && request.method === 'POST') {
+                giftRequested = true;
+                result = { request: { id: 1, status: 'pending' }, message: 'Solicitud enviada.' };
+            }
             else if (url.pathname === '/api/conversations' && request.method === 'POST') result = { conversation: chats.find(chat => chat.person.id === input.user_id) };
             else if (url.pathname === '/api/conversations') result = { items: chats, page: 1, last_page: 1 };
             else if (/\/conversations\/\d+\/messages$/.test(url.pathname)) {
@@ -251,8 +256,13 @@ try {
             const first = rows[0].getBoundingClientRect();
             const search = document.querySelector('.wishlist-gifts .catalog-search').getBoundingClientRect();
             const results = document.querySelector('.wishlist-gifts .catalog-results').getBoundingClientRect();
+            const wishCard = document.querySelector('.wishlist-book-card').getBoundingClientRect();
+            const giftCard = document.querySelector('.wishlist-gifts .gift-row').getBoundingClientRect();
             area.scrollTop = area.scrollHeight;
             return { height: bounds.height, threeRows: third.bottom - first.top,
+                cardsAligned: Math.abs(wishCard.left - giftCard.left) <= 1 && Math.abs(wishCard.width - giftCard.width) <= 1,
+                cardsCentered: Math.abs((wishCard.left + wishCard.right) / 2 - (bounds.left + bounds.right) / 2) <= 1,
+                cardBounds: { wish: [wishCard.left, wishCard.width], gift: [giftCard.left, giftCard.width], area: [bounds.left, bounds.width] },
                 scrolls: area.scrollTop > 0, lastVisible: rows[4].getBoundingClientRect().bottom <= bounds.bottom + 1,
                 searchRight: search.left > results.right, searchAbove: search.bottom <= results.top,
                 noOverflow: document.documentElement.scrollWidth <= document.documentElement.clientWidth };
@@ -261,6 +271,7 @@ try {
         assert.ok(layout.scrolls && layout.lastVisible, 'El scroll permite llegar al último libro: ' + width);
         assert.ok(width >= 992 ? layout.searchRight : layout.searchAbove, 'Catálogo y búsqueda responden al ancho: ' + width);
         assert.ok(layout.noOverflow, 'Wishlist sin desborde horizontal: ' + width);
+        if (width < 992) assert.ok(layout.cardsAligned && layout.cardsCentered, 'Cards de Wishlist y regalos centradas y del mismo ancho: ' + width + JSON.stringify(layout.cardBounds));
         const screenshot = await command('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
         await writeFile(path.join(output, 'wishlist-gifts-' + width + '.png'), Buffer.from(screenshot.data, 'base64'));
         console.log(width + 'px: Wishlist con tres libros visibles, scroll y catálogo con búsqueda correctos.');
@@ -277,7 +288,11 @@ try {
         return link.left >= state.right && Math.abs((link.top + link.height / 2) - (state.top + state.height / 2)) < 2;
     })()`), 'En desktop el chat está a la derecha de Tu reserva.');
     const messageCount = messages.length;
-    await evaluate("document.querySelector('.wishlist-gifts a[href=\"/mensajes?user=2\"]').click()");
+    await command('Page.navigate', { url: origin + '/' });
+    await until("document.querySelector('.gift-catalog a[href=\"/mensajes?user=2\"]') !== null");
+    assert.equal(await evaluate("document.querySelector('.gift-catalog .gift-reserved').textContent"), 'Tu reserva');
+    console.log('Inicio y Wishlist muestran Enviar mensaje para la misma reserva.');
+    await evaluate("document.querySelector('.gift-catalog a[href=\"/mensajes?user=2\"]').click()");
     await until("document.querySelector('.conversation-header h2')?.textContent.includes('Ana') && document.querySelectorAll('.message-bubble').length > 0");
     assert.equal(messages.length, messageCount, 'Abrir el chat del propietario no envía mensajes automáticamente.');
     assert.equal(await evaluate("location.pathname + location.search"), '/mensajes?user=2');

@@ -622,6 +622,18 @@ export default {
         padding-bottom: 88px;
     }
 
+    .collection-page:not(.library-page) :deep(.library-scroll-area),
+    .wishlist-gifts :deep(.catalog-results) {
+        padding-inline: 0;
+        overflow-y: auto;
+        scrollbar-gutter: stable both-edges;
+        scrollbar-width: auto;
+    }
+
+    .wishlist-gifts :deep(.catalog-results::-webkit-scrollbar) {
+        width: 10px;
+    }
+
     .library-layout {
         display: block;
     }
