@@ -118,12 +118,12 @@ h3 { margin: 0; font-size: 18px; }
 .search-row { display: flex; gap: 8px; }
 .search-row input { min-width: 0; }
 .sidebar-scroll { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--circuteca-green) transparent; }
-.chat-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.chat-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .chat-option { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 1px solid transparent; border-radius: 10px; background: var(--circuteca-paper); color: var(--circuteca-text); text-align: left; }
 .chat-option:hover, .chat-option.is-selected { border-color: var(--circuteca-green); }
 .chat-option:focus-visible { outline: 2px solid var(--circuteca-green); outline-offset: -3px; }
 .chat-avatar { width: 40px; height: 40px; }
-.chat-preview { min-width: 0; }
+.chat-preview { flex: 1; min-width: 0; }
 .chat-person-name { display: block; font-weight: 700; overflow-wrap: anywhere; }
 .preview-text { display: block; margin-top: 4px; font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .people-results { padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--circuteca-border); }

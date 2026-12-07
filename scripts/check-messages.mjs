@@ -11,7 +11,7 @@ const people = [
     { id: 2, name: 'Ana', is_active: true, in_circle: false, photo_url: null },
     { id: 3, name: 'Bruno', is_active: true, in_circle: false, photo_url: null },
 ];
-const chats = people.map((person, index) => ({ id: index + 1, person, last_message: null, updated_at: new Date().toISOString() }));
+const chats = people.map((person, index) => ({ id: index + 1, person, last_message: { body: 'Hola! No todavía, pero próximamente esperamos novedades. '.repeat(10) }, updated_at: new Date().toISOString() }));
 const messages = Array.from({ length: 65 }, (_, index) => ({ id: index + 1, sender_id: index % 2 ? 1 : 2, body: 'Mensaje ' + (index + 1), created_at: new Date().toISOString() }));
 let failNextSend = false;
 let giftRequested = false;
@@ -148,6 +148,15 @@ try {
         await until("document.querySelectorAll('[aria-label=\"Conversaciones recientes\"] .chat-option').length === 2");
         if (width === 1440) console.log('Tipografía de la nav:', await evaluate("[...document.querySelectorAll('.global-nav [data-section]')].map(el=>{ const s=getComputedStyle(el.querySelector('.nav-link-label')); return {text:el.textContent.trim(),size:s.fontSize,weight:s.fontWeight,font:s.fontFamily}; })"));
         assert.equal(await evaluate('document.documentElement.scrollWidth'), await evaluate('document.documentElement.clientWidth'), 'Sin desborde horizontal: ' + width);
+        const previewLayout = await evaluate(`(() => {
+            const sidebar = document.querySelector('.sidebar-scroll');
+            const preview = sidebar.querySelector('.preview-text');
+            const style = getComputedStyle(preview);
+            return { noOverflow: sidebar.scrollWidth <= sidebar.clientWidth,
+                clipped: preview.scrollWidth > preview.clientWidth,
+                ellipsis: style.textOverflow === 'ellipsis' && style.whiteSpace === 'nowrap' && style.overflow === 'hidden' };
+        })()`);
+        assert.ok(previewLayout.noOverflow && previewLayout.clipped && previewLayout.ellipsis, 'Vista previa larga con puntos suspensivos y sin scroll horizontal: ' + width);
         if (width >= 992) {
             const alignment = await evaluate("(() => { const heading=document.querySelector('h1').getBoundingClientRect(); const logo=document.querySelector('.brand-link').getBoundingClientRect(); const account=document.querySelector('.header-account').getBoundingClientRect(); const main=document.querySelector('main'); const rect=main.getBoundingClientRect(); return {left:Math.abs(heading.left-logo.left),right:Math.abs(account.right-(rect.right-parseFloat(getComputedStyle(main).paddingRight)))}; })()");
             assert.ok(alignment.left < 1 && alignment.right < 1, 'Nav y contenido alineados en ambos extremos: ' + width);
