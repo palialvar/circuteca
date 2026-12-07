@@ -11,6 +11,7 @@ export function authenticatedDestination(redirect) {
         '/wishlist',
         '/circulo',
         '/perfil',
+        '/mensajes',
         '/mi-circulo',
         '/mi-perfil',
         '/biblioteca/carga-manual',

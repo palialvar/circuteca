@@ -42,6 +42,7 @@ export default {
                     { name: 'wishlist', label: 'Tu Wishlist' },
                     { name: 'circle', label: 'Tu Círculo' },
                     { name: 'profile', label: 'Tu Perfil' },
+                    { name: 'messages', label: 'Mensajes' },
                     ...(this.currentUser.is_admin
                         ? [{ name: 'admin-dashboard', label: 'Administración' }]
                         : []),

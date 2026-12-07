@@ -1,10 +1,11 @@
 <script>
 import { focusFirstInvalid } from '../services/formFeedback';
 import SearchResults from './SearchResults.vue';
+import IsbnScannerDialog from './IsbnScannerDialog.vue';
 import { searchBooks } from '../services/books';
 export default {
     name: 'BookSearch',
-    components: { SearchResults },
+    components: { SearchResults, IsbnScannerDialog },
     props: {
         disabled: { type: Boolean, default: false },
         compact: { type: Boolean, default: false },
@@ -32,6 +33,11 @@ export default {
         },
     },
     methods: {
+        searchScannedIsbn(isbn) {
+            if (this.disabled || this.loading) return;
+            this.query = isbn;
+            this.run(0);
+        },
         async run(targetPage = 0) {
             if (this.disabled || this.loading) return;
 
@@ -90,8 +96,7 @@ export default {
 <template>
     <component
         :is="compact ? 'div' : 'section'"
-        class="mb-4"
-        :class="{ 'compact-search': compact }"
+        :class="{ 'compact-search': compact, 'mb-4': !compact }"
         :aria-labelledby="compact ? undefined : idPrefix + '-title'"
     >
         <h2 v-if="!compact" :id="idPrefix + '-title'" class="h5">Buscar un libro</h2>
@@ -120,8 +125,11 @@ export default {
                     <template v-else>{{ loading ? 'Buscando...' : 'Buscar' }}</template>
                 </button>
             </div>
-            <p :id="idPrefix + '-error'" class="text-danger small">{{ errors.q?.[0] }}</p>
+            <p :id="idPrefix + '-error'" class="text-danger small mb-0">{{ errors.q?.[0] }}</p>
         </form>
+        <button type="button" class="btn btn-outline-primary scan-isbn-button"
+            :disabled="disabled || loading" @click="$refs.scanner.open()">Escanear ISBN</button>
+        <IsbnScannerDialog ref="scanner" @detected="searchScannedIsbn" />
         <div v-if="error" class="alert alert-danger" role="alert">{{ error }}</div>
         <div v-if="searched && warning" class="alert alert-info" role="status">{{ warning }}</div>
         <p v-if="loading" role="status">Buscando libros...</p>
@@ -139,8 +147,14 @@ export default {
 </template>
 
 <style scoped>
+.scan-isbn-button {
+    display: block;
+    margin: 24px 0 0;
+}
+
 .compact-search .form-label {
-    font-size: 1rem;
+    font-size: var(--circuteca-search-label-size);
+    line-height: 1.5;
     font-weight: 600;
 }
 

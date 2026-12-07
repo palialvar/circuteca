@@ -89,9 +89,10 @@ export default {
 .panel-title {
     margin: 0 0 44px;
     color: var(--circuteca-text);
-    font-size: 1.75rem;
+    font-size: var(--circuteca-search-title-size);
+    line-height: 1.4;
     font-weight: 600;
-    text-align: center;
+    text-align: left;
 }
 
 .search-empty {
@@ -168,8 +169,7 @@ export default {
     }
 
     .panel-title {
-        margin-bottom: 24px;
-        font-size: 1.5rem;
+        margin-bottom: 28px;
         text-align: left;
     }
 

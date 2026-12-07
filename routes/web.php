@@ -24,6 +24,8 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\SessionController;
 use App\Http\Controllers\UserSearchController;
 use App\Http\Controllers\WishlistController;
+use App\Http\Controllers\ConversationController;
+use App\Http\Controllers\MessageController;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/admin.php';
@@ -67,6 +69,23 @@ Route::prefix('api')->name('api.')->group(function () {
     });
 
     Route::middleware('auth')->group(function () {
+        Route::get('/conversations', [ConversationController::class, 'index'])
+            ->middleware('throttle:60,1,api.conversations.index:')->name('conversations.index');
+        Route::get('/conversations/unread-summary', [ConversationController::class, 'unread'])
+            ->middleware('throttle:60,1,api.conversations.unread:')->name('conversations.unread');
+        Route::post('/conversations/support', [ConversationController::class, 'support'])
+            ->middleware('throttle:20,1,api.conversations.support:')->name('conversations.support');
+        Route::post('/conversations/{conversation}/read', [ConversationController::class, 'read'])
+            ->whereNumber('conversation')->middleware('throttle:60,1,api.conversations.read:')->name('conversations.read');
+        Route::post('/conversations', [ConversationController::class, 'store'])
+            ->middleware('throttle:20,1,api.conversations.store:')->name('conversations.store');
+        Route::get('/messages/{message}/image', [MessageController::class, 'image'])
+            ->whereNumber('message')->name('messages.image');
+        Route::get('/conversations/{conversation}/messages', [MessageController::class, 'index'])
+            ->whereNumber('conversation')->middleware('throttle:60,1,api.messages.index:')->name('messages.index');
+        Route::post('/conversations/{conversation}/messages', [MessageController::class, 'store'])
+            ->whereNumber('conversation')->middleware('throttle:30,1,api.messages.store:')->name('messages.store');
+
         Route::post('/logout', [LogoutController::class, 'logout'])
             ->name('logout');
 

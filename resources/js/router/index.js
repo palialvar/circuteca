@@ -12,6 +12,7 @@ import LibraryItemPage from '../pages/LibraryItemPage.vue';
 import CirclePage from '../pages/CirclePage.vue';
 import CircleBooksPage from '../pages/CircleBooksPage.vue';
 import ProfilePage from '../pages/ProfilePage.vue';
+import MessagesPage from '../pages/MessagesPage.vue';
 import { ensureSession, getAuthState } from '../services/auth';
 import { createSessionGuard } from './guards';
 import adminRoutes from '../admin/router';
@@ -99,6 +100,12 @@ const router = createRouter({
             name: 'circle-books',
             component: CircleBooksPage,
             props: true,
+            meta: { requiresAuth: true },
+        },
+        {
+            path: '/mensajes',
+            name: 'messages',
+            component: MessagesPage,
             meta: { requiresAuth: true },
         },
         {

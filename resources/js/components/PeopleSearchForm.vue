@@ -78,7 +78,8 @@ export default {
 }
 
 .form-label {
-    font-size: 1rem;
+    font-size: var(--circuteca-search-label-size);
+    line-height: 1.5;
     font-weight: 600;
 }
 

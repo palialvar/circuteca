@@ -1,6 +1,7 @@
 <script>
 import InstallApp from './InstallApp.vue';
 import PersonAvatar from './PersonAvatar.vue';
+import { refreshMessageNotifications, subscribeToMessageNotifications } from '../services/messageNotifications';
 import {
     refreshCircleRequests,
     subscribeToCircleRequests,
@@ -32,6 +33,8 @@ export default {
                 { name: 'profile', label: 'Tu Perfil', icon: '/usuario.png' },
             ],
             hasPendingRequests: false,
+            hasUnreadMessages: false,
+            unsubscribeMessages: null,
             unsubscribeCircleRequests: null,
             requestTimer: null,
         };
@@ -47,11 +50,13 @@ export default {
             immediate: true,
             handler(userId) {
                 refreshCircleRequests(userId ?? null);
+                refreshMessageNotifications(userId ?? null);
             },
         },
     },
 
     mounted() {
+        this.unsubscribeMessages = subscribeToMessageNotifications(value => { this.hasUnreadMessages = value; });
         this.unsubscribeCircleRequests = subscribeToCircleRequests((hasPending) => {
             this.hasPendingRequests = hasPending;
         });
@@ -61,6 +66,7 @@ export default {
     },
 
     beforeUnmount() {
+        this.unsubscribeMessages?.();
         this.unsubscribeCircleRequests?.();
         window.clearInterval(this.requestTimer);
         window.removeEventListener('focus', this.refreshRequests);
@@ -70,6 +76,7 @@ export default {
     methods: {
         refreshRequests() {
             if (document.visibilityState !== 'hidden') {
+                refreshMessageNotifications(this.user?.id ?? null);
                 return refreshCircleRequests(this.user?.id ?? null);
             }
         },
@@ -142,6 +149,8 @@ export default {
                     >
                         <span class="nav-link-label">
                             {{ link.label }}
+                            <span v-if="link.name === 'messages' && hasUnreadMessages" class="request-dot" aria-hidden="true"></span>
+                            <span v-if="link.name === 'messages' && hasUnreadMessages" class="visually-hidden">. Tenés mensajes sin leer.</span>
                             <span
                                 v-if="link.name === 'circle' && hasPendingRequests"
                                 class="request-dot"
@@ -156,6 +165,19 @@ export default {
                 </nav>
 
                 <div v-if="user" class="header-account">
+                    <RouterLink
+                        :to="{ name: 'messages' }"
+                        class="global-nav-link mobile-messages-link"
+                        :class="{ 'is-active': activeSection === 'messages' }"
+                        :aria-current="current('messages')"
+                        :aria-disabled="busy"
+                        @click="navigate"
+                    >
+                        <span class="nav-link-label">Mensajes
+                            <span v-if="hasUnreadMessages" class="request-dot" aria-hidden="true"></span>
+                            <span v-if="hasUnreadMessages" class="visually-hidden">. Tenés mensajes sin leer.</span>
+                        </span>
+                    </RouterLink>
                     <RouterLink
                         v-if="user.is_admin"
                         :to="{ name: 'admin-dashboard' }"
@@ -260,6 +282,7 @@ export default {
 }
 
 .mobile-navigation,
+.mobile-messages-link,
 .mobile-admin-link {
     display: none;
 }
@@ -360,6 +383,11 @@ export default {
 
     .mobile-admin-link {
         display: inline;
+    }
+
+    .mobile-messages-link {
+        display: block;
+        flex-basis: 100%;
     }
 
     .mobile-navigation {

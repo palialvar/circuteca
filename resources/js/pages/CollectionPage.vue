@@ -554,9 +554,9 @@ export default {
 
 .library-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 30%);
+    grid-template-columns: minmax(0, 1fr) 386px;
     align-items: start;
-    gap: 56px;
+    gap: 40px;
 }
 
 .collection-content {
@@ -657,11 +657,6 @@ export default {
     line-height: 58px;
 }
 
-.library-page .library-layout {
-    grid-template-columns: minmax(0, 1fr) 386px;
-    gap: 40px;
-}
-
 .library-page :deep(.library-filters) {
     margin: 0 0 17px 4px !important;
 }
@@ -706,36 +701,8 @@ export default {
     padding-top: 15px;
 }
 
-.library-page :deep(.panel-title) {
-    font-size: 30px;
-    line-height: 41px;
-    margin-bottom: 40px;
-}
-
-.library-page :deep(.compact-search .form-label) {
-    font-size: 20px;
-    margin-bottom: 9px;
-}
-
-.library-page :deep(.compact-search .search-controls) {
-    min-height: 42px;
-}
-
-.library-page :deep(.panel-separator) {
-    text-transform: uppercase;
-    margin: 22px 0 32px;
-}
-
-.library-page :deep(.manual-entry-link) {
-    width: 237px;
-    min-height: 41px;
-    padding: 6px 12px;
-    font-size: 20px;
-    line-height: 27px;
-}
-
 @media (min-width: 992px) and (max-width: 1279px) {
-    .library-page .library-layout {
+    .collection-page .library-layout {
         grid-template-columns: minmax(0, 1fr) 300px;
         gap: 28px;
     }

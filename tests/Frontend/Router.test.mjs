@@ -38,6 +38,17 @@ function session(user = null) {
     return state;
 }
 
+test('messages requires authentication and preserves its destination after login', async () => {
+    const auth = session();
+    const router = await loadRouter(auth);
+    await router.push('/mensajes');
+    assert.equal(router.currentRoute.value.name, 'login');
+    assert.equal(router.currentRoute.value.query.redirect, '/mensajes');
+    auth.user.value = { id: 1 };
+    await router.replace(authenticatedDestination('/mensajes'));
+    assert.equal(router.currentRoute.value.name, 'messages');
+});
+
 test('private deep links redirect guests and preserve the destination after login', async () => {
     const auth = session();
     const router = await loadRouter(auth);

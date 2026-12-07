@@ -77,22 +77,24 @@ export default {
 .panel-title {
     margin: 0 0 44px;
     color: var(--circuteca-text);
-    font-size: 1.75rem;
+    font-size: var(--circuteca-search-title-size);
+    line-height: 1.4;
     font-weight: 600;
-    text-align: center;
+    text-align: left;
 }
 
 .panel-separator {
-    margin: 32px 0;
+    margin: 24px 0;
     font-size: 1.25rem;
-    text-align: center;
+    text-align: left;
+    text-transform: uppercase;
 }
 
 .manual-entry-link {
     display: block;
     width: 244px;
     max-width: 100%;
-    margin-inline: auto;
+    margin-inline: 0;
     border-radius: 10px;
     text-align: center;
 }
@@ -113,12 +115,8 @@ export default {
 
 @media (max-width: 991px) {
     .panel-title {
-        padding-inline: 20px;
         margin-bottom: 28px;
     }
 
-    .panel-separator {
-        margin-block: 36px;
-    }
 }
 </style>

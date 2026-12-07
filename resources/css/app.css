@@ -11,6 +11,10 @@
     --circuteca-border: #D8D3C9;
     --circuteca-button-height: 44px;
     --circuteca-mobile-nav-height: calc(104px + env(safe-area-inset-bottom, 0px));
+    --circuteca-content-width: 1440px;
+    --circuteca-content-gutter: 51px;
+    --circuteca-search-title-size: 1.75rem;
+    --circuteca-search-label-size: 1rem;
     --bs-body-font-family: 'Nunito Sans', sans-serif;
     --bs-body-bg: var(--circuteca-paper);
     --bs-body-color: var(--circuteca-text);
@@ -22,6 +26,11 @@
     --bs-link-hover-color: var(--circuteca-green-hover);
     --bs-link-hover-color-rgb: 61, 78, 36;
     --bs-focus-ring-color: rgb(74 94 45 / 25%);
+}
+
+/* Conserva el ancho disponible al navegar entre pantallas de distinta altura. */
+html {
+    scrollbar-gutter: stable;
 }
 
 form[novalidate] .text-danger,
@@ -195,11 +204,11 @@ form[novalidate] .search-controls:has([aria-invalid='true']):focus-within {
     overflow-wrap: break-word;
 }
 
-/* Los botones de panel necesitan una caja de bloque para que el margen automático los centre. */
+/* Las acciones de búsqueda comienzan en el borde izquierdo de su columna. */
 :root :is(.add-book-panel, .people-search-panel, .catalog-search) .btn.btn-primary {
     display: flex;
-    margin-inline: auto;
-    align-self: center;
+    margin-inline: 0;
+    align-self: flex-start;
 }
 
 .btn-outline-primary {
@@ -314,21 +323,20 @@ a {
     outline-offset: 3px;
 }
 
-/* Tu Biblioteca: dimensiones de los frames desktop y mobile. */
-main.library-main { width: 100%; max-width: 1440px; padding: 45px 12px 24px 47px !important; }
-@media (max-width: 991px) { main.library-main { padding: 37px 19px 24px 20px !important; } }
-
-@media (max-width: 991px) {
-    main.circle-main { width: 100%; max-width: 100%; padding: 25px 29px 24px 26px !important; }
-}
-
-/* Encabezados de página: referencia común de Tu Biblioteca. */
+/* Nav y contenido comparten los mismos límites a ambos lados. */
+:root #app .site-header-content,
+:root #app .admin-header-content,
 :root #app > main.container,
 :root #app .admin-content {
     width: 100%;
-    max-width: 1440px;
+    max-width: var(--circuteca-content-width);
     margin-inline: auto;
-    padding: 45px 12px 24px 51px !important;
+    padding-inline: var(--circuteca-content-gutter) !important;
+}
+
+:root #app > main.container,
+:root #app .admin-content {
+    padding-block: 45px 24px !important;
 }
 
 :root #app main h1 {
@@ -342,7 +350,6 @@ main.library-main { width: 100%; max-width: 1440px; padding: 45px 12px 24px 47px
 }
 
 :root #app > main.container:is(.library-main, .wishlist-main, .circle-main, .profile-main) {
-    padding-inline: 51px !important;
     padding-bottom: 64px !important;
 }
 
@@ -364,13 +371,16 @@ main.library-main { width: 100%; max-width: 1440px; padding: 45px 12px 24px 47px
 .auth-form-content { max-width: 420px; }
 
 @media (max-width: 991px) {
+    :root {
+        --circuteca-content-gutter: 20px;
+    }
+
     :root #app > main.container,
     :root #app .admin-content {
-        padding: 37px 19px 24px 38px !important;
+        padding-block: 37px 24px !important;
     }
 
     :root #app > main.container:is(.catalog-main, .library-main, .wishlist-main, .circle-main, .circle-books-main, .profile-main) {
-        padding-inline: 20px !important;
         padding-bottom: 48px !important;
     }
 

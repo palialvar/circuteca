@@ -142,7 +142,7 @@ export default {
 </template>
 
 <style scoped>
-.about-page { --landing-section-gap: 90px; --landing-gutter: 56px; --landing-content-width: 1440px; --landing-shadow: 4px 4px 4px rgb(0 0 0 / 25%); position: relative; width: 100%; color: var(--circuteca-text); }
+.about-page { --landing-section-gap: 90px; --landing-gutter: var(--circuteca-content-gutter); --landing-content-width: var(--circuteca-content-width); --landing-shadow: 4px 4px 4px rgb(0 0 0 / 25%); position: relative; width: 100%; color: var(--circuteca-text); }
 .landing-hero,
 .landing-sections { max-width: var(--landing-content-width); margin-inline: auto; }
 .landing-hero { position: relative; min-height: 560px; padding: 86px var(--landing-gutter) 48px; display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 1fr); grid-template-rows: auto auto auto; row-gap: 24px; }

@@ -89,6 +89,8 @@ export default {
 
         handleEscape(event) {
             if (event.key !== 'Escape' || !this.isMobile || !this.$refs.dialog?.open) return;
+            // El escáner puede abrir otro diálogo sobre el de agregar un libro.
+            if (event.target.closest?.('dialog') !== this.$refs.dialog) return;
 
             event.preventDefault();
             event.stopPropagation();

@@ -289,7 +289,7 @@ export default {
     margin: 0 0 44px;
     font-size: 1.75rem;
     font-weight: 600;
-    text-align: center;
+    text-align: left;
 }
 
 .catalog-results {
@@ -301,7 +301,7 @@ export default {
     display: block;
     width: 100%;
     margin-top: 24px;
-    margin-inline: auto;
+    margin-inline: 0;
     white-space: normal;
 }
 
@@ -311,7 +311,7 @@ export default {
 }
 
 .catalog-register {
-    align-self: center;
+    align-self: flex-start;
 }
 
 .catalog-results-count {

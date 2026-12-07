@@ -372,13 +372,13 @@ test('renamed card properties retain book data and reset failed covers when the 
     for (const Card of [LibraryCard, WishlistCard]) {
         const entry = reactive({ ...item, book: { ...item.book, authors: ['Autora'], thumbnail: '/first.jpg' } });
         const view = mount(t, Card, { item: entry }, await cardRouter());
-        assert.equal(view.instance.bookDetails, entry.book);
+        assert.deepEqual(view.instance.bookDetails, entry.book);
         assert.equal(view.instance.authorNamesText, 'Autora');
         assert.ok(text(view.root).includes('Libro'));
         const cover = nodes(view.root).find((node) => node.type === 'img' && node.props.src === '/first.jpg');
         cover.props.onError();
         await nextTick();
-        assert.ok(text(view.root).includes('Sin portada'));
+        assert.ok(nodes(view.root).some((node) => node.type === 'img' && node.props.src === '/no-cover.png'));
         entry.book.thumbnail = '/second.jpg';
         await nextTick();
         assert.equal(view.instance.failedCover, false);

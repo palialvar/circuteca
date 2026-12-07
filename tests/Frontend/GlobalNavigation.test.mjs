@@ -14,9 +14,13 @@ const imports = parse(code, { sourceType: 'module' }).program.body
 for (const declaration of imports.reverse()) {
     const target = declaration.source.value === 'vue'
         ? import.meta.resolve('vue')
+        : declaration.source.value.endsWith('.vue')
+            ? 'data:text/javascript,' + encodeURIComponent('export default { render() { return null; } };')
         : 'data:text/javascript,' + encodeURIComponent(
             'export const refreshCircleRequests = () => Promise.resolve(false);'
             + 'export const subscribeToCircleRequests = () => () => {};'
+            + 'export const refreshMessageNotifications = () => Promise.resolve(false);'
+            + 'export const subscribeToMessageNotifications = () => () => {};'
         );
     code = code.slice(0, declaration.source.start) + JSON.stringify(target) + code.slice(declaration.source.end);
 }
@@ -27,14 +31,16 @@ const links = [
     { name: 'wishlist', label: 'Tu Wishlist' },
     { name: 'circle', label: 'Tu Círculo' },
     { name: 'profile', label: 'Tu Perfil' },
+    { name: 'messages', label: 'Mensajes' },
 ];
 
-async function header({ user = { id: 1, name: 'Lectora' }, path = '/biblioteca', active = 'library', pending = false, busy = false, libraryView = false, menuOpen = false } = {}) {
+async function header({ user = { id: 1, name: 'Lectora' }, path = '/biblioteca', active = 'library', pending = false, unread = false, busy = false, libraryView = false, menuOpen = false } = {}) {
     const router = createRouter({
         history: createMemoryHistory(),
         routes: [
             ['/', 'home'], ['/biblioteca', 'library'], ['/wishlist', 'wishlist'],
             ['/circulo', 'circle'], ['/perfil', 'profile'],
+            ['/mensajes', 'messages'],
             ['/biblioteca/1', 'library-item'], ['/login', 'login'], ['/registro', 'register'],
             ['/admin', 'admin-dashboard'],
             ['/conoce-circuteca', 'about'],
@@ -44,13 +50,21 @@ async function header({ user = { id: 1, name: 'Lectora' }, path = '/biblioteca',
     const navigation = user
         ? [...links, ...(user.is_admin ? [{ name: 'admin-dashboard', label: 'Administración' }] : [])]
         : [{ name: 'about', label: 'Conocé Circuteca' }, { name: 'login', label: 'Ingresar' }, { name: 'register', label: 'Crear cuenta' }];
-    const component = { extends: Header, data: () => ({ hasPendingRequests: pending, menuOpen }) };
+    const component = { extends: Header, data: () => ({ hasPendingRequests: pending, hasUnreadMessages: unread, menuOpen }) };
     return renderToString(createSSRApp(component, { user, navigation, activeSection: active, busy, libraryView }).use(router));
 }
 
 function mobileNav(html) {
     return html.match(/<nav[^>]*aria-label="Navegación principal móvil"[^>]*>(.*?)<\/nav>/s)?.[1];
 }
+
+test('unread messages show the same green dot on desktop and the mobile menu independently of circle requests', async () => {
+    const html = await header({ unread: true, menuOpen: true });
+    assert.equal((html.match(/Tenés mensajes sin leer/g) ?? []).length, 2);
+    assert.equal((html.match(/class="request-dot"/g) ?? []).length, 2);
+    assert.ok(!mobileNav(html).includes('request-dot'));
+    assert.ok(!(await header()).includes('Tenés mensajes sin leer'));
+});
 
 test('guests can open the landing link from an accessible mobile menu', async () => {
     const html = await header({ user: null, path: '/conoce-circuteca', active: 'about', menuOpen: true });
@@ -158,4 +172,11 @@ test('navigation closes the account menu and refreshes pending requests', () => 
     Header.watch['$route.fullPath'].call(state);
     assert.equal(state.menuOpen, false);
     assert.equal(refreshes, 1);
+});
+
+test('messages is available in desktop navigation and the mobile account menu', async () => {
+    const html = await header({ path: '/mensajes', active: 'messages', menuOpen: true });
+    assert.match(html, /href="\/mensajes"/);
+    assert.match(html, /mobile-messages-link is-active/);
+    assert.doesNotMatch(mobileNav(html), /href="\/mensajes"/);
 });

@@ -489,9 +489,9 @@ export default {
 
 .circle-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(280px, 30%);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
-    gap: 56px;
+    gap: 32px;
     margin-bottom: 32px;
     grid-template-areas: "members search";
 }
@@ -522,9 +522,17 @@ export default {
 
 .circle-history {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
     gap: 32px;
     min-width: 0;
-    width: calc((100% - 56px) * 0.7);
+    width: 100%;
+}
+
+.circle-layout > *,
+.circle-requests-grid > *,
+.circle-history > * {
+    min-width: 0;
 }
 
 @media (max-width: 991px) {
@@ -542,7 +550,8 @@ export default {
     }
 
     .circle-layout,
-    .circle-requests-grid {
+    .circle-requests-grid,
+    .circle-history {
         grid-template-columns: minmax(0, 1fr);
         gap: 32px;
     }
@@ -584,23 +593,6 @@ export default {
         grid-template-areas: "search" "members";
         gap: 49px;
         margin-bottom: 69px;
-    }
-
-    .circle-search :deep(.panel-title) {
-        margin: 0 0 17px;
-        font-size: 30px;
-        line-height: 41px;
-        text-align: center;
-    }
-
-    .circle-search :deep(.form-label) {
-        margin-bottom: 5px;
-        font-size: 20px;
-        line-height: 27px;
-    }
-
-    .circle-search :deep(.search-controls) {
-        min-height: 42px;
     }
 
     .circle-members :deep(h2) {
