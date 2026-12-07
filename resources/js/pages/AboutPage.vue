@@ -2,10 +2,11 @@
 import InstallApp from '../components/InstallApp.vue';
 import LandingFeature from '../components/LandingFeature.vue';
 import LandingFooter from '../components/LandingFooter.vue';
+import TermsContent from '../components/TermsContent.vue';
 
 export default {
     name: 'AboutPage',
-    components: { InstallApp, LandingFeature, LandingFooter },
+    components: { InstallApp, LandingFeature, LandingFooter, TermsContent },
 
     data() {
         return {
@@ -133,9 +134,10 @@ export default {
 
         <LandingFooter @legal="showLegalNotice" />
 
-        <dialog ref="notice" class="landing-notice" aria-labelledby="landing-notice-title" aria-describedby="landing-notice-message" @click="$event.target === $event.currentTarget && closeNotice()">
+        <dialog ref="notice" class="landing-notice" :class="{ 'legal-notice': noticeTitle === 'Términos y condiciones' }" aria-labelledby="landing-notice-title" :aria-describedby="noticeTitle === 'Términos y condiciones' ? undefined : 'landing-notice-message'" @click="$event.target === $event.currentTarget && closeNotice()">
             <h2 id="landing-notice-title">{{ noticeTitle }}</h2>
-            <p id="landing-notice-message">{{ noticeMessage }}</p>
+            <TermsContent v-if="noticeTitle === 'Términos y condiciones'" />
+            <p v-else id="landing-notice-message">{{ noticeMessage }}</p>
             <button type="button" class="btn btn-primary" @click="closeNotice"><span class="button-label">Entendido</span></button>
         </dialog>
     </div>
@@ -208,6 +210,7 @@ export default {
 .subscribe-button { grid-area: button; justify-self: center; align-self: start; }
 .landing-notice { width: min(480px, calc(100% - 32px)); border: 1px solid var(--circuteca-green); border-radius: 20px; background: var(--circuteca-paper); padding: 28px; color: var(--circuteca-text); }
 .landing-notice::backdrop { background: rgb(48 53 42 / 50%); }
+.landing-notice.legal-notice { width: min(720px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow-y: auto; }
 .landing-notice h2 { color: var(--circuteca-green); font-size: 28px; }
 .landing-notice p { line-height: 1.6; }
 :root .landing-notice .btn.btn-primary { display: flex; margin-inline: auto; }
