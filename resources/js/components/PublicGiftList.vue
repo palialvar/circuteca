@@ -208,7 +208,11 @@ export default {
         padding: 16px;
     }
 
-    .gift-actions { justify-self: start; width: 100%; }
+    .gift-actions {
+        justify-self: start;
+        justify-items: start;
+        width: 100%;
+    }
 }
 
 </style>
