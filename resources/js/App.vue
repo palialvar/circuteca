@@ -1,6 +1,7 @@
 <script>
 import { RouterView } from 'vue-router';
 import GlobalHeader from './components/GlobalHeader.vue';
+import ReleaseBanner from './components/ReleaseBanner.vue';
 import {
     getAuthState,
     logout,
@@ -12,6 +13,7 @@ export default {
 
     components: {
         GlobalHeader,
+        ReleaseBanner,
         RouterView,
     },
 
@@ -107,6 +109,8 @@ export default {
         :busy="isSessionBusy"
         @logout="signOut"
     />
+
+    <ReleaseBanner v-if="currentUser && !$route.meta.adminArea" :user-id="currentUser.id" />
 
     <main :class="$route.meta.adminArea ? '' : $route.name === 'about' ? 'landing-main' : ['container py-4', { 'catalog-main': $route.name === 'home', 'library-main': $route.name === 'library', 'wishlist-main': $route.name === 'wishlist', 'circle-main': $route.name === 'circle', 'circle-books-main': $route.name === 'circle-books', 'profile-main': ['profile', 'user-profile'].includes($route.name) }]">
         <div
