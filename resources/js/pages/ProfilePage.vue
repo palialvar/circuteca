@@ -381,7 +381,7 @@ export default {
                     class="btn btn-outline-primary profile-books-link"
                     :aria-disabled="isProfileBusy"
                     @click="isProfileBusy && $event.preventDefault()"
-                ><span class="button-label">Ver libros disponibles</span></RouterLink>
+                ><span class="button-label">Ver Biblioteca</span></RouterLink>
 
                 <section
                     class="profile-section profile-wishlist"
