@@ -304,6 +304,7 @@ export default {
         <p v-if="loading" role="status">Cargando perfil...</p>
 
         <template v-if="profile">
+            <div :class="{ 'member-profile-layout': !isOwnProfile }">
             <div class="profile-overview" :class="{ 'own-profile-overview': isOwnProfile }">
             <div class="profile-identity">
                 <div class="profile-photo-wrapper">
@@ -340,6 +341,12 @@ export default {
                     <p v-if="isOwnProfile" class="small mb-0">
                         Miembro desde {{ formatDate(profile.joined_at) }}
                     </p>
+                    <RouterLink v-if="!isOwnProfile"
+                        :to="{ name: 'circle-books', params: { userId: profile.id } }"
+                        class="btn btn-primary profile-books-link mt-3"
+                        :aria-disabled="isProfileBusy"
+                        @click="isProfileBusy && $event.preventDefault()"
+                    ><span class="button-label">Ver Biblioteca</span></RouterLink>
                 </div>
             </div>
                 <h2 v-if="isOwnProfile && statistics" id="profile-statistics-title" class="profile-statistics-heading">Estadísticas</h2>
@@ -373,24 +380,12 @@ export default {
             </template>
 
             <template v-else>
-                <RouterLink
-                    :to="{
-                        name: 'circle-books',
-                        params: { userId: profile.id },
-                    }"
-                    class="btn btn-outline-primary profile-books-link"
-                    :aria-disabled="isProfileBusy"
-                    @click="isProfileBusy && $event.preventDefault()"
-                ><span class="button-label">Ver Biblioteca</span></RouterLink>
-
+                <h2 id="profile-wishlist-title" class="member-wishlist-heading">Wishlist</h2>
                 <section
-                    class="profile-section profile-wishlist"
+                    class="profile-section profile-wishlist component-scrollbar"
                     aria-labelledby="profile-wishlist-title"
+                    tabindex="0"
                 >
-                    <h2 id="profile-wishlist-title">
-                        Wishlist
-                    </h2>
-
                     <div
                         v-if="wishlist.error"
                         class="alert alert-danger"
@@ -433,6 +428,7 @@ export default {
                     </template>
                 </section>
             </template>
+            </div>
         </template>
     </section>
 </template>
@@ -501,7 +497,40 @@ export default {
     font-weight: 700;
 }
 
+.member-profile-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 32px;
+}
+
+.member-profile-layout .profile-overview { margin-bottom: 0; }
+.member-profile-layout .profile-wishlist {
+    margin-top: 0;
+    min-width: 0;
+    overflow-y: auto;
+    max-height: min(600px, 70dvh);
+    padding-right: 10px;
+}
+.member-profile-layout .profile-wishlist :deep(.circle-book-list) { min-height: 100%; }
+.member-profile-layout .profile-empty { margin-bottom: 0; min-height: 100%; }
+.member-profile-layout .profile-books-link { justify-self: start; }
+.member-wishlist-heading { margin: 0; font-size: 1.5rem; font-weight: 700; }
+
 @media (min-width: 992px) {
+    .member-profile-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 32px;
+    }
+    .member-profile-layout .member-wishlist-heading { grid-column: 2; grid-row: 1; }
+    .member-profile-layout .profile-overview { grid-column: 1; grid-row: 2; }
+    .member-profile-layout .profile-wishlist {
+        grid-column: 2;
+        grid-row: 2;
+        height: 0;
+        min-height: 100%;
+        max-height: none;
+    }
     .own-profile-overview {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 20px 32px;

@@ -654,7 +654,7 @@ export default {
 
     .circle-members :deep(.person-actions) {
         width: 100%;
-        margin: 0;
+        margin: auto 0 0;
         justify-content: center;
     }
 
