@@ -2,7 +2,8 @@
 import { RouterLink } from 'vue-router';
 import BookDetails from '../components/BookDetails.vue';
 import BookRatingInput from '../components/BookRatingInput.vue';
-import { updateLibraryBook, updateLibraryCover, updateLibrarySynopsis } from '../services/books';
+import { updateLibraryBook, updateLibraryCover, updateLibrarySynopsis, updateLibraryMetadata } from '../services/books';
+import BookMetadataForm from '../components/BookMetadataForm.vue';
 import BookSynopsisForm from '../components/BookSynopsisForm.vue';
 import BookCoverForm from '../components/BookCoverForm.vue';
 import CirculationHistory from '../components/CirculationHistory.vue';
@@ -33,6 +34,7 @@ export default {
     name: 'LibraryItemPage',
 
     components: {
+        BookMetadataForm,
         BookSynopsisForm,
         BookCoverForm,
         RouterLink,
@@ -162,6 +164,22 @@ export default {
     },
 
     methods: {
+        async saveMetadata(metadata) {
+            if (this.isLibraryItemBusy || !this.item) return;
+            this.clearFeedback();
+            this.saving = true;
+            try {
+                this.item = await updateLibraryMetadata(this.item.id, metadata);
+                if ('title' in metadata) this.$refs.titleForm?.cancel();
+                if ('language' in metadata) this.$refs.languageForm?.cancel();
+                this.notice = 'Actualizaste los datos de tu ejemplar.';
+            } catch (problem) {
+                this.actionError = problem.message;
+                this.errors = problem.errors ?? {};
+            } finally {
+                this.saving = false;
+            }
+        },
         async saveSynopsis(synopsis) {
             if (this.isLibraryItemBusy || !this.item) return;
             this.clearFeedback();
@@ -443,9 +461,11 @@ export default {
 
 <template>
     <section aria-labelledby="library-item-title">
-        <h1 id="library-item-title" class="h3 mb-4 text-break">
-            {{ item?.book?.title ?? 'Ejemplar' }}
-        </h1>
+        <BookMetadataForm v-if="item" :key="item.id" ref="titleForm" field="title"
+            class="mb-4" :value="item.book.title" :busy="isLibraryItemBusy" :errors="errors" @save="saveMetadata">
+            <template #heading><h1 id="library-item-title" class="h3 mb-0 text-break">{{ item.book.title }}</h1></template>
+        </BookMetadataForm>
+        <h1 v-else id="library-item-title" class="h3 mb-4">Ejemplar</h1>
         <RouterLink
             :to="{ name: 'library' }"
             class="d-inline-block mb-3"
@@ -494,6 +514,7 @@ export default {
             <div class="d-flex align-items-center gap-3 mb-4">
                 <span>Puntaje:</span>
                 <BookRatingInput
+                    class="detail-rating"
                     :id="'detail-rating-' + item.id"
                     :value="item.rating ?? null"
                     :book-title="item.book.title"
@@ -505,19 +526,31 @@ export default {
             <BookDetails
                 :key="item.id"
                 :book="copyBookDetails"
+                editable-cover
+                :busy="isLibraryItemBusy"
+                @edit-cover="$refs.coverForm?.edit()"
                 class="mb-4"
             >
                 <template #synopsis-actions>
                     <BookSynopsisForm ref="synopsisForm" :description="copyBookDetails.description ?? ''"
-                        :busy="isLibraryItemBusy" :errors="errors" @save="saveSynopsis" />
+                        :busy="isLibraryItemBusy" :errors="errors" @save="saveSynopsis">
+                        <template #heading><h2 id="book-synopsis-title" class="h5 mb-0">Sinopsis</h2></template>
+                    </BookSynopsisForm>
+                </template>
+                <template #language-actions="{ languageLabel }">
+                    <BookMetadataForm ref="languageForm" field="language" :value="copyBookDetails.language ?? ''"
+                        :busy="isLibraryItemBusy" :errors="errors" @save="saveMetadata">
+                        <template #heading><span>{{ languageLabel }}</span></template>
+                    </BookMetadataForm>
+                </template>
+                <template #cover-editor>
+                    <BookCoverForm ref="coverForm" :busy="isLibraryItemBusy" :has-custom-cover="Boolean(item.cover_url)"
+                        :errors="errors" @save="saveCover" @restore="saveCover()" />
                 </template>
             </BookDetails>
 
-            <BookCoverForm ref="coverForm" :busy="isLibraryItemBusy" :has-custom-cover="Boolean(item.cover_url)"
-                :errors="errors" @save="saveCover" @restore="saveCover()" />
-
+            <div class="circulation-layout border-top pt-4 mb-4">
             <section
-                class="border-top pt-4 mb-4"
                 aria-labelledby="item-circulation-title"
             >
                 <h2 id="item-circulation-title" class="h5 mb-3">
@@ -641,11 +674,11 @@ export default {
                     @submit="finishMovement"
                     @cancel="cancelForm"
                 />
+            </section>
 
                 <CirculationHistory
-                    class="mt-4"
                     title="Movimientos anteriores"
-                    :heading-level="3"
+                    :heading-level="2"
                     :empty-message="historyEmptyMessage"
                     :movements="previousCirculations"
                     :loading="history.loading"
@@ -657,8 +690,44 @@ export default {
                     @page-change="loadHistory"
                     @complete="openComplete"
                 />
-            </section>
+            </div>
 
         </template>
     </section>
 </template>
+
+<style scoped>
+.detail-rating {
+    width: 64px;
+}
+
+.detail-rating :deep(.rating-selector) {
+    min-height: 38px;
+    padding: 6px 30px 6px 7px;
+    font-size: 14px;
+    background-size: 24px 24px;
+    background-position: right 4px center;
+}
+
+.detail-rating :deep(.selected-label) {
+    transform: none;
+    text-align: center;
+}
+
+.circulation-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+}
+
+.circulation-layout > section {
+    min-width: 0;
+}
+
+@media (min-width: 992px) {
+    .circulation-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+</style>

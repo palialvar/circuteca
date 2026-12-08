@@ -261,7 +261,10 @@ export default {
     <section class="messages-page" aria-labelledby="messages-title">
         <header class="messages-heading">
             <div>
-                <h1 id="messages-title">Mensajes</h1>
+                <h1 id="messages-title">
+                    Mensajes
+                    <img src="/mensajes.png" class="messages-title-icon" alt="" width="113" height="102">
+                </h1>
                 <p>Conversá con otros lectores de Circuteca.</p>
             </div>
             <button type="button" class="btn btn-outline-primary" :disabled="starting" @click="reportProblem">
@@ -315,9 +318,12 @@ export default {
 .messages-heading { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; }
 .messages-heading p { margin-bottom: 0; }
 .messages-heading > .btn { margin-left: auto; }
-h1 { margin: 16px 0 20px; font-size: clamp(32px, 3vw, 48px); font-weight: 800; }
+h1 { display: flex; align-items: center; gap: 24px; margin: 16px 0 20px; font-size: clamp(32px, 3vw, 48px); font-weight: 800; }
+.messages-title-icon { width: auto; height: 72px; object-fit: contain; flex-shrink: 0; }
 .messages-layout { display: grid; grid-template-columns: minmax(280px, 32%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 24px; height: min(720px, 78dvh); min-height: 480px; margin-top: 28px; }
 @media (max-width: 767px) {
+    h1 { gap: 16px; }
+    .messages-title-icon { height: 60px; }
     .messages-layout { grid-template-columns: minmax(0, 1fr); height: 70dvh; min-height: 440px; }
     .messages-thread { display: none; }
     .thread-open .messages-sidebar { display: none; }

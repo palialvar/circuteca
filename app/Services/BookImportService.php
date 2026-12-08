@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Book;
+use App\Support\BookDescription;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
@@ -62,7 +63,7 @@ class BookImportService
     {
         $metadata = Arr::only($book->getAttributes(), [
             'identity_key', 'google_volume_id', 'title', 'isbn', 'publisher',
-            'published_date', 'description', 'thumbnail', 'source_url',
+            'published_date', 'language', 'description', 'thumbnail', 'source_url',
         ]) + ['authors' => $book->authors ?? [], 'genres' => $book->genres ?? []];
         if (empty($metadata['isbn']) && empty($metadata['google_volume_id'])) {
             $metadata['identity_key'] = $this->manualIdentity($metadata);
@@ -104,6 +105,9 @@ class BookImportService
 
             'google_volume_id' => $volumeId,
 
+            'language' => isset($info['language']) && is_string($info['language'])
+                ? Str::limit(trim($info['language']), 100, '') : null,
+
             'title' => Str::limit(
                 $info['title'],
                 500,
@@ -132,7 +136,7 @@ class BookImportService
                 : null,
 
             'description' => isset($info['description'])
-                ? strip_tags($info['description'])
+                ? BookDescription::plainText($info['description'])
                 : null,
 
             'thumbnail' => $image

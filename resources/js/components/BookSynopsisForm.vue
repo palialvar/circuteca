@@ -44,11 +44,14 @@ export default {
 </script>
 
 <template>
-    <div class="mt-3">
-        <button v-if="!editing" type="button" class="btn btn-outline-primary" :disabled="busy" @click="edit">
-            <span class="button-label">{{ description ? 'Editar sinopsis' : 'Agregar sinopsis' }}</span>
-        </button>
-        <form v-else novalidate @submit.prevent="save">
+    <div>
+        <div class="copy-edit-heading">
+            <slot name="heading" />
+            <button v-if="!editing" type="button" class="btn btn-outline-primary copy-edit-button" :disabled="busy" @click="edit">
+                <span class="button-label">{{ description ? 'Editar sinopsis' : 'Agregar sinopsis' }}</span>
+            </button>
+        </div>
+        <form v-if="editing" class="mt-3" novalidate @submit.prevent="save">
             <label for="copy-synopsis" class="form-label">Sinopsis</label>
             <textarea id="copy-synopsis" ref="synopsis" v-model="draft" class="form-control" rows="7"
                 :disabled="busy" :aria-invalid="Boolean(problem || errors.synopsis)"

@@ -12,6 +12,8 @@ use App\Http\Controllers\FriendshipController;
 use App\Http\Controllers\LibraryController;
 use App\Http\Controllers\LibraryCoverController;
 use App\Http\Controllers\LibrarySynopsisController;
+use App\Http\Controllers\LibraryMetadataController;
+use App\Http\Controllers\CircleBookController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\LogoutController;
 use App\Http\Controllers\ManualBookController;
@@ -137,6 +139,10 @@ Route::prefix('api')->name('api.')->group(function () {
             ->whereNumber('libraryItem')
             ->middleware('throttle:20,1,api.library.synopsis:')
             ->name('library.synopsis');
+        Route::patch('/library/{libraryItem}/metadata', [LibraryMetadataController::class, 'update'])
+            ->whereNumber('libraryItem')
+            ->middleware('throttle:20,1,api.library.metadata:')
+            ->name('library.metadata');
 
         Route::delete('/library/{libraryItem}', [LibraryController::class, 'destroy'])
             ->whereNumber('libraryItem')
@@ -241,5 +247,9 @@ Route::prefix('api')->name('api.')->group(function () {
             ->whereNumber('user')
             ->middleware('throttle:60,1,api.circle.books:')
             ->name('circle.books');
+        Route::get('/circle/{user}/books/{libraryItem}', [CircleBookController::class, 'show'])
+            ->whereNumber(['user', 'libraryItem'])
+            ->middleware('throttle:60,1,api.circle.book:')
+            ->name('circle.book');
     });
 });

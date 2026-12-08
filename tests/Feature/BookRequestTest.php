@@ -143,7 +143,10 @@ class BookRequestTest extends TestCase
         $this->assertSame('reserved', $item->fresh()->availability_status);
         $this->assertDatabaseCount('circulations', 0);
         $this->getJson('/api/library')->assertOk()->assertJsonPath('items.0.active_reservation.requester.name', $reader->name);
-        $this->actingAs($reader)->getJson("/api/circle/{$owner->id}/books")->assertOk()->assertJsonCount(0, 'items');
+        $this->actingAs($reader)->getJson("/api/circle/{$owner->id}/books")->assertOk()
+            ->assertJsonCount(1, 'items')->assertJsonPath('items.0.availability_status', 'reserved')
+            ->assertJsonPath('items.0.request_status', 'reserved');
+        $this->getJson("/api/circle/{$owner->id}/books?availability=available_for_loan")->assertOk()->assertJsonCount(0, 'items');
         $movement = $this->actingAs($owner)->postJson("/api/book-requests/{$id}/deliver", ['started_on' => now(config('circulation.timezone'))->toDateString()])
             ->assertOk()->assertJsonPath('movement.status', 'loaned')
             ->assertJsonPath('movement.recipient_user_id', $reader->id)

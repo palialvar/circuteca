@@ -31,6 +31,7 @@ export default {
                 { name: 'wishlist', label: 'Tu Wishlist', icon: '/regalo.png' },
                 { name: 'circle', label: 'Tu Círculo', icon: '/marcador-prestado.png' },
                 { name: 'profile', label: 'Tu Perfil', icon: '/usuario.png' },
+                { name: 'messages', label: 'Mensajes', icon: '/mensajes.png' },
             ],
             hasPendingRequests: false,
             hasUnreadMessages: false,
@@ -174,19 +175,6 @@ export default {
                         :aria-disabled="busy"
                         @click="navigate"
                     >Comunidad</RouterLink>
-                    <RouterLink
-                        :to="{ name: 'messages' }"
-                        class="global-nav-link mobile-messages-link"
-                        :class="{ 'is-active': activeSection === 'messages' }"
-                        :aria-current="current('messages')"
-                        :aria-disabled="busy"
-                        @click="navigate"
-                    >
-                        <span class="nav-link-label">Mensajes
-                            <span v-if="hasUnreadMessages" class="request-dot" aria-hidden="true"></span>
-                            <span v-if="hasUnreadMessages" class="visually-hidden">. Tenés mensajes sin leer.</span>
-                        </span>
-                    </RouterLink>
                     <span class="header-identity">
                         <PersonAvatar :photo-url="user.photo_url" class="header-avatar" />
                         <span class="header-user-name">{{ user.name }}</span>
@@ -230,6 +218,8 @@ export default {
                 <img :src="link.icon" alt="" class="mobile-navigation-icon" height="40">
                 <span class="nav-link-label">
                     {{ link.label }}
+                    <span v-if="link.name === 'messages' && hasUnreadMessages" class="request-dot" aria-hidden="true"></span>
+                    <span v-if="link.name === 'messages' && hasUnreadMessages" class="visually-hidden">. Tenés mensajes sin leer.</span>
                     <span
                         v-if="link.name === 'circle' && hasPendingRequests"
                         class="request-dot"
@@ -292,7 +282,6 @@ export default {
 
 .mobile-navigation,
 .mobile-community-link,
-.mobile-messages-link,
 .mobile-admin-link {
     display: none;
 }
@@ -395,7 +384,6 @@ export default {
         display: inline;
     }
 
-    .mobile-messages-link,
     .mobile-community-link {
         display: block;
         flex-basis: 100%;
@@ -407,29 +395,30 @@ export default {
         bottom: 0;
         z-index: 200;
         display: flex;
-        justify-content: space-evenly;
+        justify-content: space-between;
         align-items: center;
         column-gap: 0;
         min-height: var(--circuteca-mobile-nav-height);
-        padding: 18px max(4px, env(safe-area-inset-left), env(safe-area-inset-right))
+        padding: 18px max(8px, env(safe-area-inset-left), env(safe-area-inset-right))
             calc(18px + env(safe-area-inset-bottom));
         border-top: 1px solid var(--circuteca-text);
         background: var(--circuteca-surface);
     }
 
     .mobile-navigation-link {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 0;
-        flex: 0 1 auto;
+        display: grid;
+        grid-template-rows: 40px 20px;
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        align-content: center;
+        gap: 4px;
+        flex: 0 0 auto;
         width: auto;
         min-width: 0;
         min-height: 64px;
         padding: 0;
-        font-size: clamp(0.7rem, 3.65vw, 1rem);
-        line-height: 24px;
+        font-size: clamp(0.625rem, 2.8vw, 1rem);
+        line-height: 20px;
         text-align: center;
         white-space: nowrap;
     }
@@ -437,15 +426,24 @@ export default {
     .mobile-navigation-icon {
         display: block;
         flex-shrink: 0;
-        width: 42px;
+        width: 40px;
         height: 40px;
-        max-width: 42px;
+        max-width: 40px;
         object-fit: contain;
+        object-position: center bottom;
     }
 
     .mobile-navigation-link .nav-link-label {
-        align-self: stretch;
+        width: 100%;
+        min-width: 0;
         text-align: center;
+    }
+
+    .mobile-navigation-link .request-dot {
+        right: auto;
+        left: 50%;
+        bottom: -5px;
+        transform: translateX(-50%);
     }
 
     .mobile-navigation-link:focus-visible {

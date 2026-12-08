@@ -11,6 +11,7 @@ import ManualBookPage from '../pages/ManualBookPage.vue';
 import LibraryItemPage from '../pages/LibraryItemPage.vue';
 import CirclePage from '../pages/CirclePage.vue';
 import CircleBooksPage from '../pages/CircleBooksPage.vue';
+import CircleBookPage from '../pages/CircleBookPage.vue';
 import ProfilePage from '../pages/ProfilePage.vue';
 import MessagesPage from '../pages/MessagesPage.vue';
 import CommunityPage from '../pages/CommunityPage.vue';
@@ -106,6 +107,13 @@ const router = createRouter({
             path: '/circulo/:userId([1-9]\\d*)/libros',
             name: 'circle-books',
             component: CircleBooksPage,
+            props: true,
+            meta: { requiresAuth: true },
+        },
+        {
+            path: '/circulo/:userId([1-9]\\d*)/libros/:libraryItemId([1-9]\\d*)',
+            name: 'circle-book',
+            component: CircleBookPage,
             props: true,
             meta: { requiresAuth: true },
         },

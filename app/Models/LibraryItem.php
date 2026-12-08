@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Support\BookDescription;
+
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -27,6 +29,33 @@ class LibraryItem extends Model
 
     protected $appends = ['cover_url'];
 
+    protected function synopsis(): Attribute
+    {
+        return Attribute::make(get: fn (?string $value) => BookDescription::plainText($value));
+    }
+
+    public function effectiveTitle(): ?string
+    {
+        return $this->custom_title ?? $this->book?->title;
+    }
+
+    public function effectiveLanguage(): ?string
+    {
+        return $this->custom_language ?? $this->book?->language;
+    }
+
+    /** Aplica las correcciones solo a la representación de este ejemplar. */
+    public function toArray(): array
+    {
+        $data = parent::toArray();
+        if (isset($data['book'])) {
+            $data['book']['title'] = $this->effectiveTitle();
+            $data['book']['language'] = $this->effectiveLanguage();
+        }
+
+        return $data;
+    }
+
     /** Obtiene la portada personalizada sin modificar los metadatos compartidos. */
     protected function coverUrl(): Attribute
     {
@@ -45,6 +74,11 @@ class LibraryItem extends Model
         'to_read',
         'reading',
         'read',
+    ];
+
+    public const CIRCLE_VISIBLE_STATUSES = [
+        'available_for_loan', 'available_for_gift', 'available_for_loan_and_gift',
+        'reserved', 'loaned', 'gift_pending', 'gifted',
     ];
 
     public const MANUAL_AVAILABILITY_STATUSES = [

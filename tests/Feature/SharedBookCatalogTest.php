@@ -58,7 +58,7 @@ class SharedBookCatalogTest extends TestCase
             ->assertJsonPath('items.1.google_volume_id', 'new-volume');
         $this->assertSame([
             'book_id', 'google_volume_id', 'title', 'authors', 'isbn', 'publisher',
-            'published_date', 'description', 'thumbnail', 'source_url',
+            'published_date', 'language', 'description', 'thumbnail', 'source_url',
         ], array_keys($response->json('items.0')));
         $this->assertDatabaseCount('books', 1);
         $this->assertDatabaseCount('library_items', 0);

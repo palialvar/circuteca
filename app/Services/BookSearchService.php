@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Book;
 use App\Support\BookTitle;
+use App\Support\BookDescription;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
@@ -117,7 +118,8 @@ class BookSearchService
             'isbn' => $metadata['isbn'] ?? null,
             'publisher' => $metadata['publisher'] ?? null,
             'published_date' => $metadata['published_date'] ?? null,
-            'description' => strip_tags($metadata['description'] ?? ''),
+            'language' => $metadata['language'] ?? null,
+            'description' => BookDescription::plainText($metadata['description'] ?? ''),
             'thumbnail' => $metadata['thumbnail'] ?? null,
             'source_url' => $metadata['source_url'] ?? null,
         ];

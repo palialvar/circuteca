@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Book;
+use App\Models\BookRequest;
+use App\Models\Circulation;
 use App\Models\Friendship;
 use App\Models\LibraryItem;
 use App\Models\User;
@@ -55,7 +57,7 @@ class CircleBooksTest extends TestCase
         ]);
     }
 
-    public function test_only_offered_books_of_the_selected_person_are_visible(): void
+    public function test_all_includes_non_private_books_of_the_selected_person(): void
     {
         $viewer = User::factory()->create();
         $owner = User::factory()->create();
@@ -67,10 +69,10 @@ class CircleBooksTest extends TestCase
         $gift = $this->addBook($owner, 'available_for_gift');
 
         $this->addBook($owner, 'not_offered');
-        $this->addBook($owner, 'loaned');
-        $this->addBook($owner, 'gift_pending');
-        $this->addBook($owner, 'gifted');
-        $this->addBook($owner, 'reserved');
+        $loaned = $this->addBook($owner, 'loaned');
+        $pending = $this->addBook($owner, 'gift_pending');
+        $gifted = $this->addBook($owner, 'gifted');
+        $reserved = $this->addBook($owner, 'reserved');
         $this->addBook($viewer, 'available_for_gift');
         $this->addBook($other, 'available_for_loan');
 
@@ -83,10 +85,10 @@ class CircleBooksTest extends TestCase
             ->getJson('/api/circle/'.$owner->id.'/books')
             ->assertOk()
             ->assertJsonPath('person.id', $owner->id)
-            ->assertJsonCount(2, 'items');
+            ->assertJsonCount(6, 'items');
 
         $this->assertEqualsCanonicalizing(
-            [$loan->id, $gift->id],
+            [$loan->id, $gift->id, $loaned->id, $pending->id, $reserved->id, $gifted->id],
             array_column($response->json('items'), 'id')
         );
 
@@ -129,20 +131,22 @@ class CircleBooksTest extends TestCase
 
         $loan = $this->addBook($owner, 'available_for_loan');
         $gift = $this->addBook($owner, 'available_for_gift');
+        $combined = $this->addBook($owner, 'available_for_loan_and_gift');
 
         $this->getJson($url.'?availability=available_for_loan')
             ->assertOk()
-            ->assertJsonCount(1, 'items')
-            ->assertJsonPath('items.0.id', $loan->id);
+            ->assertJsonCount(2, 'items');
 
         $this->getJson($url.'?availability=available_for_gift')
             ->assertOk()
-            ->assertJsonCount(1, 'items')
-            ->assertJsonPath('items.0.id', $gift->id);
+            ->assertJsonCount(2, 'items');
+
+        $this->getJson($url.'?availability=available_for_loan_and_gift')
+            ->assertOk()->assertJsonCount(2, 'items');
 
         $this->getJson($url.'?availability=all')
             ->assertOk()
-            ->assertJsonCount(2, 'items');
+            ->assertJsonCount(3, 'items');
 
         $this->getJson($url.'?availability=not_offered')
             ->assertUnprocessable()
@@ -151,6 +155,86 @@ class CircleBooksTest extends TestCase
         $this->getJson($url.'?page=0')
             ->assertUnprocessable()
             ->assertJsonValidationErrors('page');
+    }
+
+    public function test_active_reservations_and_loans_appear_only_in_all_without_exposing_private_data(): void
+    {
+        $viewer = User::factory()->create();
+        $owner = User::factory()->create();
+        $this->connect($viewer, $owner);
+        $reserved = $this->addBook($owner, 'available_for_loan_and_gift');
+        BookRequest::create(['library_item_id' => $reserved->id, 'owner_id' => $owner->id,
+            'requester_id' => $viewer->id, 'type' => 'gift', 'status' => 'pending']);
+        $loaned = $this->addBook($owner, 'loaned');
+        $private = $this->addBook($owner, 'not_offered', ['title' => 'Título privado secreto']);
+        foreach ([$loaned, $private] as $item) {
+            Circulation::create(['user_id' => $owner->id, 'library_item_id' => $item->id,
+                'book_id' => $item->book_id, 'book_title' => $item->book->title,
+                'recipient_name' => 'Destinatario secreto', 'type' => 'loan', 'status' => 'loaned',
+                'previous_availability' => 'available_for_loan', 'started_on' => '2026-12-08']);
+        }
+        $url = '/api/circle/'.$owner->id.'/books';
+        $response = $this->actingAs($viewer)->getJson($url.'?availability=all')->assertOk()->assertJsonCount(2, 'items');
+        $items = collect($response->json('items'))->keyBy('id');
+        $this->assertSame('reserved', $items[$reserved->id]['availability_status']);
+        $this->assertSame('pending', $items[$reserved->id]['request_status']);
+        $this->assertSame('loaned', $items[$loaned->id]['availability_status']);
+        $this->assertStringNotContainsString('Título privado secreto', $response->getContent());
+        $this->assertStringNotContainsString('Destinatario secreto', $response->getContent());
+        foreach (['available_for_loan', 'available_for_gift', 'available_for_loan_and_gift'] as $filter) {
+            $this->getJson($url.'?availability='.$filter)->assertOk()->assertJsonCount(0, 'items');
+        }
+        $this->postJson('/api/library/'.$loaned->id.'/requests', ['type' => 'loan'])->assertStatus(409);
+    }
+
+    public function test_friend_can_read_copy_details_but_not_history_or_private_copies(): void
+    {
+        $viewer = User::factory()->create();
+        $owner = User::factory()->create();
+        $this->connect($viewer, $owner);
+        $item = $this->addBook($owner, 'loaned', ['title' => 'Dracula', 'language' => 'en', 'description' => 'Sinopsis original']);
+        $item->custom_title = 'Drácula';
+        $item->custom_language = 'Español';
+        $item->synopsis = 'Sinopsis de este ejemplar';
+        $item->save();
+        Circulation::create(['user_id' => $owner->id, 'library_item_id' => $item->id,
+            'book_id' => $item->book_id, 'book_title' => 'Título histórico', 'recipient_name' => 'Destinatario secreto',
+            'type' => 'loan', 'status' => 'loaned', 'previous_availability' => 'available_for_loan', 'started_on' => '2026-12-08']);
+        $url = '/api/circle/'.$owner->id.'/books/'.$item->id;
+        $this->getJson($url)->assertUnauthorized();
+        $response = $this->actingAs($viewer)->getJson($url)->assertOk()
+            ->assertJsonPath('person.name', $owner->name)
+            ->assertJsonPath('item.book.title', 'Drácula')
+            ->assertJsonPath('item.book.language', 'Español')
+            ->assertJsonPath('item.book.description', 'Sinopsis de este ejemplar');
+        $this->assertSame(['id', 'book'], array_keys($response->json('item')));
+        foreach (['Destinatario secreto', 'Título histórico', $owner->email, 'active_circulation', 'rating', 'reading_status'] as $private) {
+            $this->assertStringNotContainsString($private, $response->getContent());
+        }
+        foreach (LibraryItem::CIRCLE_VISIBLE_STATUSES as $status) {
+            $item->update(['availability_status' => $status]);
+            $this->getJson($url)->assertOk();
+        }
+        $item->update(['availability_status' => 'not_offered']);
+        $this->getJson($url)->assertNotFound()->assertDontSee('Sinopsis de este ejemplar');
+    }
+
+    public function test_detail_requires_active_friendship_and_matching_owner(): void
+    {
+        $viewer = User::factory()->create();
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        $item = $this->addBook($owner, 'available_for_loan');
+        $url = '/api/circle/'.$owner->id.'/books/'.$item->id;
+        $this->actingAs($viewer)->getJson($url)->assertForbidden();
+        $this->connect($viewer, $owner);
+        $this->connect($viewer, $other);
+        $this->getJson('/api/circle/'.$other->id.'/books/'.$item->id)->assertNotFound();
+        $owner->forceFill(['is_active' => false])->save();
+        $this->getJson($url)->assertForbidden();
+        $owner->forceFill(['is_active' => true])->save();
+        Friendship::query()->update(['status' => 'rejected']);
+        $this->getJson($url)->assertForbidden();
     }
 
     public function test_no_relationship_pending_and_rejected_cannot_access_books(): void

@@ -71,7 +71,7 @@ class CircleController extends Controller
     }
 
     /**
-     * Autoriza la relación y lista los libros ofrecidos para préstamo o regalo.
+     * Lista los ejemplares visibles del círculo, excluyendo siempre los privados.
      */
     public function books(
         Request $request,
@@ -88,6 +88,7 @@ class CircleController extends Controller
                     'all',
                     'available_for_loan',
                     'available_for_gift',
+                    'available_for_loan_and_gift',
                 ]),
             ],
             'page' => ['sometimes', 'integer', 'min:1', 'max:1000'],
@@ -105,20 +106,22 @@ class CircleController extends Controller
             'available_for_gift' =>
                 LibraryItem::GIFT_AVAILABILITY_STATUSES,
 
-            default => array_values(array_unique([
-                ...LibraryItem::LOAN_AVAILABILITY_STATUSES,
-                ...LibraryItem::GIFT_AVAILABILITY_STATUSES,
-            ])),
+            'available_for_loan_and_gift' => ['available_for_loan_and_gift', 'available_for_gift'],
+
+            default => LibraryItem::CIRCLE_VISIBLE_STATUSES,
         };
 
         $books = LibraryItem::query()
-            ->select('id', 'book_id', 'availability_status', 'cover_path')
+            ->select('id', 'book_id', 'availability_status', 'cover_path', 'custom_title')
             ->with('book:id,title,authors,thumbnail')
+            ->with('activeCirculation:id,library_item_id,status')
+            ->withExists('activeReservation')
             ->where('user_id', $user->id)
             ->whereIn('availability_status', $allowedStatuses)
             ->whereHas('book')
-            ->whereDoesntHave('activeCirculation')
-            ->whereDoesntHave('activeReservation')
+            ->when($availability !== 'all', fn ($query) => $query
+                ->whereDoesntHave('activeCirculation')
+                ->whereDoesntHave('activeReservation'))
             ->orderByDesc('id')
             ->paginate(
                 20,
@@ -132,21 +135,24 @@ class CircleController extends Controller
                 'library_item_id',
                 $books->getCollection()->pluck('id')
             )
-            ->where('status', 'pending')
+            ->whereIn('status', ['pending', 'reserved'])
             ->get()
             ->keyBy('library_item_id');
 
         $items = $books->getCollection()->map(
             function (LibraryItem $item) use ($requests) {
+                $status = $item->activeCirculation
+                    ? ($item->activeCirculation->status === 'loaned' ? 'loaned' : 'gift_pending')
+                    : ($item->active_reservation_exists ? 'reserved' : $item->availability_status);
                 return [
                     'id' => $item->id,
                     'request_status' =>
                         $requests->get($item->id)?->status,
                     'availability_status' =>
-                        $item->availability_status,
+                        $status,
                     'book' => [
                         'id' => $item->book->id,
-                        'title' => $item->book->title,
+                        'title' => $item->effectiveTitle(),
                         'authors' => $item->book->authors,
                         'thumbnail' => $item->effectiveThumbnail(),
                     ],

@@ -1,5 +1,9 @@
 import { api } from '../api';
 
+export function updateLibraryMetadata(id, metadata) {
+    return api('/library/' + encodeURIComponent(id) + '/metadata', 'PATCH', metadata);
+}
+
 export function updateLibrarySynopsis(id, synopsis) {
     return api('/library/' + encodeURIComponent(id) + '/synopsis', 'PATCH', { synopsis });
 }

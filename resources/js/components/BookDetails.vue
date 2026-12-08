@@ -1,10 +1,17 @@
 <script>
+import { bookLanguageLabel } from '../services/bookLanguage';
+import EditImageButton from './EditImageButton.vue';
 export default {
     name: 'BookDetails',
+    components: { EditImageButton },
+    methods: { bookLanguageLabel },
 
     props: {
         book: { type: Object, required: true },
+        editableCover: { type: Boolean, default: false },
+        busy: { type: Boolean, default: false },
     },
+    emits: ['edit-cover'],
 
     data() {
         return {
@@ -38,6 +45,8 @@ export default {
                 >
 
                 <img v-else src="/no-cover.png" alt="Sin portada" width="120" height="180">
+                <EditImageButton v-if="editableCover" class="cover-edit-control"
+                    :disabled="busy" :label="'Cambiar portada de ' + book.title" @edit="$emit('edit-cover')" />
             </div>
 
             <div class="book-metadata">
@@ -54,18 +63,29 @@ export default {
 
                     <dt>Publicación</dt>
                     <dd>{{ book.published_date || 'No disponible' }}</dd>
+                    <dt>Idioma</dt>
+                    <dd>
+                        <slot name="language-actions" :language-label="bookLanguageLabel(book.language)">
+                            {{ bookLanguageLabel(book.language) }}
+                        </slot>
+                    </dd>
                 </dl>
 
             </div>
         </div>
 
+        <slot name="cover-editor" />
+
         <section class="mt-4" aria-labelledby="book-synopsis-title">
-            <h2 id="book-synopsis-title" class="h5 mb-3">Sinopsis</h2>
+            <div class="mb-3">
+                <slot name="synopsis-actions">
+                    <h2 id="book-synopsis-title" class="h5 mb-0">Sinopsis</h2>
+                </slot>
+            </div>
 
             <p class="book-description mb-0">
                 {{ book.description || 'Sinopsis no disponible.' }}
             </p>
-            <slot name="synopsis-actions" />
         </section>
     </section>
 </template>
@@ -79,6 +99,7 @@ export default {
 }
 
 .detail-cover {
+    position: relative;
     width: 120px;
     height: 180px;
     display: flex;
@@ -109,6 +130,7 @@ export default {
 .metadata-list dd {
     margin: 0;
 }
+
 
 .book-description {
     white-space: pre-line;

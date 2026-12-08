@@ -27,6 +27,9 @@ export default {
     },
 
     methods: {
+        unavailableLabel(item) {
+            return { reserved: 'Reservado', loaned: 'Prestado', gift_pending: 'Pendiente de entrega', gifted: 'Regalado' }[item.availability_status] ?? '';
+        },
         offersLoan(item) {
             return [
                 'available_for_loan',
@@ -89,7 +92,12 @@ export default {
 
             <div class="book-info">
                 <component :is="headingTag" class="book-title">
-                    {{ item.book.title }}
+                    <RouterLink v-if="ownerId && showAvailability"
+                        :to="{ name: 'circle-book', params: { userId: ownerId, libraryItemId: item.id } }"
+                        :aria-disabled="busy" @click="busy && $event.preventDefault()">
+                        {{ item.book.title }}
+                    </RouterLink>
+                    <template v-else>{{ item.book.title }}</template>
                 </component>
 
                 <p class="book-author">
@@ -103,11 +111,16 @@ export default {
             <div
                 v-if="
                     showAvailability
-                    && (offersLoan(item) || offersGift(item))
+                    && (offersLoan(item) || offersGift(item) || unavailableLabel(item))
                 "
                 class="availability-actions"
             >
-                <template v-if="canRequest">
+                <template v-if="unavailableLabel(item)">
+                    <span class="availability-label available-loan">{{ unavailableLabel(item) }}</span>
+                    <MessageUserButton v-if="canRequest && ownerId && ['pending', 'reserved'].includes(item.request_status)"
+                        :user-id="ownerId" :disabled="busy" />
+                </template>
+                <template v-else-if="canRequest">
                     <button
                         v-if="item.request_status === 'pending'"
                         type="button"
@@ -227,6 +240,13 @@ export default {
     font-size: 0.9rem;
     font-style: italic;
     line-height: 1.4;
+}
+
+.book-title a,
+.book-title a:hover,
+.book-title a:focus {
+    color: inherit;
+    text-decoration: none;
 }
 
 .availability-actions {

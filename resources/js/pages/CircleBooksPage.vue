@@ -156,7 +156,7 @@ export default {
 
 <template>
     <section aria-labelledby="circle-books-title">
-        <h1 id="circle-books-title" class="h3 mb-4">Libros disponibles</h1>
+        <h1 id="circle-books-title" class="h3 mb-4">{{ person ? 'Biblioteca de ' + person.name : 'Biblioteca' }}</h1>
         <RouterLink
             :to="{ name: 'circle' }"
             class="d-inline-block mb-3"
@@ -165,10 +165,6 @@ export default {
         >
             Volver a Tu Círculo
         </RouterLink>
-
-        <p v-if="person" class="mb-4">
-            {{ person.name }}
-        </p>
 
         <div class="availability-filter mb-4">
             <label
@@ -186,6 +182,9 @@ export default {
                 @change="loadBooks(1)"
             >
                 <option value="all">
+                    Todos
+                </option>
+                <option value="available_for_loan_and_gift">
                     Préstamo y Regalo
                 </option>
 
@@ -228,13 +227,13 @@ export default {
         </div>
 
         <p v-if="loading" role="status">
-            Cargando libros disponibles...
+            Cargando biblioteca...
         </p>
 
         <template v-else-if="loaded">
             <p v-if="!items.length" role="status">
                 {{ availability === 'all'
-                    ? 'Esta persona no tiene libros disponibles para préstamo o regalo.'
+                    ? 'Esta persona no tiene libros visibles en su biblioteca.'
                     : 'No hay libros disponibles con este filtro.' }}
             </p>
 
@@ -251,7 +250,7 @@ export default {
                 :page="page"
                 :last-page="lastPage"
                 :disabled="isCircleLibraryBusy"
-                label="Páginas de libros disponibles"
+                label="Páginas de la biblioteca"
                 @page-change="loadBooks"
             />
         </template>

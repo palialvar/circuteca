@@ -42,7 +42,10 @@ export default {
 
 <template>
     <section class="community-page" aria-labelledby="community-title">
-        <h1 id="community-title">Comunidad</h1>
+        <h1 id="community-title">
+            Comunidad
+            <img src="/comunidad.png" class="community-title-icon" alt="">
+        </h1>
         <p>Un espacio exclusivo para compartir lecturas entre suscriptores de Circuteca.</p>
         <div v-if="accessDenied" class="alert alert-danger" role="alert">Necesitás una cuenta activa con acceso a Comunidad. Volvé a ingresar para actualizar tus permisos.</div>
         <div v-else class="community-layout">
@@ -67,7 +70,12 @@ export default {
 
 <style scoped>
 .community-page { padding-bottom: 64px; min-width: 0; }
-.community-page h1 { font-weight: 800; margin-bottom: 24px; }
+.community-page h1 { display: flex; align-items: center; gap: 24px; font-weight: 800; margin-bottom: 24px; }
+.community-title-icon { width: auto; height: 72px; object-fit: contain; flex-shrink: 0; }
+@media (max-width: 767px) {
+    .community-page h1 { gap: 16px; }
+    .community-title-icon { height: 60px; }
+}
 .community-page > p { margin-bottom: 36px; }
 .community-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 36px; }
 .community-content { min-width: 0; }

@@ -50,6 +50,23 @@ class LibrarySynopsisTest extends TestCase
         $this->assertSame('available_for_gift', $item->fresh()->availability_status);
     }
 
+    public function test_existing_synopses_are_decoded_without_rewriting_stored_data(): void
+    {
+        $owner = User::factory()->create();
+        $item = $this->copy($owner);
+        $item->book->update(['description' => 'Una &quot;historia&quot; &amp; más.']);
+        $this->actingAs($owner)->getJson('/api/library/'.$item->id)->assertOk()
+            ->assertJsonPath('book.description', 'Una "historia" & más.');
+        $this->getJson('/api/public/gifts/'.$item->id)->assertOk()
+            ->assertJsonPath('item.book.description', 'Una "historia" & más.');
+        $this->assertSame('Una &quot;historia&quot; &amp; más.', $item->book->fresh()->getRawOriginal('description'));
+        $item->synopsis = 'Mi &quot;sinopsis&quot;';
+        $item->save();
+        $this->getJson('/api/public/gifts/'.$item->id)->assertOk()
+            ->assertJsonPath('item.book.description', 'Mi "sinopsis"');
+        $this->getJson('/api/library/'.$item->id)->assertOk()->assertJsonPath('synopsis', 'Mi "sinopsis"');
+    }
+
     public function test_guests_and_other_users_cannot_edit_synopsis(): void
     {
         $item = $this->copy(User::factory()->create());

@@ -24,7 +24,7 @@ class BookRequestController extends Controller
             'page' => ['sometimes', 'integer', 'min:1', 'max:1000'],
         ]);
         $incoming = ($input['direction'] ?? 'incoming') === 'incoming';
-        $requests = BookRequest::with(['requester:id,name,email', 'owner:id,name', 'libraryItem:id,book_id,cover_path', 'libraryItem.book:id,title,thumbnail'])
+        $requests = BookRequest::with(['requester:id,name,email', 'owner:id,name', 'libraryItem:id,book_id,cover_path,custom_title', 'libraryItem.book:id,title,thumbnail'])
             ->where($incoming ? 'owner_id' : 'requester_id', $request->user()->id)
             ->orderByRaw("CASE status WHEN 'reserved' THEN 0 WHEN 'pending' THEN 1 ELSE 2 END")
             ->orderByDesc('updated_at')->orderByDesc('id')
@@ -37,7 +37,7 @@ class BookRequestController extends Controller
                 return [
                     'id' => $entry->id, 'type' => $entry->type, 'status' => $entry->status,
                     'library_item_id' => $entry->library_item_id,
-                    'title' => $entry->libraryItem->book->title,
+                    'title' => $entry->libraryItem->effectiveTitle(),
                     'thumbnail' => $entry->libraryItem->effectiveThumbnail(),
                     'person' => $incoming ? $entry->requester->only('id', 'name') : $entry->owner->only('id', 'name'),
                     'reserved_at' => $entry->reservationDate(),

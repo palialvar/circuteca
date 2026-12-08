@@ -4,6 +4,8 @@ import CircleBookList from '../components/CircleBookList.vue';
 import PaginationControls from '../components/PaginationControls.vue';
 import ProfileActivityFeed from '../components/ProfileActivityFeed.vue';
 import ProfileForm from '../components/ProfileForm.vue';
+import ProfilePhotoForm from '../components/ProfilePhotoForm.vue';
+import EditImageButton from '../components/EditImageButton.vue';
 import ProfileStatistics from '../components/ProfileStatistics.vue';
 import { getAuthState } from '../services/auth';
 import { getCircleProfile, getCircleWishlist } from '../services/circle';
@@ -29,6 +31,8 @@ export default {
     name: 'ProfilePage',
 
     components: {
+        ProfilePhotoForm,
+        EditImageButton,
         RouterLink,
         CircleBookList,
         PaginationControls,
@@ -202,7 +206,11 @@ export default {
             this.clearFeedback();
         },
 
-        async saveProfile(input) {
+        saveProfilePhoto(input) {
+            return this.saveProfile({ ...this.profile, ...input }, true);
+        },
+
+        async saveProfile(input, photoOnly = false) {
             if (!this.isOwnProfile || this.isProfileBusy) return;
 
             this.saving = true;
@@ -217,7 +225,8 @@ export default {
                 };
 
                 this.photoFailed = false;
-                this.editing = false;
+                if (photoOnly) this.$refs.photoForm?.cancel();
+                else this.editing = false;
                 this.notice = response.message;
 
                 await this.loadActivities(1);
@@ -295,7 +304,9 @@ export default {
         <p v-if="loading" role="status">Cargando perfil...</p>
 
         <template v-if="profile">
+            <div class="profile-overview" :class="{ 'own-profile-overview': isOwnProfile }">
             <div class="profile-identity">
+                <div class="profile-photo-wrapper">
                 <img
                     v-if="profile.photo_url && !photoFailed"
                     :src="profile.photo_url"
@@ -309,6 +320,9 @@ export default {
                 <span v-else class="profile-photo profile-photo-fallback">
                     Sin foto
                 </span>
+                <EditImageButton v-if="isOwnProfile" label="Cambiar foto de perfil" class="profile-photo-edit"
+                    :disabled="isProfileBusy" @edit="$refs.photoForm?.edit()" />
+                </div>
 
                 <div class="profile-details">
                     <h2 v-if="isOwnProfile" class="h4 mb-2">
@@ -328,8 +342,13 @@ export default {
                     </p>
                 </div>
             </div>
+                <h2 v-if="isOwnProfile && statistics" id="profile-statistics-title" class="profile-statistics-heading">Estadísticas</h2>
+                <ProfileStatistics v-if="isOwnProfile && statistics" class="profile-statistics-panel" :statistics="statistics" :show-heading="false" />
+            </div>
 
             <template v-if="isOwnProfile">
+                <ProfilePhotoForm ref="photoForm" :busy="isProfileBusy" :has-photo="Boolean(profile.photo_url)"
+                    :errors="errors" @save="saveProfilePhoto" />
                 <ProfileForm
                     v-if="editing"
                     class="profile-editor"
@@ -340,14 +359,8 @@ export default {
                     @cancel="cancelEditing"
                 />
 
-                <ProfileStatistics
-                    v-if="statistics"
-                    class="profile-section"
-                    :statistics="statistics"
-                />
-
                 <ProfileActivityFeed
-                    class="profile-section"
+                    class="profile-section profile-activity-column"
                     :activities="activity.items"
                     :loading="activity.loading"
                     :error="activity.error"
@@ -469,12 +482,55 @@ export default {
     border-radius: 10px;
 }
 
+.profile-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.profile-overview .profile-identity {
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.profile-statistics-heading {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+@media (min-width: 992px) {
+    .own-profile-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 32px;
+        align-items: stretch;
+    }
+
+    .own-profile-overview .profile-statistics-heading { grid-column: 2; grid-row: 1; }
+    .own-profile-overview .profile-identity { grid-column: 1; grid-row: 2; }
+    .own-profile-overview .profile-statistics-panel { grid-column: 2; grid-row: 2; }
+
+    .profile-activity-column {
+        width: calc((100% - 32px) / 2);
+    }
+}
+
 .profile-photo {
     width: 120px;
     height: 120px;
     flex-shrink: 0;
     object-fit: cover;
     border: 1px solid var(--circuteca-border);
+    border-radius: 10px;
+}
+
+.profile-photo-wrapper {
+    position: relative;
+    flex-shrink: 0;
+    width: 120px;
+    height: 120px;
     border-radius: 10px;
 }
 

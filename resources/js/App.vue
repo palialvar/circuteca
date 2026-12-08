@@ -63,7 +63,7 @@ export default {
                 return 'library';
             }
 
-            if (routeName === 'circle-books') {
+            if (['circle-books', 'circle-book'].includes(routeName)) {
                 return 'circle';
             }
 

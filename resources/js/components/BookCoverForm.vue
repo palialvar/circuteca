@@ -14,6 +14,11 @@ export default {
     },
     beforeUnmount() { this.selection++; },
     methods: {
+        edit() {
+            if (this.busy) return;
+            this.editing = true;
+            this.$nextTick(() => this.$refs.file?.focus());
+        },
         cancel() {
             this.selection++;
             this.editing = false;
@@ -45,15 +50,14 @@ export default {
 </script>
 
 <template>
-    <section class="mb-4" aria-labelledby="copy-cover-heading">
-        <h2 id="copy-cover-heading" class="h5">Portada de tu ejemplar</h2>
+    <section v-if="editing" class="mt-3 mb-4" aria-labelledby="copy-cover-heading">
+        <div class="copy-edit-heading mb-2">
+            <h2 id="copy-cover-heading" class="h5 mb-0">Cambiar portada</h2>
+        </div>
         <p class="form-text">La imagen que elijas se aplica solo a este ejemplar.</p>
-        <button v-if="!editing" type="button" class="btn btn-outline-primary" :disabled="busy" @click="editing = true">
-            <span class="button-label">Cambiar portada</span>
-        </button>
-        <form v-else novalidate @submit.prevent="save">
+        <form novalidate @submit.prevent="save">
             <label for="copy-cover-file" class="form-label">Nueva portada</label>
-            <input id="copy-cover-file" type="file" class="form-control" accept="image/jpeg,image/png,image/webp"
+            <input id="copy-cover-file" ref="file" type="file" class="form-control" accept="image/jpeg,image/png,image/webp"
                 :disabled="busy" :aria-invalid="Boolean(problem || errors.cover)"
                 aria-describedby="copy-cover-help copy-cover-error" @change="selectCover">
             <p id="copy-cover-help" class="form-text">JPG, PNG o WebP de hasta 20 MB. La imagen se achica y optimiza automáticamente.</p>
@@ -66,10 +70,10 @@ export default {
                 <button type="button" class="btn btn-outline-secondary" :disabled="busy" @click="cancel">
                     <span class="button-label">Cancelar</span>
                 </button>
+                <button v-if="hasCustomCover" type="button" class="btn btn-outline-secondary" :disabled="busy || preparing" @click="$emit('restore')">
+                    <span class="button-label">Volver a la portada original</span>
+                </button>
             </div>
         </form>
-        <button v-if="hasCustomCover && !editing" type="button" class="btn btn-outline-secondary ms-2" :disabled="busy" @click="$emit('restore')">
-            <span class="button-label">Volver a la portada original</span>
-        </button>
     </section>
 </template>

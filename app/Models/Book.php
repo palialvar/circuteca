@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\BookTitle;
+use App\Support\BookDescription;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\Storage;
     'isbn',
     'publisher',
     'published_date',
+    'language',
     'description',
     'thumbnail',
     'source_url',
@@ -28,6 +30,11 @@ use Illuminate\Support\Facades\Storage;
 class Book extends Model
 {
     protected $hidden = ['catalog_key'];
+
+    protected function description(): Attribute
+    {
+        return Attribute::make(get: fn (?string $value) => BookDescription::plainText($value));
+    }
 
     /** Presenta los títulos de Google en formato oración conservando el valor original en la base. */
     protected function title(): Attribute

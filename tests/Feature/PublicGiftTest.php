@@ -87,7 +87,7 @@ class PublicGiftTest extends TestCase
             array_keys($detail->json('item'))
         );
         $this->assertEqualsCanonicalizing(
-            ['id', 'title', 'authors', 'thumbnail', 'isbn', 'publisher', 'published_date', 'description'],
+            ['id', 'title', 'authors', 'thumbnail', 'isbn', 'publisher', 'published_date', 'description', 'language'],
             array_keys($detail->json('item.book'))
         );
         $this->assertEqualsCanonicalizing(

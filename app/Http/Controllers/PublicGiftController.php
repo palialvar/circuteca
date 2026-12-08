@@ -32,7 +32,7 @@ class PublicGiftController extends Controller
 
         $query = LibraryItem::query()
             ->publicGifts()
-            ->select('id', 'user_id', 'book_id', 'cover_path')
+            ->select('id', 'user_id', 'book_id', 'cover_path', 'custom_title')
             ->withExists('activeReservation')
             ->with([
                 'book:id,title,authors,thumbnail',
@@ -95,10 +95,10 @@ class PublicGiftController extends Controller
         $query = LibraryItem::query()
             ->publicGifts()
             ->whereKey($libraryItem->id)
-            ->select('id', 'user_id', 'book_id', 'cover_path', 'synopsis')
+            ->select('id', 'user_id', 'book_id', 'cover_path', 'synopsis', 'custom_title', 'custom_language')
             ->withExists('activeReservation')
             ->with([
-                'book:id,title,authors,thumbnail,isbn,publisher,published_date,description',
+                'book:id,title,authors,thumbnail,isbn,publisher,published_date,description,language',
                 'owner:id,name,location',
             ]);
 
@@ -125,7 +125,7 @@ class PublicGiftController extends Controller
     ): array {
         $book = [
             'id' => $item->book->id,
-            'title' => $item->book->title,
+            'title' => $item->effectiveTitle(),
             'authors' => $item->book->authors ?? [],
             'thumbnail' => $item->effectiveThumbnail(),
         ];
@@ -136,6 +136,7 @@ class PublicGiftController extends Controller
                 'isbn' => $item->book->isbn,
                 'publisher' => $item->book->publisher,
                 'published_date' => $item->book->published_date,
+                'language' => $item->effectiveLanguage(),
                 'description' => $item->synopsis ?? $item->book->description,
             ];
         }
