@@ -60,7 +60,7 @@ export default {
             <p v-if="!state.items.length" class="search-empty" role="status">
                 No encontramos personas con ese nombre.
             </p>
-            <div v-else class="people-results" role="region" aria-label="Resultados de búsqueda de personas" tabindex="0">
+            <div v-else class="people-results component-scrollbar" role="region" aria-label="Resultados de búsqueda de personas" tabindex="0">
                 <CirclePeopleList
                     :people="state.items"
                     :busy="busy"
@@ -122,8 +122,6 @@ export default {
     padding-right: 8px;
     overflow-y: auto;
     overscroll-behavior-y: contain;
-    scrollbar-width: thin;
-    scrollbar-color: var(--circuteca-green) transparent;
 }
 
 .people-results:focus-visible {
@@ -131,23 +129,6 @@ export default {
     outline-offset: 3px;
 }
 
-.people-results::-webkit-scrollbar { width: 10px; }
-.people-results::-webkit-scrollbar-track { background: transparent; }
-.people-results::-webkit-scrollbar-thumb {
-    background: var(--circuteca-green);
-    border-radius: 10px;
-}
-.people-results::-webkit-scrollbar-button {
-    display: none;
-    width: 0;
-    height: 0;
-}
-@supports selector(::-webkit-scrollbar) {
-    .people-results {
-        scrollbar-width: auto;
-        scrollbar-color: auto;
-    }
-}
 
 .people-search-panel :deep(.person-row) {
     flex-direction: column;

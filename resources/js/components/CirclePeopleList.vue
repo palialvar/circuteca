@@ -201,7 +201,7 @@ export default {
         appearance: none;
         width: 172px;
         max-width: 100%;
-        height: 15px;
+        height: var(--circuteca-scrollbar-size);
         margin: 0;
         border-radius: 50px;
         background: var(--circuteca-surface);
@@ -211,7 +211,7 @@ export default {
     .members-scrollbar input::-webkit-slider-thumb {
         appearance: none;
         width: 37px;
-        height: 15px;
+        height: var(--circuteca-scrollbar-size);
         border: 0;
         border-radius: 50px;
         background: var(--circuteca-green);
@@ -219,7 +219,7 @@ export default {
 
     .members-scrollbar input::-moz-range-thumb {
         width: 37px;
-        height: 15px;
+        height: var(--circuteca-scrollbar-size);
         border: 0;
         border-radius: 50px;
         background: var(--circuteca-green);

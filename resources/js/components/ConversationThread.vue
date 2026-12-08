@@ -61,7 +61,7 @@ export default {
                 {{ error }}
                 <button type="button" class="btn btn-outline-secondary" :disabled="loading" @click="$emit('retry')">Reintentar</button>
             </div>
-            <div ref="history" class="message-history" role="region" aria-label="Historial de mensajes" tabindex="0" :aria-busy="loading || loadingOlder">
+            <div ref="history" class="message-history component-scrollbar" role="region" aria-label="Historial de mensajes" tabindex="0" :aria-busy="loading || loadingOlder">
                 <p v-if="loading" role="status">Cargando mensajes…</p>
                 <template v-else>
                     <button v-if="hasOlder" type="button" class="btn btn-outline-primary older-button" :disabled="loadingOlder" @click="$emit('older')">
@@ -104,7 +104,7 @@ export default {
 h2 { margin: 0; font-size: 22px; font-weight: 700; overflow-wrap: anywhere; }
 h2 a { text-decoration: none; }
 .chat-avatar { width: 40px; height: 40px; }
-.message-history { flex: 1; min-height: 60px; padding: 20px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--circuteca-green) transparent; }
+.message-history { flex: 1; min-height: 60px; padding: 20px; overflow-y: auto; }
 .message-history:focus-visible { outline: 2px solid var(--circuteca-green); outline-offset: -3px; }
 .message-list { display: flex; flex-direction: column; gap: 14px; padding: 0; margin: 0; list-style: none; }
 .message-bubble { position: relative; align-self: flex-start; max-width: 85%; padding: 12px 16px; border-radius: 12px 12px 12px 2px; background: var(--circuteca-surface); overflow-wrap: anywhere; }

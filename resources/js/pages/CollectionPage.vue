@@ -627,11 +627,6 @@ export default {
         padding-inline: 0;
         overflow-y: auto;
         scrollbar-gutter: stable both-edges;
-        scrollbar-width: auto;
-    }
-
-    .wishlist-gifts :deep(.catalog-results::-webkit-scrollbar) {
-        width: 10px;
     }
 
     .library-layout {
@@ -729,23 +724,6 @@ export default {
 .library-page :deep(.library-scroll-area) {
     margin-right: 0;
     padding-right: 20px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--circuteca-green) var(--circuteca-surface);
-}
-
-.library-page :deep(.library-scroll-area::-webkit-scrollbar) {
-    width: 15px;
-}
-
-.library-page :deep(.library-scroll-area::-webkit-scrollbar-track) {
-    background: var(--circuteca-surface);
-}
-
-@supports selector(::-webkit-scrollbar) {
-    .library-page :deep(.library-scroll-area) {
-        scrollbar-width: auto;
-        scrollbar-color: auto;
-    }
 }
 
 .library-page :deep(.add-book-sidebar) {

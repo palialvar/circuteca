@@ -89,7 +89,7 @@ export default {
 <template>
     <div
         ref="viewport"
-        class="library-scroll-area"
+        class="library-scroll-area component-scrollbar"
         :class="{ 'scroll-on-mobile': scrollOnMobile }"
         role="region"
         :aria-label="label"
@@ -107,34 +107,6 @@ export default {
     overflow-y: auto;
     overscroll-behavior-y: auto;
     scrollbar-gutter: stable;
-    scrollbar-width: thin;
-    scrollbar-color: var(--circuteca-green) transparent;
-}
-
-.library-scroll-area::-webkit-scrollbar {
-    width: 10px;
-}
-
-.library-scroll-area::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.library-scroll-area::-webkit-scrollbar-thumb {
-    border-radius: 10px;
-    background: var(--circuteca-green);
-}
-
-.library-scroll-area::-webkit-scrollbar-button {
-    display: none;
-    width: 0;
-    height: 0;
-}
-
-@supports selector(::-webkit-scrollbar) {
-    .library-scroll-area {
-        scrollbar-width: auto;
-        scrollbar-color: auto;
-    }
 }
 
 .library-scroll-area:focus-visible {

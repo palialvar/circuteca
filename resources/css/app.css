@@ -15,6 +15,7 @@
     --circuteca-content-gutter: 51px;
     --circuteca-search-title-size: 1.75rem;
     --circuteca-search-label-size: 1rem;
+    --circuteca-scrollbar-size: 10px;
     --bs-body-font-family: 'Nunito Sans', sans-serif;
     --bs-body-bg: var(--circuteca-paper);
     --bs-body-color: var(--circuteca-text);
@@ -31,6 +32,37 @@
 /* Conserva el ancho disponible al navegar entre pantallas de distinta altura. */
 html {
     scrollbar-gutter: stable;
+}
+
+/* Solo los scrolls internos personalizados; la página conserva la barra del navegador. */
+.component-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: var(--circuteca-green) var(--circuteca-surface);
+}
+
+.component-scrollbar::-webkit-scrollbar {
+    width: var(--circuteca-scrollbar-size);
+    height: var(--circuteca-scrollbar-size);
+}
+
+.component-scrollbar::-webkit-scrollbar-track {
+    background: var(--circuteca-surface);
+    border-radius: 10px;
+}
+
+.component-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--circuteca-green);
+    border-radius: 10px;
+}
+
+.component-scrollbar::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+@supports selector(::-webkit-scrollbar) {
+    .component-scrollbar { scrollbar-width: auto; scrollbar-color: auto; }
 }
 
 form[novalidate] .text-danger,

@@ -69,7 +69,7 @@ export default {
             </div>
             <p v-if="searchError" id="message-search-error" class="invalid-feedback d-block" role="alert">{{ searchError }}</p>
         </form>
-        <div class="sidebar-scroll">
+        <div class="sidebar-scroll component-scrollbar">
             <section v-if="searched || searching" class="people-results" aria-labelledby="message-search-title">
                 <div class="search-heading">
                     <h3 id="message-search-title">Resultados</h3>
@@ -117,7 +117,7 @@ h3 { margin: 0; font-size: 18px; }
 .chat-search { margin-bottom: 20px; }
 .search-row { display: flex; gap: 8px; }
 .search-row input { min-width: 0; }
-.sidebar-scroll { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--circuteca-green) transparent; }
+.sidebar-scroll { min-height: 0; overflow-y: auto; }
 .chat-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .chat-option { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 1px solid transparent; border-radius: 10px; background: var(--circuteca-paper); color: var(--circuteca-text); text-align: left; }
 .chat-option:hover, .chat-option.is-selected { border-color: var(--circuteca-green); }

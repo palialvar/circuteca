@@ -3,10 +3,17 @@ import InstallApp from '../components/InstallApp.vue';
 import LandingFeature from '../components/LandingFeature.vue';
 import LandingFooter from '../components/LandingFooter.vue';
 import TermsContent from '../components/TermsContent.vue';
+import PrivacyContent from '../components/PrivacyContent.vue';
 
 export default {
     name: 'AboutPage',
-    components: { InstallApp, LandingFeature, LandingFooter, TermsContent },
+    components: { InstallApp, LandingFeature, LandingFooter, TermsContent, PrivacyContent },
+
+    computed: {
+        isLegalNotice() {
+            return ['Términos y condiciones', 'Política de privacidad'].includes(this.noticeTitle);
+        },
+    },
 
     data() {
         return {
@@ -134,9 +141,10 @@ export default {
 
         <LandingFooter @legal="showLegalNotice" />
 
-        <dialog ref="notice" class="landing-notice" :class="{ 'legal-notice': noticeTitle === 'Términos y condiciones' }" aria-labelledby="landing-notice-title" :aria-describedby="noticeTitle === 'Términos y condiciones' ? undefined : 'landing-notice-message'" @click="$event.target === $event.currentTarget && closeNotice()">
+        <dialog ref="notice" class="landing-notice" :class="{ 'legal-notice': isLegalNotice }" aria-labelledby="landing-notice-title" :aria-describedby="isLegalNotice ? undefined : 'landing-notice-message'" @click="$event.target === $event.currentTarget && closeNotice()">
             <h2 id="landing-notice-title">{{ noticeTitle }}</h2>
             <TermsContent v-if="noticeTitle === 'Términos y condiciones'" />
+            <PrivacyContent v-else-if="noticeTitle === 'Política de privacidad'" />
             <p v-else id="landing-notice-message">{{ noticeMessage }}</p>
             <button type="button" class="btn btn-primary" @click="closeNotice"><span class="button-label">Entendido</span></button>
         </dialog>

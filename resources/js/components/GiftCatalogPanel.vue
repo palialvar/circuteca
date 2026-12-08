@@ -165,7 +165,7 @@ export default {
                 ><span class="button-label">Registrarse para acceder a los libros</span></RouterLink>
             </aside>
 
-            <div class="catalog-results" :aria-busy="loading">
+            <div class="catalog-results component-scrollbar" :aria-busy="loading">
                 <div v-if="requestNotice" class="alert alert-success" role="status">
                     <p class="mb-2">{{ requestNotice }}</p>
                     <RouterLink :to="{ name: 'circle' }">Ver tus solicitudes en Tu Círculo</RouterLink>
