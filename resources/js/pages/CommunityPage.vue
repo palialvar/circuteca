@@ -49,6 +49,7 @@ export default {
         <p>Un espacio exclusivo para compartir lecturas entre suscriptores de Circuteca.</p>
         <div v-if="accessDenied" class="alert alert-danger" role="alert">Necesitás una cuenta activa con acceso a Comunidad. Volvé a ingresar para actualizar tus permisos.</div>
         <div v-else class="community-layout">
+            <CommunityBenefits class="community-benefits" />
             <div class="community-content">
             <CommunityPostForm :busy="saving" :error="publishError" :errors="errors" :reset-key="resetKey" @publish="publish" />
             <section ref="feed" aria-labelledby="community-feed-title" :aria-busy="loading">
@@ -63,7 +64,6 @@ export default {
                 </template>
             </section>
             </div>
-            <CommunityBenefits />
         </div>
     </section>
 </template>
@@ -77,11 +77,12 @@ export default {
     .community-title-icon { height: 60px; }
 }
 .community-page > p { margin-bottom: 36px; }
-.community-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 36px; }
-.community-content { min-width: 0; }
+.community-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'feed benefits'; align-items: start; gap: 36px; }
+.community-content { grid-area: feed; min-width: 0; }
+.community-benefits { grid-area: benefits; }
 .feed-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
 .feed-heading h2 { margin: 0; }
 @media (max-width: 991px) {
-    .community-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .community-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'benefits' 'feed'; gap: 24px; }
 }
 </style>
