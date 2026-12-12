@@ -1,7 +1,9 @@
 <script>
 import { focusFirstInvalid } from '../services/formFeedback';
+import TermsDialog from './TermsDialog.vue';
 export default {
     name: 'AuthForm',
+    components: { TermsDialog },
     props: {
         mode: { type: String, default: 'login' },
         busy: { type: Boolean, default: false },
@@ -12,6 +14,7 @@ export default {
         return {
             form: { name: '', email: '', password: '', password_confirmation: '' },
             visiblePasswords: { password: false, password_confirmation: false },
+            acceptedTerms: false,
         };
     },
     computed: {
@@ -38,9 +41,9 @@ export default {
     },
     methods: {
         submit() {
-            if (this.busy) return;
+            if (this.busy || (this.mode === 'register' && !this.acceptedTerms)) return;
             this.$emit('submit', this.mode === 'register'
-                ? { ...this.form }
+                ? { ...this.form, terms_accepted: this.acceptedTerms }
                 : { email: this.form.email, password: this.form.password });
         },
     },
@@ -85,14 +88,25 @@ export default {
                     {{ errors[field.name]?.[0] }}
                 </p>
             </div>
-            <button type="submit" class="btn btn-primary">
+            <div v-if="mode === 'register'" class="mb-3">
+                <button type="button" class="terms-link mb-3" aria-haspopup="dialog" @click="$refs.termsDialog.open()">Términos y Condiciones</button>
+                <div class="form-check">
+                    <input id="terms-accepted" v-model="acceptedTerms" name="terms_accepted" type="checkbox" class="form-check-input"
+                        required :aria-invalid="Boolean(errors.terms_accepted?.length)" aria-describedby="terms-accepted-error">
+                    <label for="terms-accepted" class="form-check-label">Leí y estoy conforme con los Términos y Condiciones</label>
+                </div>
+                <p id="terms-accepted-error" class="text-danger small mb-0" role="alert">{{ errors.terms_accepted?.[0] }}</p>
+            </div>
+            <button type="submit" class="btn btn-primary" :disabled="busy || (mode === 'register' && !acceptedTerms)">
                 <span class="button-label">{{ busy ? 'Procesando...' : mode === 'login' ? 'Ingresar' : 'Crear cuenta' }}</span>
             </button>
         </fieldset>
+        <TermsDialog v-if="mode === 'register'" ref="termsDialog" />
     </form>
 </template>
 
 <style scoped>
+.terms-link { padding: 0; border: 0; background: transparent; color: var(--circuteca-green); text-decoration: underline; font: inherit; cursor: pointer; text-align: left; }
 .password-field { position: relative; }
 .password-field .form-control { padding-inline-end: 3rem; }
 .password-toggle {

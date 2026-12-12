@@ -18,7 +18,7 @@ class UniqueUsernameTest extends TestCase
 
     private function registration(string $name): array
     {
-        return ['name' => $name, 'email' => 'nueva@example.com',
+        return ['name' => $name, 'email' => 'nueva@example.com', 'terms_accepted' => true,
             'password' => 'Clave1234', 'password_confirmation' => 'Clave1234'];
     }
 

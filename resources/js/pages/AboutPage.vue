@@ -19,9 +19,9 @@ export default {
         return {
             giftSteps: [
                 { text: 'Buscá o agregá ese libro a tu biblioteca.', image: '/landing/library.png' },
-                { text: 'Hacé clic en el regalo para activarlo.', image: '/regalo-unmarked.png' },
-                { text: 'El libro queda marcado para regalar.', image: '/landing/gift.png' },
-                { text: 'Pasa a estar disponible para el Catálogo Circular.', image: '/landing/search.png' },
+                { text: 'Elegí la opción "Préstamo y Regalo".', image: '/landing/gift.png' },
+                { text: 'El libro queda disponible en el Catálogo Público de libros que se regalan.', image: '/landing/search.png' },
+                { text: 'Podes encontrar el catálogo en la sección "Wishlist".', image: '/landing/marcador-prestado.png' },
             ],
             noticeTitle: 'Próximamente',
             noticeMessage: '',
@@ -95,7 +95,7 @@ export default {
                         <span class="demo-badge">Por leer<img src="/landing/to-read.png" alt="" width="23" height="27" loading="lazy"></span>
                         <span class="demo-badge">Leyendo<img src="/landing/reading.png" alt="" width="23" height="27" loading="lazy"></span>
                     </div>
-                    <RouterLink :to="{ name: 'wishlist' }" class="demo-wishlist">Tu Wishlist <img src="/landing/borrowed.png" alt="" width="41" height="48" loading="lazy"><img src="/landing/gift.png" alt="" width="37" height="48" loading="lazy"></RouterLink>
+                    <div class="demo-wishlist">Tu Wishlist <img src="/landing/borrowed.png" alt="" width="41" height="48" loading="lazy"><img src="/landing/gift.png" alt="" width="37" height="48" loading="lazy"></div>
                 </div>
             </LandingFeature>
 

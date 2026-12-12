@@ -74,7 +74,7 @@ class EmailNotificationsTest extends TestCase
         $this->postJson('/api/register', [])->assertUnprocessable();
         $this->assertDatabaseCount('jobs', 0);
 
-        $this->postJson('/api/register', ['name' => 'Ana', 'email' => 'ana@example.com',
+        $this->postJson('/api/register', ['name' => 'Ana', 'email' => 'ana@example.com', 'terms_accepted' => true,
             'password' => 'Clave1234', 'password_confirmation' => 'Clave1234'])->assertCreated();
         $this->assertDatabaseCount('jobs', 1);
         $this->assertCount(0, $this->transport()->messages());
@@ -199,7 +199,7 @@ class EmailNotificationsTest extends TestCase
 
     public function test_mail_failure_occurs_in_the_worker_after_the_account_is_already_created(): void
     {
-        $this->postJson('/api/register', ['name' => 'Ana', 'email' => 'ana@example.com',
+        $this->postJson('/api/register', ['name' => 'Ana', 'email' => 'ana@example.com', 'terms_accepted' => true,
             'password' => 'Clave1234', 'password_confirmation' => 'Clave1234'])->assertCreated();
 
         Event::listen(MessageSending::class, fn () => throw new RuntimeException('Proveedor no disponible.'));

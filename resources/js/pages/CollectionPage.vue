@@ -442,6 +442,14 @@ export default {
                 </p>
 
                 <template v-else-if="loaded && !loadFailed">
+                    <div v-if="currentCollection === 'wishlist' && wishlist.length" class="wishlist-add-row">
+                        <span>Agregar libros</span>
+                        <button type="button" class="add-book-mobile wishlist-add-button"
+                            aria-label="Agregar un libro" aria-haspopup="dialog" aria-controls="add-book-dialog"
+                            :aria-expanded="addBookOpen" :disabled="isCollectionBusy" @click="addBookOpen = true">
+                            <img src="/add-book-mobile.png" alt="" width="56" height="56" aria-hidden="true">
+                        </button>
+                    </div>
                     <p
                         v-if="currentCollection === 'library'"
                         class="result-count mb-3"
@@ -464,6 +472,7 @@ export default {
 
                     <LibraryScrollArea
                         v-else
+                        :class="{ 'empty-wishlist-scroll': currentCollection === 'wishlist' && !visibleBooks.length }"
                         :visible-items="currentCollection === 'wishlist' ? 3 : 4"
                         :scroll-on-mobile="currentCollection === 'wishlist'"
                         :list-selector="currentCollection === 'library' ? '.library-list' : '.wishlist-list'"
@@ -490,6 +499,20 @@ export default {
                     />
                 </template>
 
+                <button
+                    v-if="!(currentCollection === 'wishlist' && loaded && !loadFailed && wishlist.length)"
+                    type="button"
+                    class="add-book-mobile"
+                    :class="{ 'empty-wishlist-add': currentCollection === 'wishlist' && loaded && !loadFailed && !wishlist.length }"
+                    aria-label="Agregar un libro"
+                    aria-haspopup="dialog"
+                    aria-controls="add-book-dialog"
+                    :aria-expanded="addBookOpen"
+                    :disabled="isCollectionBusy"
+                    @click="addBookOpen = true"
+                >
+                    <img src="/add-book-mobile.png" alt="" width="56" height="56" aria-hidden="true">
+                </button>
             </div>
 
             <AddBookDialog
@@ -528,24 +551,6 @@ export default {
             @cancel="cancelRemoval"
         />
 
-        <button
-            type="button"
-            class="add-book-mobile"
-            aria-label="Agregar un libro"
-            aria-haspopup="dialog"
-            aria-controls="add-book-dialog"
-            :aria-expanded="addBookOpen"
-            :disabled="isCollectionBusy"
-            @click="addBookOpen = true"
-        >
-            <img
-                src="/add-book-mobile.png"
-                alt=""
-                width="56"
-                height="56"
-                aria-hidden="true"
-            >
-        </button>
     </section>
 </template>
 
@@ -613,6 +618,7 @@ export default {
     font-size: 0.875rem;
 }
 
+.wishlist-add-row,
 .add-book-mobile {
     display: none;
 }
@@ -627,6 +633,11 @@ export default {
         padding-inline: 0;
         overflow-y: auto;
         scrollbar-gutter: stable both-edges;
+    }
+
+    .collection-page:not(.library-page) :deep(.empty-wishlist-scroll) {
+        scrollbar-gutter: auto;
+        overflow: visible;
     }
 
     .library-layout {
@@ -679,6 +690,26 @@ export default {
         display: block;
         width: 56px;
         height: 56px;
+    }
+
+    .add-book-mobile.empty-wishlist-add {
+        position: static;
+        margin-top: 16px;
+        margin-inline: auto;
+    }
+
+    .wishlist-add-row {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 16px;
+        margin-bottom: 20px;
+        font-size: 1.125rem;
+    }
+
+    .add-book-mobile.wishlist-add-button {
+        position: static;
+        flex-shrink: 0;
     }
 
     .add-book-mobile:focus-visible {

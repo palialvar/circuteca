@@ -522,10 +522,22 @@ export default {
     }
 
     .site-header .header-account {
-        flex-wrap: wrap;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: 12px;
         font-size: 16px;
         max-width: 240px;
     }
+
+    .header-account .header-identity {
+        order: -1;
+        align-items: center;
+    }
+
+    .header-account .header-user-name { max-width: none; }
+    .header-account .mobile-community-link { flex-basis: auto; }
+    .header-account .header-install :deep(.btn) { width: 100%; }
 
 }
 

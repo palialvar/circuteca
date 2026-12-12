@@ -14,7 +14,7 @@ class ValidationMessagesTest extends TestCase
     {
         $this->postJson('/api/register', [])->assertUnprocessable()
             ->assertJsonPath('errors.password.0', 'La contraseña es obligatoria.')
-            ->assertJsonPath('message', 'El nombre es obligatorio. (y 2 errores más)');
+            ->assertJsonPath('message', 'El nombre es obligatorio. (y 3 errores más)');
     }
 
     public function test_custom_book_messages_use_accents_and_argentine_spanish(): void

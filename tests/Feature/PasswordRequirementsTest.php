@@ -16,6 +16,7 @@ class PasswordRequirementsTest extends TestCase
     {
         $this->postJson('/api/register', [
             'name' => 'Ana', 'email' => 'ana@example.com',
+            'terms_accepted' => true,
             'password' => 'abcdefgh', 'password_confirmation' => 'abcdefgh',
         ])->assertUnprocessable()
             ->assertJsonPath('errors.password.0', 'La contraseña debe incluir al menos un número.');
@@ -30,6 +31,7 @@ class PasswordRequirementsTest extends TestCase
             $email = 'ana'.$index.'@example.com';
             $this->postJson('/api/register', [
                 'name' => 'Ana'.$index, 'email' => $email,
+                'terms_accepted' => true,
                 'password' => $password, 'password_confirmation' => $password,
             ])->assertCreated();
             $this->assertTrue(Hash::check($password, User::where('email', $email)->firstOrFail()->password));

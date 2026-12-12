@@ -35,6 +35,7 @@ class AuthenticationTest extends TestCase
             ...$credentials,
             'name' => 'Ana',
             'password_confirmation' => 'password123',
+            'terms_accepted' => true,
         ])->assertCreated()->assertJsonPath('user.name', 'Ana');
         $this->assertAuthenticated();
 
@@ -50,6 +51,23 @@ class AuthenticationTest extends TestCase
         $this->postJson('/api/login', $credentials)->assertOk();
         $this->assertAuthenticated();
         $this->getJson('/api/me')->assertJsonPath('user.email', $credentials['email']);
+    }
+
+    public function test_registration_requires_explicit_terms_acceptance(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        $input = ['name' => 'Ana', 'email' => 'ana@example.com',
+            'password' => 'Password123', 'password_confirmation' => 'Password123'];
+        foreach ([[], ['terms_accepted' => false], ['terms_accepted' => 'false'], ['terms_accepted' => 0]] as $terms) {
+            $this->postJson('/api/register', [...$input, ...$terms])->assertUnprocessable()
+                ->assertJsonValidationErrors('terms_accepted');
+            $this->assertGuest();
+            $this->assertDatabaseCount('users', 0);
+        }
+        \Illuminate\Support\Facades\Notification::assertNothingSent();
+        $this->postJson('/api/register', [...$input, 'terms_accepted' => true])->assertCreated();
+        $this->assertAuthenticated();
+        $this->assertDatabaseCount('users', 1);
     }
 
     public function test_guest_cannot_search_or_logout(): void

@@ -32,6 +32,7 @@ class AdminAccessTest extends TestCase
             'name' => 'Usuario', 'email' => 'normal@example.com',
             'password' => 'password123', 'password_confirmation' => 'password123',
             'is_admin' => true, 'is_active' => false,
+            'terms_accepted' => true,
         ])->assertCreated()->assertJsonPath('user.is_admin', false);
         $user = User::where('email', 'normal@example.com')->firstOrFail();
         $this->assertFalse($user->is_admin);

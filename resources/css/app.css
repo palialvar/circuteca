@@ -374,6 +374,7 @@ a {
 /* Nav y contenido comparten los mismos límites a ambos lados. */
 :root #app .site-header-content,
 :root #app .admin-header-content,
+:root #app .app-footer-content,
 :root #app .release-banner-container,
 :root #app > main.container,
 :root #app .admin-content {

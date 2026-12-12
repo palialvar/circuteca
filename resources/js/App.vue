@@ -2,6 +2,7 @@
 import { RouterView } from 'vue-router';
 import GlobalHeader from './components/GlobalHeader.vue';
 import ReleaseBanner from './components/ReleaseBanner.vue';
+import AppFooter from './components/AppFooter.vue';
 import {
     getAuthState,
     logout,
@@ -14,6 +15,7 @@ export default {
     components: {
         GlobalHeader,
         ReleaseBanner,
+        AppFooter,
         RouterView,
     },
 
@@ -128,4 +130,5 @@ export default {
             />
         </RouterView>
     </main>
+    <AppFooter v-if="currentUser && !$route.meta.adminArea && $route.name !== 'about'" />
 </template>

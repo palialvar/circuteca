@@ -47,6 +47,7 @@ class SubscriberTest extends TestCase
             'name' => 'Usuario común', 'email' => 'usuario@example.com',
             'password' => 'Password123', 'password_confirmation' => 'Password123',
             'is_subscriber' => true,
+            'terms_accepted' => true,
         ])->assertCreated()->assertJsonPath('user.is_subscriber', false);
         $user = User::where('email', 'usuario@example.com')->firstOrFail();
         Notification::assertSentTo($user, WelcomeNotification::class);

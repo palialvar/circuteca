@@ -27,9 +27,11 @@ export default {
 
 <template>
     <p v-if="!items.length" role="status">
-        {{ kind === 'library'
-            ? 'Todavía no agregaste libros a tu biblioteca.'
-            : 'Tu Wishlist está vacía.' }}
+        <template v-if="kind === 'library'">Todavía no agregaste libros a tu biblioteca.</template>
+        <template v-else>
+            <span class="wishlist-empty-desktop">Tu Wishlist está vacía.</span>
+            <span class="wishlist-empty-mobile">Toca el botón "+" para agregar libros a tu lista de libros que quisieras tener.</span>
+        </template>
     </p>
 
     <ul
@@ -66,6 +68,18 @@ export default {
 </template>
 
 <style scoped>
+.wishlist-empty-mobile { display: none; }
+
+@media (max-width: 991px) {
+    .wishlist-empty-desktop { display: none; }
+    .wishlist-empty-mobile {
+        display: block;
+        text-align: left;
+        font-size: calc(1em + 3pt);
+        line-height: 1.4;
+    }
+}
+
 .library-list,
 .wishlist-list {
     display: grid;

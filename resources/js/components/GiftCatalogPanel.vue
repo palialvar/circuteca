@@ -146,7 +146,7 @@ export default {
 <template>
         <div class="catalog-layout">
             <aside class="catalog-search" aria-labelledby="gift-search-title">
-                <component :is="nested ? 'h3' : 'h2'" id="gift-search-title" class="catalog-search-title">Buscar un libro</component>
+                <component :is="nested ? 'h3' : 'h2'" id="gift-search-title" class="catalog-search-title">Buscar un libro en el Catálogo Público</component>
                 <PublicGiftSearchForm
                     ref="searchForm"
                     v-model="query"

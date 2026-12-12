@@ -18,6 +18,7 @@ class RequestNormalizationTest extends TestCase
 
         $this->postJson('/api/register', [
             'name' => '  Ana  ',
+            'terms_accepted' => true,
             'email' => '  ANA@EXAMPLE.COM  ',
             'password' => $password,
             'password_confirmation' => $password,

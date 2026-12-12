@@ -31,6 +31,7 @@ class RegisterController extends Controller
             'name' => ['bail', 'required', 'string', 'max:100', new UniqueUsername],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'regex:/[0-9]/', 'confirmed'],
+            'terms_accepted' => ['accepted'],
         ], [
             'name.required' => 'El nombre es obligatorio.',
             'name.string' => 'El nombre debe ser texto.',
@@ -44,10 +45,15 @@ class RegisterController extends Controller
             'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
             'password.regex' => 'La contraseña debe incluir al menos un número.',
             'password.confirmed' => 'Las contraseñas no coinciden.',
+            'terms_accepted.accepted' => 'Debés aceptar los Términos y Condiciones para crear tu cuenta.',
         ]);
 
         try {
-            $user = User::create($input);
+            $user = User::create([
+                'name' => $input['name'],
+                'email' => $input['email'],
+                'password' => $input['password'],
+            ]);
         } catch (UniqueConstraintViolationException $exception) {
             $field = str_contains($exception->getMessage(), 'name_key') ? 'name' : 'email';
             throw ValidationException::withMessages([
