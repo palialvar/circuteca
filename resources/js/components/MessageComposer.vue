@@ -66,8 +66,11 @@ export default {
             <p v-if="error" id="chat-message-error" class="invalid-feedback d-block" role="alert">{{ error }}</p>
             <small id="chat-message-help">Hasta 2000 caracteres. Enter envía; Shift + Enter agrega una línea.</small>
             <input ref="imageInput" type="file" accept="image/jpeg,image/png,image/webp" class="visually-hidden" tabindex="-1" aria-label="Seleccionar imagen para el mensaje" :disabled="disabled || sending" @change="selectImage">
-            <button type="button" class="btn btn-outline-primary attach-button" :disabled="disabled || sending" @click="$refs.imageInput.click()">Adjuntar imagen</button>
-            <small>Una imagen JPG, PNG o WebP de hasta 8 MB. Se reduce automáticamente.</small>
+            <div class="attachment-controls">
+                <button type="button" class="btn btn-outline-primary attach-button" :disabled="disabled || sending"
+                    aria-describedby="chat-attachment-help" @click="$refs.imageInput.click()">Adjuntar imagen</button>
+                <small id="chat-attachment-help" class="attachment-help">Una imagen JPG, PNG o WebP de hasta 8 MB. Se reduce automáticamente.</small>
+            </div>
             <p v-if="attachmentError" class="invalid-feedback d-block" role="alert">{{ attachmentError }}</p>
             <div v-if="attachment" class="attachment-preview">
                 <img :src="previewUrl" alt="Vista previa de la imagen adjunta" width="80" height="64">
@@ -96,5 +99,14 @@ small { display: block; margin-top: 6px; font-size: 12px; }
     .message-composer { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; padding: 14px; }
     .message-composer .btn { margin-left: auto; }
     .message-composer > button[type="submit"] { grid-column: 1; grid-row: 3; }
+    .attachment-controls {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+    }
+    .attachment-controls .attach-button { margin: 0; }
+    .attachment-controls .attachment-help { min-width: 0; margin: 0; line-height: 1.3; }
 }
 </style>

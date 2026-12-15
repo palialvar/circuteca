@@ -34,6 +34,22 @@ html {
     scrollbar-gutter: stable;
 }
 
+/* Lleva el footer al pie en páginas cortas y deja crecer el contenido en las largas. */
+#app:has(> .app-footer) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+#app:has(> .app-footer) > main {
+    flex: 1 0 auto;
+}
+
+#app:has(> .app-footer) > :is(.site-header, .release-banner-container, .app-footer) {
+    flex-shrink: 0;
+}
+
 /* Solo los scrolls internos personalizados; la página conserva la barra del navegador. */
 .component-scrollbar {
     scrollbar-width: thin;
