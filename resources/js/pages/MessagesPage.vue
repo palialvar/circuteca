@@ -32,7 +32,7 @@ export default {
         },
     },
     watch: {
-        '$route.query.user'() {
+        '$route.fullPath'() {
             this.openRequestedChat();
         },
     },
@@ -59,7 +59,11 @@ export default {
             if (typeof value !== 'string' || !/^[1-9]\d*$/.test(value)) return;
             const userId = Number(value);
             if (!Number.isSafeInteger(userId) || userId === this.userId) return;
-            await this.startChat({ id: userId });
+            const book = this.$route.query.book;
+            const initialMessage = typeof book === 'string' && book.trim()
+                ? 'Hola! Te escribo porque me interesa el libro ' + book.trim()
+                : '';
+            await this.startChat({ id: userId }, initialMessage);
         },
         async reportProblem() {
             if (this.starting) return;
@@ -136,7 +140,7 @@ export default {
                 }
             }
         },
-        async startChat(person) {
+        async startChat(person, initialMessage = '') {
             if (this.starting) return;
             this.starting = true;
             this.startError = '';
@@ -144,7 +148,13 @@ export default {
                 const result = await startConversation(person.id);
                 if (this.disposed) return;
                 await this.openConversation(result.conversation);
+                if (this.disposed) return;
+                if (initialMessage && !this.drafts[result.conversation.id]?.trim()) {
+                    this.drafts[result.conversation.id] = initialMessage;
+                }
                 await this.loadConversations(1);
+                await this.$nextTick();
+                this.$refs.thread?.focusComposer();
             } catch (error) {
                 if (!this.disposed) this.startError = error.errors?.user_id?.[0] ?? error.message;
             } finally {

@@ -285,10 +285,10 @@ try {
         await writeFile(path.join(output, 'wishlist-gifts-' + width + '.png'), Buffer.from(screenshot.data, 'base64'));
         console.log(width + 'px: Wishlist con tres libros visibles, scroll y catálogo con búsqueda correctos.');
     }
-    assert.equal(await evaluate("document.querySelector('.wishlist-gifts a[href=\"/mensajes?user=2\"]')"), null,
+    assert.equal(await evaluate("document.querySelector('.wishlist-gifts a[href^=\"/mensajes?user=2\"]')"), null,
         'No se ofrece el chat antes de solicitar el regalo.');
     await evaluate("document.querySelector('.wishlist-gifts .gift-actions button').click()");
-    await until("document.querySelector('.wishlist-gifts a[href=\"/mensajes?user=2\"]') !== null");
+    await until("document.querySelector('.wishlist-gifts a[href^=\"/mensajes?user=2\"]') !== null");
     await command('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await pause(300);
     assert.ok(await evaluate(`(() => {
@@ -297,15 +297,28 @@ try {
         return link.left >= state.right && Math.abs((link.top + link.height / 2) - (state.top + state.height / 2)) < 2;
     })()`), 'En desktop el chat está a la derecha de Tu reserva.');
     const messageCount = messages.length;
-    await command('Page.navigate', { url: origin + '/' });
-    await until("document.querySelector('.gift-catalog a[href=\"/mensajes?user=2\"]') !== null");
-    assert.equal(await evaluate("document.querySelector('.gift-catalog .gift-reserved').textContent"), 'Tu reserva');
-    console.log('Inicio y Wishlist muestran Enviar mensaje para la misma reserva.');
-    await evaluate("document.querySelector('.gift-catalog a[href=\"/mensajes?user=2\"]').click()");
-    await until("document.querySelector('.conversation-header h2')?.textContent.includes('Ana') && document.querySelectorAll('.message-bubble').length > 0");
-    assert.equal(messages.length, messageCount, 'Abrir el chat del propietario no envía mensajes automáticamente.');
-    assert.equal(await evaluate("location.pathname + location.search"), '/mensajes?user=2');
-    console.log('Enviar mensaje desde el catálogo abre la conversación del propietario.');
+    const expectedDraft = 'Hola! Te escribo porque me interesa el libro Un libro para regalar';
+    for (const width of [1440, 360]) {
+        await command('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 768 });
+        for (const route of ['/', '/wishlist']) {
+            await command('Page.navigate', { url: origin + route });
+            await until("document.querySelector('.gift-actions a[href^=\"/mensajes?user=2\"]') !== null");
+            assert.equal(await evaluate("new URL(document.querySelector('.gift-actions a').href).searchParams.get('book')"), 'Un libro para regalar');
+            await evaluate("document.querySelector('.gift-actions a').click()");
+            await until("document.querySelector('.conversation-header h2')?.textContent.includes('Ana') && document.querySelector('#chat-message')?.value.startsWith('Hola!')");
+            assert.equal(await evaluate("document.querySelector('#chat-message').value"), expectedDraft);
+            assert.equal(messages.length, messageCount, 'Abrir el chat prepara el borrador sin enviarlo.');
+            await evaluate("const input=document.querySelector('#chat-message'); input.value='Quisiera coordinar la entrega'; input.dispatchEvent(new Event('input',{bubbles:true}));");
+            if (width < 768) await evaluate("document.querySelector('.back-button').click()");
+            await evaluate("document.querySelectorAll('.chat-list[aria-label] .chat-option')[1].click()");
+            await until("document.querySelector('.conversation-header h2')?.textContent.includes('Bruno')");
+            if (width < 768) await evaluate("document.querySelector('.back-button').click()");
+            await evaluate("document.querySelector('.chat-list[aria-label] .chat-option').click()");
+            await until("document.querySelector('#chat-message')?.value === 'Quisiera coordinar la entrega'");
+            assert.equal(messages.length, messageCount, 'Editar y cambiar de conversaci?n conserva el borrador sin enviarlo.');
+            console.log(width + 'px: ' + route + ' abre el chat del propietario con el t?tulo, editable y sin env?o autom?tico.');
+        }
+    }
     assert.deepEqual(errors, []);
     console.log('Reportar Problema abre el chat de soporte sin enviar texto automáticamente.');
     console.log('Envío, conservación del borrador ante error y reintento correctos. Sin errores de JavaScript.');

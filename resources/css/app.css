@@ -217,7 +217,13 @@ button:focus-visible,
 .search-clear-button,
 .search-clear-button:focus-visible,
 .search-icon-button,
-.search-icon-button:focus-visible {
+.search-icon-button:focus-visible,
+.password-toggle,
+.password-toggle:focus-visible,
+.mobile-menu-toggle,
+.mobile-menu-toggle:focus-visible,
+.terms-link,
+.terms-link:focus-visible {
     box-shadow: none;
 }
 

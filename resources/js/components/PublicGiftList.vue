@@ -105,7 +105,7 @@ export default {
                     <span class="button-label">{{ requestingId === item.id ? 'Enviando solicitud...' : 'Solicitar regalo' }}</span>
                 </button>
                 <MessageUserButton v-if="viewerId && item.requested_by_viewer && viewerId !== item.owner.id"
-                    :user-id="item.owner.id" :disabled="disabled || requestingId !== null" />
+                    :user-id="item.owner.id" :book-title="item.book.title" :disabled="disabled || requestingId !== null" />
             </div>
         </li>
     </ul>

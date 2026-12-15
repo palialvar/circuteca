@@ -6,6 +6,7 @@ export default {
     components: { RouterLink },
     props: {
         userId: { type: Number, required: true },
+        bookTitle: { type: String, default: '' },
         disabled: { type: Boolean, default: false },
     },
 };
@@ -13,7 +14,7 @@ export default {
 
 <template>
     <RouterLink
-        :to="{ name: 'messages', query: { user: String(userId) } }"
+        :to="{ name: 'messages', query: { user: String(userId), ...(bookTitle ? { book: bookTitle } : {}) } }"
         class="btn btn-outline-primary"
         :aria-disabled="disabled ? 'true' : undefined"
         @click="disabled && $event.preventDefault()"
