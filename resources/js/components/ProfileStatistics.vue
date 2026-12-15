@@ -83,8 +83,9 @@ h2 {
 }
 
 .profile-statistics dd img {
-    width: 32px;
-    height: 36px;
+    width: auto;
+    height: 0.72em;
+    height: 1cap;
     object-fit: contain;
     flex-shrink: 0;
 }
@@ -99,6 +100,5 @@ h2 {
     }
 
     .profile-statistics dd { font-size: 28px; gap: 6px; }
-    .profile-statistics dd img { width: 24px; height: 30px; }
 }
 </style>

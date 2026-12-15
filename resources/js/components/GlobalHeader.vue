@@ -553,6 +553,10 @@ export default {
 }
 
 .header-install :deep(.btn) {
+    --bs-btn-color: var(--circuteca-paper);
+    --bs-btn-hover-color: var(--circuteca-paper);
+    --bs-btn-active-color: var(--circuteca-paper);
+    --bs-btn-disabled-color: var(--circuteca-paper);
     --bs-btn-bg: var(--circuteca-lilac);
     --bs-btn-border-color: var(--circuteca-lilac);
     --bs-btn-hover-bg: var(--circuteca-lilac);
