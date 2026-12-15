@@ -73,7 +73,7 @@ export default {
                 <button
                     v-if="canClear"
                     type="button"
-                    class="btn btn-outline-secondary"
+                    class="btn btn-outline-secondary search-clear-button"
                     aria-label="Limpiar búsqueda de regalos"
                     title="Limpiar búsqueda"
                     :disabled="disabled || loading || !canClear"
@@ -104,6 +104,7 @@ export default {
 
 <style scoped>
 .search-controls {
+    box-shadow: var(--circuteca-control-shadow);
     display: flex;
     align-items: stretch;
     min-height: 44px;
@@ -129,10 +130,10 @@ export default {
 .input-group .btn {
     border: 0;
     background: transparent;
-    box-shadow: none;
 }
 
 .form-control {
+    box-shadow: none;
     min-width: 0;
     padding-inline: 10px;
     border-radius: 10px 0 0 10px;

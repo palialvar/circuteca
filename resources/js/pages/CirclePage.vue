@@ -697,9 +697,8 @@ export default {
 
     .circle-requests-grid :deep(.request-status-filter .form-label) {
         display: block;
-        margin-bottom: 2px;
         font-size: 20px;
-        line-height: 50px;
+        line-height: 1.5;
     }
 
     .circle-requests-grid :deep(.request-status-filter .form-select) {

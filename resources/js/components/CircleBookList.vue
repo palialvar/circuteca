@@ -192,7 +192,7 @@ export default {
     box-sizing: border-box;
     display: grid;
     grid-template-columns: 75px minmax(0, 1fr) auto;
-    align-items: center;
+    align-items: start;
     gap: 16px 20px;
     width: 100%;
     max-width: 100%;
@@ -220,6 +220,7 @@ export default {
     width: 100%;
     height: 100%;
     object-fit: contain;
+    object-position: center top;
     filter: drop-shadow(3px 3px 3px rgb(0 0 0 / 20%));
 }
 
@@ -251,6 +252,7 @@ export default {
 
 .availability-actions {
     display: flex;
+    align-self: center;
     flex-wrap: wrap;
     align-items: center;
     justify-content: flex-end;

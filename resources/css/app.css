@@ -15,6 +15,8 @@
     --circuteca-content-gutter: 51px;
     --circuteca-search-title-size: 1.75rem;
     --circuteca-search-label-size: 1rem;
+    --circuteca-label-control-gap: 8px;
+    --circuteca-control-shadow: 4px 4px 4px rgb(0 0 0 / 25%);
     --circuteca-scrollbar-size: 10px;
     --bs-body-font-family: 'Nunito Sans', sans-serif;
     --bs-body-bg: var(--circuteca-paper);
@@ -27,6 +29,12 @@
     --bs-link-hover-color: var(--circuteca-green-hover);
     --bs-link-hover-color-rgb: 61, 78, 36;
     --bs-focus-ring-color: rgb(74 94 45 / 25%);
+}
+
+/* Separación compartida entre etiquetas superiores y sus controles. */
+.form-label {
+    display: block;
+    margin-bottom: var(--circuteca-label-control-gap);
 }
 
 /* Conserva el ancho disponible al navegar entre pantallas de distinta altura. */
@@ -194,6 +202,28 @@ form[novalidate] .search-controls:has([aria-invalid='true']):focus-within {
     .brand-logo {
         width: 160px;
     }
+}
+
+button,
+.btn {
+    box-shadow: var(--circuteca-control-shadow);
+}
+
+button:focus-visible,
+.btn:focus-visible {
+    box-shadow: var(--circuteca-control-shadow), 0 0 0 3px rgb(74 94 45 / 25%);
+}
+
+.search-clear-button,
+.search-clear-button:focus-visible,
+.search-icon-button,
+.search-icon-button:focus-visible {
+    box-shadow: none;
+}
+
+.search-clear-button:focus-visible {
+    outline: 2px solid var(--circuteca-green);
+    outline-offset: -2px;
 }
 
 .btn {

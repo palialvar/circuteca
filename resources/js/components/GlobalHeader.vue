@@ -307,10 +307,15 @@ export default {
         align-items: flex-end;
     }
 
+    /* Compensa el margen inferior del imagotipo para centrar su texto con la nav. */
+    .brand-link {
+        padding-bottom: 5px;
+    }
+
     .header-menu,
     .header-account,
     .global-nav {
-        align-items: flex-end;
+        align-items: last baseline;
     }
 
     .global-nav-link {
@@ -547,6 +552,14 @@ export default {
     max-width: 100%;
 }
 
+.header-install :deep(.btn) {
+    --bs-btn-bg: var(--circuteca-lilac);
+    --bs-btn-border-color: var(--circuteca-lilac);
+    --bs-btn-hover-bg: var(--circuteca-lilac);
+    --bs-btn-hover-border-color: var(--circuteca-green);
+    --bs-btn-active-bg: var(--circuteca-lilac);
+}
+
 .header-tools {
     display: flex;
     flex-direction: column;
@@ -580,7 +593,22 @@ export default {
 
 @media (min-width: 992px) {
     .header-identity {
-        align-items: flex-end;
+        position: relative;
+        align-items: center;
+        min-height: 32px;
+        padding-inline-start: 40px;
+    }
+
+    .header-avatar {
+        position: absolute;
+        inset-inline-start: 0;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .header-tools,
+    .header-install {
+        baseline-source: last;
     }
 }
 

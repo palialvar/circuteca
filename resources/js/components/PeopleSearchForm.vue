@@ -48,7 +48,7 @@ export default {
                 <button
                     v-if="canClear"
                     type="button"
-                    class="btn btn-outline-secondary"
+                    class="btn btn-outline-secondary search-clear-button"
                     aria-label="Limpiar búsqueda de personas"
                     title="Limpiar búsqueda"
                     :disabled="disabled || loading || !canClear"
@@ -84,6 +84,7 @@ export default {
 }
 
 .search-controls {
+    box-shadow: var(--circuteca-control-shadow);
     display: flex;
     min-height: 44px;
     border: 1px solid var(--circuteca-green);
@@ -104,10 +105,10 @@ export default {
 .input-group .btn {
     border: 0;
     background: transparent;
-    box-shadow: none;
 }
 
 .form-control {
+    box-shadow: none;
     min-width: 0;
     padding-inline: 10px;
     border-radius: 10px 0 0 10px;

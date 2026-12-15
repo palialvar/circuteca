@@ -292,7 +292,7 @@ export default {
             <div class="availability-control">
                 <label
                     :for="'availability-status-' + item.id"
-                    class="control-label"
+                    class="form-label control-label"
                 >
                     Estado:
                 </label>
@@ -450,7 +450,7 @@ export default {
     display: grid;
     grid-template-columns: 75px minmax(0, 1fr);
     gap: 15px;
-    align-items: center;
+    align-items: start;
     min-width: 0;
 }
 
@@ -467,6 +467,7 @@ export default {
     width: 100%;
     height: 100%;
     object-fit: contain;
+    object-position: center top;
     filter: drop-shadow(4px 4px 4px rgb(0 0 0 / 25%));
 }
 
@@ -504,7 +505,7 @@ export default {
     grid-column: 3;
     grid-row: 1;
     min-width: 0;
-    margin-top: 37px;
+    margin-top: calc(25px + var(--circuteca-label-control-gap));
 }
 
 .availability-control {
@@ -515,7 +516,6 @@ export default {
 
 .control-label {
     display: block;
-    margin-bottom: 12px;
     font-size: 18px;
     font-weight: 600;
     line-height: 25px;
@@ -524,11 +524,11 @@ export default {
 .rating-control {
     grid-column: 4;
     grid-row: 1;
-    margin-top: 37px;
+    margin-top: calc(25px + var(--circuteca-label-control-gap));
 }
 
 .card-content :deep(.wrapping-status-select) {
-    box-shadow: 4px 4px 4px rgb(0 0 0 / 25%);
+    box-shadow: var(--circuteca-control-shadow);
     min-height: 36px;
     padding: 6px 25px 6px 6px;
     font-size: 16px;
@@ -591,7 +591,7 @@ export default {
 .remove-button {
     grid-column: 5;
     grid-row: 1;
-    margin-top: 35px;
+    margin-top: calc(23px + var(--circuteca-label-control-gap));
     margin-left: 30px;
     width: 40px;
     height: 40px;
@@ -653,6 +653,7 @@ export default {
 
     .card-content {
         grid-template-columns: 75px minmax(0, 1fr) 79px 28px;
+        grid-template-rows: min-content minmax(0, 1fr) auto auto;
         grid-template-areas:
             'cover title title title'
             'cover author author remove'
@@ -673,6 +674,7 @@ export default {
 
     .book-title {
         grid-area: title;
+        align-self: start;
         margin: 0 0 0 16px;
         font-size: 20px;
         min-width: 0;
@@ -716,7 +718,7 @@ export default {
         grid-area: reading;
         width: 100%;
         align-self: start;
-        margin-top: 38px;
+        margin-top: calc(26px + var(--circuteca-label-control-gap));
     }
 
     .availability-control {
@@ -730,7 +732,6 @@ export default {
     .control-label {
         font-size: 16px;
         line-height: 22px;
-        margin-bottom: 12px;
     }
 
 }

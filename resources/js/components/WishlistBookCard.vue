@@ -56,11 +56,12 @@ export default {
             <img v-else src="/no-cover.png" alt="Sin portada" loading="lazy">
         </div>
 
-        <h2 :id="'wishlist-book-title-' + item.id" class="book-title">
-            {{ bookDetails.title }}
-        </h2>
-
-        <p class="book-author">{{ authorNamesText }}</p>
+        <div class="book-info">
+            <h2 :id="'wishlist-book-title-' + item.id" class="book-title">
+                {{ bookDetails.title }}
+            </h2>
+            <p class="book-author">{{ authorNamesText }}</p>
+        </div>
 
         <button
             type="button"
@@ -88,11 +89,9 @@ export default {
     max-width: 100%;
     display: grid;
     grid-template-columns: 75px minmax(0, 1fr) 44px;
-    grid-template-areas:
-        "cover title title"
-        "cover author remove";
+    grid-template-areas: "cover info remove";
     gap: 12px 20px;
-    align-items: center;
+    align-items: start;
     min-width: 0;
     min-height: 156px;
     padding: 20px;
@@ -114,13 +113,18 @@ export default {
     width: 100%;
     height: 100%;
     object-fit: contain;
+    object-position: center top;
     filter: drop-shadow(3px 3px 3px rgb(0 0 0 / 20%));
 }
 
-.book-title {
-    grid-area: title;
+.book-info {
+    grid-area: info;
     min-width: 0;
-    margin: 0;
+}
+
+.book-title {
+    min-width: 0;
+    margin: 0 0 12px;
     font-size: 1.125rem;
     font-weight: 600;
     line-height: 1.35;
@@ -128,7 +132,6 @@ export default {
 }
 
 .book-author {
-    grid-area: author;
     min-width: 0;
     margin: 0;
     font-size: 0.9rem;
@@ -169,6 +172,12 @@ export default {
 .remove-button:disabled {
     opacity: 0.45;
     cursor: not-allowed;
+}
+
+@media (min-width: 992px) {
+    .remove-button {
+        margin-top: calc(21px + var(--circuteca-label-control-gap));
+    }
 }
 
 @media (max-width: 575px) {

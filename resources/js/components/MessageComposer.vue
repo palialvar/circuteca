@@ -85,7 +85,7 @@ export default {
 </template>
 
 <style scoped>
-.message-composer { flex-shrink: 0; max-height: 55%; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); align-items: start; gap: 8px 16px; padding: 20px; border-top: 1px solid var(--circuteca-border); }
+.message-composer { flex-shrink: 0; max-height: 55%; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); align-items: start; gap: var(--circuteca-label-control-gap) 16px; padding: 20px; border-top: 1px solid var(--circuteca-border); }
 .message-label { grid-column: 1; grid-row: 1; margin: 0; }
 .message-input { grid-column: 1; grid-row: 2; min-width: 0; min-height: 0; max-height: 100%; overflow-y: auto; }
 .message-composer > button[type="submit"] { grid-column: 2; grid-row: 2; align-self: start; margin-top: 0; }
@@ -96,7 +96,7 @@ small { display: block; margin-top: 6px; font-size: 12px; }
 .attachment-preview img { object-fit: contain; border-radius: 6px; }
 .attachment-preview span { overflow-wrap: anywhere; font-size: 12px; }
 @media (max-width: 575px) {
-    .message-composer { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; padding: 14px; }
+    .message-composer { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--circuteca-label-control-gap) 10px; padding: 14px; }
     .message-composer .btn { margin-left: auto; }
     .message-composer > button[type="submit"] { grid-column: 1; grid-row: 3; }
     .attachment-controls {

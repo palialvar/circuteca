@@ -81,7 +81,7 @@ export default {
             <div class="evolution-heading">
                 <h2 id="evolution-title">Evolución de Circuteca</h2>
                 <div class="period-field">
-                    <label for="dashboard-period">Período</label>
+                    <label for="dashboard-period" class="form-label">Período</label>
                     <select id="dashboard-period" v-model="period" class="form-select" :disabled="loading" @change="load">
                         <option value="30">Últimos 30 días</option>
                         <option value="90">Últimos 90 días</option>
@@ -110,7 +110,7 @@ dd { margin: 6px 0 0; font-size: 1.6rem; color: var(--circuteca-green); font-wei
 .evolution-section { margin-top: 32px; }
 .evolution-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
 .evolution-heading h2 { font-size: 26px; font-weight: 700; margin: 0; }
-.period-field { display: grid; gap: 6px; }
+.period-field { display: grid; }
 .evolution-note { font-size: 14px; }
 .evolution-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .circulation-chart { grid-column: 1 / -1; }

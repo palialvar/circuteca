@@ -43,6 +43,6 @@ export default {
     border-radius: 50%;
     background: var(--circuteca-paper);
     color: var(--circuteca-green);
-    box-shadow: 0 2px 4px #0003;
+    box-shadow: var(--circuteca-control-shadow);
 }
 </style>

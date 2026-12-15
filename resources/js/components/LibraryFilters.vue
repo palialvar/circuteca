@@ -231,7 +231,6 @@ export default {
 }
 
 .filter-field .form-label {
-    margin-bottom: 0;
     font-size: 16px;
     font-weight: 700;
 }

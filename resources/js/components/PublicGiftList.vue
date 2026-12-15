@@ -121,7 +121,7 @@ export default {
     display: grid;
     grid-template-columns: 75px minmax(0, 1fr) auto;
     grid-template-areas: 'cover info status';
-    align-items: center;
+    align-items: start;
     gap: 12px 20px;
     padding: 24px;
     border-radius: 10px;
@@ -144,6 +144,7 @@ export default {
     width: 100%;
     height: 100%;
     object-fit: contain;
+    object-position: center top;
     filter: drop-shadow(4px 4px 4px rgb(0 0 0 / 25%));
 }
 
@@ -182,6 +183,7 @@ export default {
 
 .gift-actions {
     grid-area: status;
+    align-self: center;
     display: grid;
     justify-items: end;
     gap: 10px;

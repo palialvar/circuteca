@@ -109,7 +109,7 @@ export default {
                     <input :id="idPrefix + '-query'" ref="input" v-model="query" class="form-control" required
                         minlength="2" maxlength="200" :disabled="disabled || loading"
                         :aria-invalid="Boolean(errors.q?.length)" :aria-describedby="idPrefix + '-error'">
-                    <button type="button" class="btn btn-outline-secondary"
+                    <button type="button" class="btn btn-outline-secondary search-clear-button"
                         v-if="!compact || query || searched || error"
                         aria-label="Limpiar búsqueda" title="Limpiar búsqueda"
                         :disabled="disabled || loading || (!query && !searched && !error)"
@@ -159,6 +159,7 @@ export default {
 }
 
 .compact-search .search-controls {
+    box-shadow: var(--circuteca-control-shadow);
     gap: 0 !important;
     min-height: 44px;
     border: 1px solid var(--circuteca-green);
@@ -179,10 +180,10 @@ export default {
 .compact-search .input-group .btn {
     border: 0;
     background: transparent;
-    box-shadow: none;
 }
 
 .compact-search .form-control {
+    box-shadow: none;
     padding-inline: 10px;
     border-radius: 10px 0 0 10px;
 }

@@ -59,8 +59,10 @@ export default {
         <form novalidate class="mt-3" @submit.prevent="publish">
             <label :for="`comment-body-${postId}`" class="form-label">Tu comentario</label>
             <textarea :id="`comment-body-${postId}`" v-model="body" rows="2" maxlength="2000" class="form-control" :disabled="saving" :aria-invalid="!!fieldError" :aria-describedby="`comment-error-${postId}`" />
-            <p :id="`comment-error-${postId}`" class="text-danger" aria-live="polite">{{ fieldError }}</p>
-            <button type="submit" class="btn btn-primary" :disabled="saving || loading"><span class="button-label">{{ saving ? 'Enviando…' : 'Comentar' }}</span></button>
+            <p :id="`comment-error-${postId}`" class="text-danger mb-0" aria-live="polite">{{ fieldError }}</p>
+            <div class="d-flex justify-content-end mt-3">
+                <button type="submit" class="btn btn-primary" :disabled="saving || loading"><span class="button-label">{{ saving ? 'Enviando…' : 'Comentar' }}</span></button>
+            </div>
         </form>
     </section>
 </template>
