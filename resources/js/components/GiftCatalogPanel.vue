@@ -235,6 +235,8 @@ export default {
 
 <style scoped>
 .catalog-layout {
+    --catalog-count-line-height: 21px;
+    --catalog-count-spacing: 20px;
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(280px, 3fr);
     grid-template-areas: 'results search';
@@ -245,6 +247,7 @@ export default {
 .catalog-search {
     grid-area: search;
     min-width: 0;
+    margin-top: calc(var(--catalog-count-line-height) + var(--catalog-count-spacing));
 }
 
 .catalog-search-title {
@@ -277,7 +280,8 @@ export default {
 }
 
 .catalog-results-count {
-    margin-bottom: 20px;
+    line-height: var(--catalog-count-line-height);
+    margin-bottom: var(--catalog-count-spacing);
 }
 
 .catalog-layout :deep(.btn) {
@@ -291,6 +295,10 @@ export default {
 }
 
 @media (max-width: 991px) {
+    .catalog-search {
+        margin-top: 0;
+    }
+
     .catalog-layout {
         grid-template-columns: minmax(0, 1fr);
         grid-template-areas: 'search' 'results';

@@ -223,7 +223,13 @@ button:focus-visible,
 .mobile-menu-toggle,
 .mobile-menu-toggle:focus-visible,
 .terms-link,
-.terms-link:focus-visible {
+.terms-link:focus-visible,
+.app-footer-content button,
+.app-footer-content button:focus-visible,
+.footer-legal button,
+.footer-legal button:focus-visible,
+.release-banner-close,
+.release-banner-close:focus-visible {
     box-shadow: none;
 }
 

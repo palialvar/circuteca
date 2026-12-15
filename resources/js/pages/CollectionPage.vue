@@ -400,18 +400,19 @@ export default {
         </header>
 
         <div class="collection-layout library-layout">
+            <LibraryFilters
+                v-if="currentCollection === 'library' && loaded"
+                :authors="filterOptions.authors"
+                :genres="filterOptions.genres"
+                :has-without-genre="filterOptions.has_without_genre"
+                :author="filters.author"
+                :genre="filters.genre"
+                :without-genre="filters.withoutGenre"
+                :disabled="isCollectionBusy"
+                @change="changeFilters"
+            />
+
             <div class="collection-content">
-                <LibraryFilters
-                    v-if="currentCollection === 'library' && loaded"
-                    :authors="filterOptions.authors"
-                    :genres="filterOptions.genres"
-                    :has-without-genre="filterOptions.has_without_genre"
-                    :author="filters.author"
-                    :genre="filters.genre"
-                    :without-genre="filters.withoutGenre"
-                    :disabled="isCollectionBusy"
-                    @change="changeFilters"
-                />
 
                 <div
                     v-if="notice"
@@ -757,8 +758,26 @@ export default {
     padding-right: 20px;
 }
 
-.library-page :deep(.add-book-sidebar) {
-    padding-top: 15px;
+@media (min-width: 992px) {
+    .collection-page.library-page .library-layout {
+        row-gap: 0;
+    }
+
+    .library-page :deep(.library-filters) {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .library-page .collection-content {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .library-page :deep(.add-book-sidebar) {
+        grid-column: 2;
+        grid-row: 2;
+        padding-top: 0;
+    }
 }
 
 @media (min-width: 992px) and (max-width: 1279px) {
