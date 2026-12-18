@@ -81,6 +81,7 @@ export default {
                         <span>Buscar un libro por título o ISBN</span>
                         <span class="demo-search-input"><img src="/landing/search.png" alt="" width="26" height="25" loading="lazy"></span>
                     </div>
+                    <span class="btn btn-outline-primary demo-scan-button">Escanear ISBN</span>
                     <span class="demo-or">O</span>
                     <span class="btn btn-primary demo-manual-button"><span class="button-label">Carga manual</span></span>
                 </div>
@@ -170,12 +171,14 @@ export default {
     padding: 11px 22px;
 }
 .demo-manual-button { cursor: default; pointer-events: none; }
+.demo-scan-button { cursor: default; pointer-events: none; }
 .landing-sections { display: grid; gap: var(--landing-section-gap); padding: 0 var(--landing-gutter) 95px; }
-.library-demo { max-width: 437px; min-height: 215px; margin: 16px auto 0; padding: 15px 35px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; box-shadow: var(--landing-shadow); }
+.library-demo { max-width: 437px; height: 215px; min-height: 215px; margin: 16px auto 0; padding: 12px 28px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; box-shadow: var(--landing-shadow); }
 .demo-panel { background: var(--circuteca-surface); border-radius: 20px; }
-.demo-search-link { display: grid; gap: 10px; width: 100%; max-width: 342px; font-size: 18px; color: var(--circuteca-text); text-decoration: none; text-align: center; }
-.demo-search-input { display: flex; height: 38px; width: 100%; align-items: center; justify-content: flex-end; padding-right: 9px; border: 1px solid var(--circuteca-green); border-radius: 10px; background: var(--circuteca-paper); }
-.demo-or { font-size: 20px; }
+.demo-search-link { display: grid; gap: 8px; width: 100%; font-size: 16px; line-height: 22px; color: var(--circuteca-text); text-decoration: none; text-align: left; }
+.demo-search-input { display: flex; height: 34px; width: 100%; align-items: center; justify-content: flex-end; padding-right: 9px; border: 1px solid var(--circuteca-green); border-radius: 10px; background: var(--circuteca-paper); box-shadow: var(--landing-shadow); }
+.demo-or { font-size: 14px; line-height: 18px; }
+:root .about-page .library-demo .btn { flex: 0 0 auto; min-height: 28px; padding: 3px 10px; font-size: 14px; line-height: 20px; }
 .library-mobile-overlay { display: none; }
 .reading-demo { min-height: 150px; padding: 18px 36px 12px; margin-top: 4px; box-shadow: var(--landing-shadow); }
 .reading-badges { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -278,11 +281,12 @@ export default {
     .landing-sections { padding: 0 var(--landing-gutter) 76px; }
     .landing-sections > :first-child { margin: 0; }
     .library-mobile-overlay { display: block; position: absolute; inset: 14% auto auto 11%; width: 78%; height: 73%; object-fit: cover; border-radius: 10px; }
-    .library-demo { width: calc(100% - 46px); min-height: 185px; max-width: 330px; margin: -8px auto 0; padding: 10px 28px 20px; gap: 8px; border-radius: 10px; }
-    .demo-search-link { font-size: 14px; gap: 5px; }
-    .demo-search-input { height: 30px; }
+    .library-demo { width: calc(100% - 46px); height: 185px; min-height: 185px; max-width: 330px; margin: -8px auto 0; padding: 10px 16px; gap: 6px; border-radius: 10px; }
+    .demo-search-link { font-size: 14px; line-height: 19px; }
+    .demo-search-input { height: 28px; }
     .demo-search-input img { width: 20px; height: 19px; }
-    .demo-or { font-size: 16px; }
+    .demo-or { font-size: 12px; line-height: 16px; }
+    :root .about-page .library-demo .btn { min-height: 24px; padding: 2px 8px; font-size: 12px; line-height: 18px; }
     .reading-demo { min-height: 282px; padding: 52px 32px 20px; margin: 0; }
     .reading-badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 35px; row-gap: 44px; align-items: center; }
     .reading-badges .demo-rating { justify-self: start; }
