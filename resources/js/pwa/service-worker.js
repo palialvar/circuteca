@@ -48,7 +48,7 @@ self.addEventListener('push', event => {
         if (!payload || !Number.isSafeInteger(payload.user_id) || await pushAccount() !== payload.user_id) return;
         await self.registration.showNotification('Circuteca', {
             body: typeof payload.body === 'string' ? payload.body : 'Tenés novedades en Circuteca.',
-            icon: '/icons/icon-192.png', badge: '/icons/icon-192.png',
+            icon: '/icons/icon-192.png', badge: '/icono-notif.png',
             tag: typeof payload.tag === 'string' ? payload.tag : 'circuteca',
             data: { url: pushDestination(payload.url), userId: payload.user_id },
         });

@@ -7,7 +7,7 @@ export function pwaPlugin() {
         name: 'circuteca-pwa',
         apply: 'build',
         async generateBundle(_, bundle) {
-            const publicFiles = ['/offline.html', '/favicon.svg', '/logo.png',
+            const publicFiles = ['/offline.html', '/favicon.svg', '/logo.png', '/icono-notif.png',
                 '/icons/icon-192.png', '/icons/icon-512.png',
                 '/icons/icon-maskable-512.png', '/icons/apple-touch-icon.png'];
             const staticFiles = [...publicFiles, ...Object.keys(bundle)

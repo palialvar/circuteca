@@ -69,6 +69,7 @@ test('push shows a notification only for the account bound to this device, inclu
     assert.equal(restarted.shown.length, 1);
     assert.equal(restarted.shown[0].data.url, 'https://circuteca.test/mensajes?user=2');
     assert.equal(restarted.shown[0].icon, '/icons/icon-192.png');
+    assert.equal(restarted.shown[0].badge, '/icono-notif.png');
     await restarted.push({ user_id: 8, body: 'Otra cuenta', url: '/circulo' });
     assert.equal(restarted.shown.length, 1);
     assert.deepEqual([...first.storage.keys()], ['account']);
