@@ -163,6 +163,10 @@ class FriendshipController extends Controller
                 ]);
             }
 
+            app(\App\Services\PushNotifier::class)->send(
+                $userId === $lowId ? $highId : $lowId, 'circle_request', $friendship->id
+            );
+
             return response()->json([
                 'id' => $friendship->id,
                 'status' => $friendship->status,

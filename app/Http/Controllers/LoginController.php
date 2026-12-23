@@ -34,7 +34,8 @@ class LoginController extends Controller
             'password.string' => 'La contraseña debe ser texto.',
         ]);
 
-        if (! Auth::attempt([...$credentials, 'is_active' => true])) {
+        Auth::guard()->setRememberDuration(60 * 24 * 30);
+        if (! Auth::attempt([...$credentials, 'is_active' => true], true)) {
             throw ValidationException::withMessages([
                 'email' => 'Email o contraseña incorrectos.',
             ]);
@@ -45,6 +46,6 @@ class LoginController extends Controller
         return response()->json([
             'user' => $request->user()->only('id', 'name', 'email', 'is_admin', 'is_subscriber', 'photo_url'),
             'csrf_token' => csrf_token(),
-        ]);
+        ])->header('Cache-Control', 'private, no-store');
     }
 }

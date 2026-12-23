@@ -1,6 +1,7 @@
 <script>
 import { RouterLink } from 'vue-router';
 import CircleBookList from '../components/CircleBookList.vue';
+import PublicGiftSearchForm from '../components/PublicGiftSearchForm.vue';
 import PaginationControls from '../components/PaginationControls.vue';
 import { api } from '../api';
 import { requestBook } from '../services/bookRequests';
@@ -11,6 +12,7 @@ export default {
     components: {
         RouterLink,
         CircleBookList,
+        PublicGiftSearchForm,
         PaginationControls,
     },
 
@@ -23,6 +25,8 @@ export default {
             person: null,
             items: [],
             availability: 'all',
+            query: '',
+            activeQuery: '',
             page: 1,
             requestedPage: 1,
             lastPage: 1,
@@ -48,6 +52,8 @@ export default {
                 this.person = null;
                 this.items = [];
                 this.availability = 'all';
+                this.query = '';
+                this.activeQuery = '';
                 this.page = 1;
                 this.requestedPage = 1;
                 this.lastPage = 1;
@@ -68,6 +74,17 @@ export default {
     },
 
     methods: {
+        search() {
+            if (this.isCircleLibraryBusy) return;
+            this.activeQuery = this.query.trim();
+            this.loadBooks(1);
+        },
+        clearSearch() {
+            if (this.isCircleLibraryBusy) return;
+            this.query = '';
+            this.search();
+            this.$nextTick(() => this.$refs.searchForm?.focusInput());
+        },
         async sendBookRequest(item, type) {
             if (this.isCircleLibraryBusy || item.request_status === 'pending') {
                 return;
@@ -127,6 +144,7 @@ export default {
                     availability: this.availability,
                     page: String(page),
                 });
+                if (this.activeQuery) parameters.set('q', this.activeQuery);
 
                 const response = await api(
                     '/circle/'
@@ -166,33 +184,46 @@ export default {
             Volver a Tu Círculo
         </RouterLink>
 
-        <div class="availability-filter mb-4">
-            <label
-                for="circle-availability"
-                class="form-label"
-            >
-                Disponibilidad
-            </label>
-
-            <select
-                id="circle-availability"
-                v-model="availability"
-                class="form-select"
+        <div class="circle-library-filters">
+            <PublicGiftSearchForm
+                ref="searchForm"
+                v-model="query"
+                id-prefix="circle-library"
+                label="Título o autor"
+                search-label="Buscar en esta biblioteca"
                 :disabled="isCircleLibraryBusy"
-                @change="loadBooks(1)"
-            >
-                <option value="all">
-                    Todos
-                </option>
-                <option value="available_for_loan_and_gift">
-                    Préstamo y Regalo
-                </option>
+                :can-clear="Boolean(query || activeQuery)"
+                @search="search"
+                @clear="clearSearch"
+            />
+            <div class="availability-filter">
+                <label
+                    for="circle-availability"
+                    class="form-label"
+                >
+                    Disponibilidad
+                </label>
 
-                <option value="available_for_loan">
-                    Disponible préstamo
-                </option>
+                <select
+                    id="circle-availability"
+                    v-model="availability"
+                    class="form-select"
+                    :disabled="isCircleLibraryBusy"
+                    @change="loadBooks(1)"
+                >
+                    <option value="all">
+                        Todos
+                    </option>
+                    <option value="available_for_loan_and_gift">
+                        Préstamo y Regalo
+                    </option>
 
-            </select>
+                    <option value="available_for_loan">
+                        Disponible préstamo
+                    </option>
+
+                </select>
+            </div>
         </div>
 
         <div
@@ -232,7 +263,7 @@ export default {
 
         <template v-else-if="loaded">
             <p v-if="!items.length" role="status">
-                {{ availability === 'all'
+                {{ activeQuery ? 'No hay libros que coincidan con esta búsqueda y disponibilidad.' : availability === 'all'
                     ? 'Esta persona no tiene libros visibles en su biblioteca.'
                     : 'No hay libros disponibles con este filtro.' }}
             </p>
@@ -258,6 +289,16 @@ export default {
 </template>
 
 <style scoped>
+.circle-library-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 450px) minmax(0, 320px);
+    align-items: start;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+@media (max-width: 767px) {
+    .circle-library-filters { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}
 .availability-filter {
     width: 320px;
     max-width: 100%;

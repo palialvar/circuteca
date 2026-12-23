@@ -1,4 +1,5 @@
 import { api } from '../api';
+import { getDevicePushEndpoint, clearPushDevice } from './pushDevice';
 
 let state = {
     user: null,
@@ -107,6 +108,9 @@ export function register(input) {
     return send('/register', input);
 }
 
-export function logout() {
-    return send('/logout');
+export async function logout() {
+    const endpoint = await getDevicePushEndpoint().catch(() => null);
+    const result = await send('/logout', endpoint ? { push_endpoint: endpoint } : null);
+    if (result) await clearPushDevice().catch(() => {});
+    return result;
 }

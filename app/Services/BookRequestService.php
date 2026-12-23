@@ -158,6 +158,7 @@ class BookRequestService
             );
 
             $request->owner->notify(new BookRequestReceivedNotification($request->id));
+            app(PushNotifier::class)->send($request->owner_id, 'book_request', $request->id);
 
             return $request;
         }, 3);

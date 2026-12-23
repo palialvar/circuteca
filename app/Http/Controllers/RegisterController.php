@@ -61,7 +61,8 @@ class RegisterController extends Controller
             ]);
         }
 
-        Auth::login($user);
+        Auth::guard()->setRememberDuration(60 * 24 * 30);
+        Auth::login($user, true);
         $request->session()->regenerate();
 
         $user->notify(new WelcomeNotification($user->email));

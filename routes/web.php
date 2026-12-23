@@ -28,6 +28,7 @@ use App\Http\Controllers\UserSearchController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\ConversationController;
 use App\Http\Controllers\MessageController;
+use App\Http\Controllers\PushSubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/admin.php';
@@ -72,6 +73,13 @@ Route::prefix('api')->name('api.')->group(function () {
     });
 
     Route::middleware('auth')->group(function () {
+        Route::get('/push/config', [PushSubscriptionController::class, 'configuration'])->name('push.config');
+        Route::post('/push/subscriptions/status', [PushSubscriptionController::class, 'status'])
+            ->middleware('throttle:30,1,api.push.status:')->name('push.status');
+        Route::post('/push/subscriptions', [PushSubscriptionController::class, 'store'])
+            ->middleware('throttle:10,1,api.push.store:')->name('push.store');
+        Route::delete('/push/subscriptions', [PushSubscriptionController::class, 'destroy'])
+            ->middleware('throttle:10,1,api.push.destroy:')->name('push.destroy');
         Route::get('/conversations', [ConversationController::class, 'index'])
             ->middleware('throttle:60,1,api.conversations.index:')->name('conversations.index');
         Route::get('/conversations/unread-summary', [ConversationController::class, 'unread'])

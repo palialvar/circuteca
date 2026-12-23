@@ -25,6 +25,31 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 ])]
 class LibraryItem extends Model
 {
+    /** Busca el título visible del ejemplar o sus autores antes de paginar. */
+    public function scopeMatchingBook(Builder $query, string $term, bool $includeIsbn = false): void
+    {
+        $term = trim($term);
+        if ($term === '') return;
+
+        $pattern = fn (string $value) => '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $value).'%';
+        $text = $pattern($term);
+        $encoded = $pattern(substr(json_encode($term, JSON_UNESCAPED_SLASHES), 1, -1));
+
+        $query->where(function (Builder $matches) use ($text, $encoded, $includeIsbn) {
+            $matches->whereRaw("LOWER(custom_title) LIKE LOWER(?) ESCAPE '!'", [$text])
+                ->orWhere(fn (Builder $original) => $original->whereNull('custom_title')
+                    ->whereHas('book', fn (Builder $books) => $books
+                        ->whereRaw("LOWER(title) LIKE LOWER(?) ESCAPE '!'", [$text])))
+                ->orWhereHas('book', function (Builder $books) use ($text, $encoded, $includeIsbn) {
+                    $books->where(function (Builder $fields) use ($text, $encoded, $includeIsbn) {
+                        $fields->whereRaw("LOWER(authors) LIKE LOWER(?) ESCAPE '!'", [$text])
+                            ->orWhereRaw("LOWER(authors) LIKE LOWER(?) ESCAPE '!'", [$encoded]);
+                        if ($includeIsbn) $fields->orWhereRaw("isbn LIKE ? ESCAPE '!'", [$text]);
+                    });
+                });
+        });
+    }
+
     protected $hidden = ['cover_path'];
 
     protected $appends = ['cover_url'];

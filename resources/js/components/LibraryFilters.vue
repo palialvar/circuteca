@@ -1,8 +1,14 @@
 <script>
+import PublicGiftSearchForm from './PublicGiftSearchForm.vue';
+
 export default {
     name: 'LibraryFilters',
+    components: { PublicGiftSearchForm },
+    data() { return { searchQuery: this.query }; },
+    watch: { query(value) { this.searchQuery = value; } },
 
     props: {
+        query: { type: String, default: '' },
         authors: {
             type: Array,
             default: () => [],
@@ -71,7 +77,7 @@ export default {
         },
 
         hasActiveFilters() {
-            return this.author !== ''
+            return this.query !== '' || this.author !== ''
                 || this.genre !== ''
                 || this.withoutGenre;
         },
@@ -92,6 +98,7 @@ export default {
             if (this.disabled) return;
 
             this.$emit('change', {
+                q: this.query,
                 author: value,
                 genre: this.genre,
                 withoutGenre: this.withoutGenre,
@@ -102,6 +109,7 @@ export default {
             if (this.disabled) return;
 
             this.$emit('change', {
+                q: this.query,
                 author: this.author,
                 genre: value.startsWith('genre:')
                     ? value.slice(6)
@@ -113,11 +121,25 @@ export default {
         clear() {
             if (this.disabled) return;
 
+            this.searchQuery = '';
             this.$emit('change', {
+                q: '',
                 author: '',
                 genre: '',
                 withoutGenre: false,
             });
+        },
+        search() {
+            if (this.disabled) return;
+            this.$emit('change', {
+                q: this.searchQuery.trim(), author: this.author,
+                genre: this.genre, withoutGenre: this.withoutGenre,
+            });
+        },
+        clearSearch() {
+            this.searchQuery = '';
+            this.search();
+            this.$nextTick(() => this.$refs.searchForm?.focusInput());
         },
     },
 };
@@ -206,6 +228,19 @@ export default {
                 </select>
             </div>
 
+            <PublicGiftSearchForm
+                ref="searchForm"
+                v-model="searchQuery"
+                class="library-search"
+                id-prefix="library-filter"
+                label="Título o autor"
+                search-label="Buscar en Tu Biblioteca"
+                :disabled="disabled"
+                :can-clear="Boolean(searchQuery || query)"
+                @search="search"
+                @clear="clearSearch"
+            />
+
             <button
                 v-if="hasActiveFilters"
                 type="button"
@@ -218,12 +253,23 @@ export default {
 </template>
 
 <style scoped>
+.library-search {
+    grid-column: 3;
+    width: 100%;
+    min-width: 0;
+}
+
 .filter-fields {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 189px)) auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.4fr);
     align-items: flex-end;
     justify-content: start;
-    gap: 12px 72px;
+    gap: 12px 20px;
+}
+
+.filter-fields > button {
+    grid-column: 1 / -1;
+    justify-self: start;
 }
 
 .filter-field {
@@ -238,7 +284,7 @@ export default {
 .filter-field .form-select {
     width: 100%;
     min-width: 0;
-    min-height: 42px;
+    min-height: 44px;
     padding-block: 8px;
     border-color: var(--circuteca-green);
     border-radius: 10px;
@@ -248,10 +294,15 @@ export default {
     line-height: 24px;
 }
 
-@media (max-width: 1199px) {
+@media (max-width: 991px) {
     .filter-fields {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
+    }
+
+    .library-search {
+        grid-column: 1 / -1;
+        grid-row: 1;
     }
 
     .filter-fields > button {

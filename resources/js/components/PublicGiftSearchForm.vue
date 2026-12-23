@@ -4,6 +4,9 @@ export default {
     name: 'PublicGiftSearchForm',
 
     props: {
+        idPrefix: { type: String, default: 'public-gift' },
+        label: { type: String, default: 'Título, autor o ISBN' },
+        searchLabel: { type: String, default: 'Buscar libros disponibles para regalo' },
         modelValue: { type: String, default: '' },
         disabled: { type: Boolean, default: false },
         loading: { type: Boolean, default: false },
@@ -45,17 +48,17 @@ export default {
     <form
         novalidate
         role="search"
-        aria-label="Buscar libros disponibles para regalo"
+        :aria-label="searchLabel"
         @submit.prevent="search"
     >
-        <label for="public-gift-query" class="form-label">
-            Título, autor o ISBN
+        <label :for="idPrefix + '-query'" class="form-label">
+            {{ label }}
         </label>
 
         <div class="search-controls">
             <div class="input-group">
                 <input
-                    id="public-gift-query"
+                    :id="idPrefix + '-query'"
                     ref="input"
                     :value="modelValue"
                     class="form-control"
@@ -64,7 +67,7 @@ export default {
                     placeholder="¿Qué libro estás buscando?"
                     :disabled="disabled || loading"
                     :aria-invalid="Boolean(error)"
-                    aria-describedby="public-gift-query-error"
+                    :aria-describedby="idPrefix + '-query-error'"
                     @input="
                         $emit('update:modelValue', $event.target.value)
                     "
@@ -74,7 +77,7 @@ export default {
                     v-if="canClear"
                     type="button"
                     class="btn btn-outline-secondary search-clear-button"
-                    aria-label="Limpiar búsqueda de regalos"
+                    aria-label="Limpiar búsqueda"
                     title="Limpiar búsqueda"
                     :disabled="disabled || loading || !canClear"
                     @click="clear"
@@ -87,14 +90,14 @@ export default {
                 type="submit"
                 class="search-icon-button"
                 :disabled="disabled || loading"
-                :aria-label="loading ? 'Buscando libros para regalo' : 'Buscar libros para regalo'"
+                :aria-label="loading ? 'Buscando libros' : searchLabel"
             >
                 <img src="/lupa-buscar.png" alt="" width="31" height="30">
             </button>
         </div>
 
         <p
-            id="public-gift-query-error"
+            :id="idPrefix + '-query-error'"
             class="text-danger small mt-1"
         >
             {{ error }}
@@ -168,12 +171,12 @@ export default {
     cursor: not-allowed;
 }
 
-#public-gift-query::-webkit-search-cancel-button {
+input[type='search']::-webkit-search-cancel-button {
     -webkit-appearance: none;
     appearance: none;
 }
 
-#public-gift-query-error:empty {
+.text-danger:empty {
     display: none;
 }
 </style>

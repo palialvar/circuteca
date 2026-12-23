@@ -82,6 +82,7 @@ class CircleController extends Controller
         $access->authorize($request->user(), $user);
 
         $input = $request->validate([
+            'q' => ['sometimes', 'nullable', 'string', 'max:120'],
             'availability' => [
                 'sometimes',
                 Rule::in([
@@ -95,6 +96,8 @@ class CircleController extends Controller
         ], [
             'availability.in' =>
                 'El filtro seleccionado no es válido.',
+            'q.string' => 'La búsqueda debe ser un texto.',
+            'q.max' => 'La búsqueda no puede superar los 120 caracteres.',
         ]);
 
         $availability = $input['availability'] ?? 'all';
@@ -112,6 +115,7 @@ class CircleController extends Controller
         };
 
         $books = LibraryItem::query()
+            ->matchingBook($input['q'] ?? '')
             ->select('id', 'book_id', 'availability_status', 'cover_path', 'custom_title')
             ->with('book:id,title,authors,thumbnail')
             ->with('activeCirculation:id,library_item_id,status')

@@ -17,6 +17,7 @@ export async function api(path, method = 'GET', body = null) {
         response = await fetch('/api' + path, {
             method,
             credentials: 'same-origin',
+            cache: 'no-store',
             headers,
             ...(body === null ? {} : {
                 body: multipart ? body : JSON.stringify(body),

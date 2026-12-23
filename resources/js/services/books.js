@@ -34,6 +34,7 @@ export function searchBooks(query, page = 0) {
 
 export function loadLibraryPage({
     page = 1,
+    q = '',
     author = '',
     genre = '',
     withoutGenre = false,
@@ -45,6 +46,8 @@ export function loadLibraryPage({
     if (author !== '') {
         parameters.set('author', author);
     }
+
+    if (q.trim() !== '') parameters.set('q', q.trim());
 
     if (withoutGenre) {
         parameters.set('without_genre', '1');

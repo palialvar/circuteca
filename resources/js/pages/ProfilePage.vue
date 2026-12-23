@@ -7,6 +7,7 @@ import ProfileForm from '../components/ProfileForm.vue';
 import ProfilePhotoForm from '../components/ProfilePhotoForm.vue';
 import EditImageButton from '../components/EditImageButton.vue';
 import ProfileStatistics from '../components/ProfileStatistics.vue';
+import PushNotificationSettings from '../components/PushNotificationSettings.vue';
 import { getAuthState } from '../services/auth';
 import { getCircleProfile, getCircleWishlist } from '../services/circle';
 import {
@@ -39,6 +40,7 @@ export default {
         ProfileActivityFeed,
         ProfileForm,
         ProfileStatistics,
+        PushNotificationSettings,
     },
 
     props: {
@@ -377,6 +379,7 @@ export default {
                     @retry="loadActivities(activity.requestedPage)"
                     @page-change="loadActivities"
                 />
+                <PushNotificationSettings />
             </template>
 
             <template v-else>

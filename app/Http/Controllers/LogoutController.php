@@ -16,6 +16,11 @@ class LogoutController extends Controller
      */
     public function logout(Request $request): JsonResponse
     {
+        $endpoint = $request->input('push_endpoint');
+        if (is_string($endpoint) && strlen($endpoint) <= 2048) {
+            \App\Models\PushSubscription::where('user_id', $request->user()->id)
+                ->where('endpoint_hash', hash('sha256', $endpoint))->delete();
+        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

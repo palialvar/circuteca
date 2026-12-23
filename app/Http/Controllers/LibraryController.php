@@ -28,6 +28,7 @@ class LibraryController extends Controller
         LibraryQueryService $service
     ): JsonResponse {
         $input = $request->validate([
+            'q' => ['sometimes', 'nullable', 'string', 'max:120'],
             'page' => [
                 'sometimes',
                 'integer',
@@ -55,6 +56,8 @@ class LibraryController extends Controller
                 'boolean',
             ],
         ], [
+            'q.string' => 'La búsqueda debe ser un texto.',
+            'q.max' => 'La búsqueda no puede superar los 120 caracteres.',
             'page.integer' => 'La página debe ser un número entero.',
             'page.min' => 'La página debe ser mayor o igual a 1.',
             'page.max' => 'La página solicitada supera el límite permitido.',

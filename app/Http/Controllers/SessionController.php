@@ -18,6 +18,6 @@ class SessionController extends Controller
         return response()->json([
             'user' => $request->user()?->only('id', 'name', 'email', 'is_admin', 'is_subscriber', 'photo_url'),
             'csrf_token' => csrf_token(),
-        ]);
+        ])->header('Cache-Control', 'private, no-store');
     }
 }

@@ -8,6 +8,7 @@ import { compileComponent } from './helpers/compileComponent.mjs';
 async function loadComponent(name) {
     const source = await readFile(new URL(`../../resources/js/components/${name}.vue`, import.meta.url), 'utf8');
     const code = compileComponent(source, name)
+        .replace("import PublicGiftSearchForm from './PublicGiftSearchForm.vue';", 'const PublicGiftSearchForm = { render() { return null; } };')
         .replaceAll('from "vue"', 'from ' + JSON.stringify(import.meta.resolve('vue')));
     return (await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'))).default;
 }
@@ -115,16 +116,16 @@ test('disabled selectors do not emit changes', () => {
 
 test('filter events preserve the author, genre and missing-genre contract', () => {
     const calls = [];
-    const state = { author: 'Ana', genre: 'Novela', withoutGenre: false, disabled: false,
+    const state = { query: 'libro', author: 'Ana', genre: 'Novela', withoutGenre: false, disabled: false,
         $emit(name, value) { calls.push({ name, ...value }); } };
     Filters.methods.changeAuthor.call(state, 'Beatriz');
     Filters.methods.changeGenre.call(state, 'genre:Fantasía');
     Filters.methods.changeGenre.call(state, 'missing');
     Filters.methods.clear.call(state);
     assert.deepEqual(calls, [
-        { name: 'change', author: 'Beatriz', genre: 'Novela', withoutGenre: false },
-        { name: 'change', author: 'Ana', genre: 'Fantasía', withoutGenre: false },
-        { name: 'change', author: 'Ana', genre: '', withoutGenre: true },
-        { name: 'change', author: '', genre: '', withoutGenre: false },
+        { name: 'change', q: 'libro', author: 'Beatriz', genre: 'Novela', withoutGenre: false },
+        { name: 'change', q: 'libro', author: 'Ana', genre: 'Fantasía', withoutGenre: false },
+        { name: 'change', q: 'libro', author: 'Ana', genre: '', withoutGenre: true },
+        { name: 'change', q: '', author: '', genre: '', withoutGenre: false },
     ]);
 });

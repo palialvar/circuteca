@@ -15,7 +15,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(\Minishlink\WebPush\WebPush::class, fn () => new \Minishlink\WebPush\WebPush([
+            'VAPID' => ['subject' => config('webpush.subject'), 'publicKey' => config('webpush.public_key'),
+                'privateKey' => config('webpush.private_key')],
+        ], ['TTL' => 3600, 'urgency' => 'normal'], new \GuzzleHttp\Client([
+            'timeout' => 10, 'connect_timeout' => 5, 'allow_redirects' => false,
+        ])));
     }
 
     /**

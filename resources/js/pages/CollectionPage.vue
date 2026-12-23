@@ -58,6 +58,7 @@ export default {
             total: 0,
 
             filters: {
+                q: '',
                 author: '',
                 genre: '',
                 withoutGenre: false,
@@ -91,7 +92,7 @@ export default {
         },
 
         hasActiveFilters() {
-            return this.filters.author !== ''
+            return this.filters.q !== '' || this.filters.author !== ''
                 || this.filters.genre !== ''
                 || this.filters.withoutGenre;
         },
@@ -142,6 +143,7 @@ export default {
                 const collections = await loadBookCollections();
 
                 this.filters = {
+                    q: '',
                     author: '',
                     genre: '',
                     withoutGenre: false,
@@ -403,6 +405,7 @@ export default {
             <LibraryFilters
                 v-if="currentCollection === 'library' && loaded"
                 :authors="filterOptions.authors"
+                :query="filters.q"
                 :genres="filterOptions.genres"
                 :has-without-genre="filterOptions.has_without_genre"
                 :author="filters.author"
@@ -766,6 +769,7 @@ export default {
     .library-page :deep(.library-filters) {
         grid-column: 1;
         grid-row: 1;
+        margin-right: calc(20px + var(--circuteca-scrollbar-size)) !important;
     }
 
     .library-page .collection-content {
@@ -829,6 +833,10 @@ export default {
     .collection-page .add-book-mobile {
         right: 12px;
         bottom: calc(var(--circuteca-mobile-nav-height) + 12px);
+    }
+
+    .library-page .add-book-mobile {
+        bottom: calc(var(--circuteca-mobile-nav-height) + 56px);
     }
 
 }

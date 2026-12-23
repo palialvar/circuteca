@@ -65,6 +65,7 @@ class ConversationService
                     'image_disk' => $disk,
                 ]);
                 $locked->touch();
+                app(PushNotifier::class)->send($recipientId, 'message', $message->id);
                 return $message;
             });
         } catch (Throwable $error) {

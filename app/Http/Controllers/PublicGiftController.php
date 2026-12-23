@@ -44,27 +44,7 @@ class PublicGiftController extends Controller
                 ->where('requester_id', $request->user()->id)->where('type', 'gift')]);
         }
 
-        if ($term !== '') {
-            $pattern = $this->searchPattern($term);
-
-            $query->whereHas('book', function (Builder $books) use ($pattern) {
-                $books->where(function (Builder $fields) use ($pattern) {
-                    $fields
-                        ->whereRaw(
-                            "LOWER(title) LIKE LOWER(?) ESCAPE '!'",
-                            [$pattern]
-                        )
-                        ->orWhereRaw(
-                            "LOWER(authors) LIKE LOWER(?) ESCAPE '!'",
-                            [$pattern]
-                        )
-                        ->orWhereRaw(
-                            "isbn LIKE ? ESCAPE '!'",
-                            [$pattern]
-                        );
-                });
-            });
-        }
+        $query->matchingBook($term, true);
 
         $results = $query
             ->orderByDesc('id')
@@ -156,17 +136,4 @@ class PublicGiftController extends Controller
         ];
     }
 
-    /**
-     * Escapa los comodines de LIKE para buscar el término como texto literal.
-     */
-    private function searchPattern(string $term): string
-    {
-        $escaped = str_replace(
-            ['!', '%', '_'],
-            ['!!', '!%', '!_'],
-            $term
-        );
-
-        return '%'.$escaped.'%';
-    }
 }

@@ -22,6 +22,7 @@ class LibraryQueryService
     public function paginate(int $userId, array $input): array
     {
         $query = $this->libraryQuery($userId)
+            ->matchingBook($input['q'] ?? '')
             ->with([
                 'book',
                 'activeCirculation',
