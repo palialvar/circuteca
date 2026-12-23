@@ -1,5 +1,5 @@
 <script>
-const releaseKey = 'circuteca:release:1.2:dismissed:';
+const releaseKey = 'circuteca:release:1.3:dismissed:';
 
 export default {
     name: 'ReleaseBanner',
@@ -34,9 +34,9 @@ export default {
 
 <template>
     <div v-if="visible" class="container release-banner-container">
-        <aside class="release-banner" aria-label="Novedades de la versión 1.2">
-            <p><strong>Versión 1.2:</strong> ahora podés escanear los ISBN de tus libros para agregarlos más fácilmente a Tu Biblioteca y contactarte con otros usuarios a través de Mensajes para gestionar el intercambio o la entrega de libros.</p>
-            <button type="button" class="release-banner-close" aria-label="Cerrar aviso de la versión 1.2" @click="dismiss">
+        <aside class="release-banner" aria-label="Novedades de la versión 1.3">
+            <p><strong>Versión 1.3:</strong> habilitamos las notificaciones push en los dispositivos móbiles y agregamos barras de búsqueda en las bibliotecas. Para activar las notificaciones volvé a iniciar sesión en la app, entrá a Tu Perfil, scrolleá hasta abajo y activá las notificaciones.</p>
+            <button type="button" class="release-banner-close" aria-label="Cerrar aviso de la versión 1.3" @click="dismiss">
                 <span aria-hidden="true">×</span>
             </button>
         </aside>
