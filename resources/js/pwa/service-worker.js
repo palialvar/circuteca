@@ -72,7 +72,11 @@ self.addEventListener('notificationclick', event => {
 });
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_FILES)));
+    event.waitUntil((async () => {
+        await (await caches.open(CACHE_NAME)).addAll(STATIC_FILES);
+        // Activa también las correcciones de notificaciones si quedaron pestañas abiertas.
+        await self.skipWaiting();
+    })());
 });
 
 self.addEventListener('activate', (event) => {

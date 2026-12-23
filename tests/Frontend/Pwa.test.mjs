@@ -7,15 +7,20 @@ import { pwaPlugin } from '../../scripts/pwaPlugin.js';
 const publicRoot = new URL('../../frontend/public/', import.meta.url);
 const workerTemplate = await readFile(new URL('../../resources/js/pwa/service-worker.js', import.meta.url), 'utf8');
 
-function worker({ offline = false } = {}) {
+function worker({ offline = false, installationFails = false } = {}) {
     const listeners = new Map();
     const stores = new Map();
     const precached = [];
     const calls = [];
+    const installation = [];
     const name = 'circuteca-static-current';
     const files = ['/offline.html', '/icons/icon-192.png', '/assets/app.js'];
     const cache = {
-        async addAll(paths) { precached.push(...paths); },
+        async addAll(paths) {
+            if (installationFails) throw new Error('Asset unavailable');
+            precached.push(...paths);
+            installation.push('cached');
+        },
         async match(path) { return stores.get(name)?.get(path); },
     };
     stores.set(name, new Map([
@@ -26,6 +31,7 @@ function worker({ offline = false } = {}) {
         URL, Response,
         self: {
             location: { origin: 'https://circuteca.test' },
+            async skipWaiting() { installation.push('activated'); },
             clients: { async claim() {} },
             addEventListener(type, callback) { listeners.set(type, callback); },
         },
@@ -43,7 +49,7 @@ function worker({ offline = false } = {}) {
     vm.runInNewContext(workerTemplate.replace('__PWA_CACHE_NAME__', name)
         .replace('__PWA_STATIC_FILES__', JSON.stringify(files)), context);
     return {
-        stores, calls, precached, listeners,
+        stores, calls, precached, listeners, installation,
         request(path, options = {}) {
             let response;
             listeners.get('fetch')({
@@ -124,8 +130,17 @@ test('static resources use their versioned cache while installation precaches on
     instance.listeners.get('install')({ waitUntil(value) { installation = value; } });
     await installation;
     assert.deepEqual(Array.from(instance.precached), ['/offline.html', '/icons/icon-192.png', '/assets/app.js']);
+    assert.deepEqual(instance.installation, ['cached', 'activated']);
     assert.equal(await (await instance.request('/assets/app.js')).text(), 'static-code');
     assert.equal(instance.calls.length, 0);
+});
+
+test('an incomplete installation keeps the existing worker active', async () => {
+    const instance = worker({ installationFails: true });
+    let installation;
+    instance.listeners.get('install')({ waitUntil(value) { installation = value; } });
+    await assert.rejects(installation, /Asset unavailable/);
+    assert.deepEqual(instance.installation, []);
 });
 
 test('activation clears only outdated Circuteca static caches', async () => {
