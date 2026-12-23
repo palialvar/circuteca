@@ -1,7 +1,9 @@
 <script>
 import { focusFirstInvalid } from '../services/formFeedback';
+import LocalitySelect from './LocalitySelect.vue';
 export default {
     name: 'ProfileForm',
+    components: { LocalitySelect },
 
     props: {
         user: { type: Object, required: true },
@@ -79,6 +81,7 @@ export default {
     methods: {
         submit() {
             if (this.busy) return;
+            if (!this.$refs.locality[0].validate()) return;
 
             this.$emit('submit', {
                 ...this.draft,
@@ -101,7 +104,18 @@ export default {
                     {{ field.label }}
                 </label>
 
+                <LocalitySelect
+                    v-if="field.key === 'location'"
+                    :id="'profile-' + field.key"
+                    ref="locality"
+                    v-model="draft.location"
+                    :disabled="busy"
+                    :invalid="Boolean(errors.location?.length)"
+                    describedby="profile-error-location"
+                />
+
                 <input
+                    v-else
                     :id="'profile-' + field.key"
                     v-model="draft[field.key]"
                     class="form-control"
